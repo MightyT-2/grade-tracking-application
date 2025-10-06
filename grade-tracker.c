@@ -1,22 +1,22 @@
 #include <stdio.h>
 #include <string.h>
 
-struct Date
+struct date
 {
     int year;
     int month;
     int day;
 };
 
-struct Assignment
+struct assignment
 {
-    struct Date completion_date;
+    struct date completion_date;
     char        name[50];
     float       points_received;
     float       points_worth;
 };
 
-struct Assignment create_assignment(int year, int month, int day, char *name, float earned_points, float total_points);
+struct assignment create_assignment(int year, int month, int day, char *name, float earned_points, float total_points);
 
 int main()
 {
@@ -25,9 +25,9 @@ int main()
     return 0;
 }
 
-struct Assignment create_assignment(int year, int month, int day, char *name, float earned_points, float total_points)
+struct assignment create_assignment(int year, int month, int day, char *name, float earned_points, float total_points)
 {
-    struct Assignment a;
+    struct assignment a;
 
     a.completion_date.year  = year;
     a.completion_date.month = month;
