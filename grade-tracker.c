@@ -3,7 +3,6 @@
 
 struct date
 {
-    int year;
     int month;
     int day;
 };
@@ -16,7 +15,7 @@ struct assignment
     float       points_worth;
 };
 
-struct assignment create_assignment(int year, int month, int day, char *name, float earned_points, float total_points);
+struct assignment create_assignment(int month, int day, char *name, float earned_points, float total_points);
 
 int main()
 {
@@ -25,11 +24,10 @@ int main()
     return 0;
 }
 
-struct assignment create_assignment(int year, int month, int day, char *name, float earned_points, float total_points)
+struct assignment create_assignment(int month, int day, char *name, float earned_points, float total_points)
 {
     struct assignment a;
 
-    a.completion_date.year  = year;
     a.completion_date.month = month;
     a.completion_date.day   = day;
     strcpy(a.name, name);
