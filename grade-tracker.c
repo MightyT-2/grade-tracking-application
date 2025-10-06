@@ -11,8 +11,8 @@ struct assignment
 {
     struct date completion_date;
     char        name[50];
-    float       points_received;
-    float       points_worth;
+    float       earned_points;
+    float       total_points;
 };
 
 struct assignment create_assignment(int month, int day, char *name, float earned_points, float total_points);
