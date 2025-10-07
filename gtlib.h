@@ -5,7 +5,8 @@ typedef struct
 {
     int month;
     int day;
-} date;
+}
+date;
 
 typedef struct
 {
@@ -13,7 +14,8 @@ typedef struct
     char  name[50];
     float earned_points;
     float total_points;
-} assignment;
+}
+assignment;
 
 assignment create_assignment(int month, int day, char *name, float earned_points, float total_points);
 
