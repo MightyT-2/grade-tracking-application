@@ -13,3 +13,8 @@ struct assignment create_assignment(int month, int day, char *name, float earned
 
     return a;
 }
+
+void sort_assignments(struct assignment *p_assignments)
+{
+    
+}
