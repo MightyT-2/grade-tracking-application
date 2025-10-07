@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 #include "gtlib.h"
 
@@ -14,28 +15,34 @@ assignment create_assignment(int month, int day, char *name, float earned_points
     return assignment;
 }
 
-assigment get_assignment()
+assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the future to match current industry standards */
 {
-    // May change to fgets in the future for industry standard
+    assignment assignment; /* Local assignment variable */
 
-    assigment assignment;
-
+    /* Prompt the user for the assignment name */
     printf("Please enter the following information:\n");
-
     printf(     "\tAssignment Name: ");
-    fgets (     assignment.name, sizeof(assignment.name), stdin);
 
-    printf(     "\tCompletion Month: ");
-    scanf (     "%d", assignment.completion_date.month);
+    /* Flush the input buffer */
+    fgets (     assignment.name, sizeof(assignment.name), stdin); 
+    assignment.name[strcspn(assignment.name, "\n")] = '\0';
 
+    /* Prompt and receive the completion month number */
+    printf(     "\tCompletion Month (number, not name): ");
+    scanf (     "%d", &assignment.completion_date.month);
+
+    /* Prompt and receive the completion day number */
     printf(     "\tCompletion Date: ");
-    scanf (     "%d", assignment.completion_date.day);
+    scanf (     "%d", &assignment.completion_date.day);
 
+    /* Prompt and receive the assignment value in points */
     printf(     "\tTotal Points of the Assignment: ");
-    scanf (     "%d", assignment.total_points);
+    scanf (     "%f", &assignment.total_points);
 
+    /* Prompt and receive the points earned on the assignment */
     printf(     "\tPoints Earned on the Assignment: ");
-    scanf (     "%d", assignment.earned_points);
+    scanf (     "%f", &assignment.earned_points);
 
-    return a;
+    /* Return the assignment to the calling function */
+    return assignment;
 }
