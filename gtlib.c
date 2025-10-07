@@ -38,7 +38,7 @@ void sort_r(assignment *array_start, assignment *low, assignment *high)
 {
     if (low - high < 0)
     {
-        assignment *pivot = partition(array_start, low, high);
+        assignment *pivot = partition(low, high);
         sort_r(array_start, low, pivot - 1);
         sort_r(array_start, pivot + 1, high);
     }
