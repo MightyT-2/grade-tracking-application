@@ -17,14 +17,14 @@ assignment create_assignment(int month, int day, char *name, float earned_points
 }
 
 void       swap      (assignment *x, assignment *y);
-void       sort_r    (assignment *low, assignment *high);
+void       quicksort    (assignment *low, assignment *high);
 assignment *partition(assignment *low, assignment *high);
 int        compare   (assignment a, assignment b);
 
 void sort(assignment *array_start, int number_elements)
 {
     srand(time(NULL));
-    sort_r(array_start, array_start + number_elements - 1);
+    quicksort(array_start, array_start + number_elements - 1);
 }
 
 void swap(assignment *x, assignment *y)
@@ -34,13 +34,13 @@ void swap(assignment *x, assignment *y)
     *y = temp;
 }
 
-void sort_r(assignment *low, assignment *high)
+void quicksort(assignment *low, assignment *high)
 {
     if (low - high < 0)
     {
         assignment *pivot = partition(low, high);
-        sort_r(low, pivot - 1);
-        sort_r(pivot + 1, high);
+        quicksort(low, pivot - 1);
+        quicksort(pivot + 1, high);
     }
 }
 
