@@ -18,7 +18,7 @@ assignment create_assignment(int month, int day, char *name, float earned_points
 
 void       swap      (assignment *x, assignment *y);
 void       sort_r    (assignment *array_start, assignment *low, assignment *high);
-assignment *partition(assignment *array_start, assignment *low, assignment *high);
+assignment *partition(assignment *low, assignment *high);
 int        compare   (assignment a, assignment b);
 
 void sort(assignment *array_start, int number_elements)
@@ -44,7 +44,7 @@ void sort_r(assignment *array_start, assignment *low, assignment *high)
     }
 }
 
-assignment *partition(assignment *array_start, assignment *low, assignment *high)
+assignment *partition(assignment *low, assignment *high)
 {
     assignment *p_pivot = low + (rand() % (high - low));
     if (p_pivot != high)
