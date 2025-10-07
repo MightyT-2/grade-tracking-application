@@ -3,7 +3,7 @@
 
 int main()
 {
-    printf("Hello, world!\n");
+    get_assignment();
 
     return 0;
 }

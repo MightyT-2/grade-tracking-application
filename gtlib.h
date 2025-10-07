@@ -19,4 +19,6 @@ assignment;
 
 assignment create_assignment(int month, int day, char *name, float earned_points, float total_points);
 
+assignment get_assignment();
+
 #endif
