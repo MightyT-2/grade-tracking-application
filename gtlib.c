@@ -17,7 +17,7 @@ assignment create_assignment(int month, int day, char *name, float earned_points
 }
 
 void       swap      (assignment *x, assignment *y);
-void       quicksort    (assignment *low, assignment *high);
+void       quicksort (assignment *low, assignment *high);
 assignment *partition(assignment *low, assignment *high);
 int        compare   (assignment a, assignment b);
 
