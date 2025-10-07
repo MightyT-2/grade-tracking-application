@@ -1,9 +1,9 @@
 #include <string.h>
 #include "gtlib.h"
 
-struct assignment create_assignment(int month, int day, char *name, float earned_points, float total_points)
+assignment create_assignment(int month, int day, char *name, float earned_points, float total_points)
 {
-    struct assignment a;
+    assignment a;
 
     a.completion_date.month = month;
     a.completion_date.day   = day;
