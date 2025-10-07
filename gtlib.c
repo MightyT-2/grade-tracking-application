@@ -27,13 +27,6 @@ void sort(assignment *array_start, int number_elements)
     quicksort(array_start, array_start + number_elements - 1);
 }
 
-void swap(assignment *x, assignment *y)
-{
-    assignment temp = *x;
-    *x = *y;
-    *y = temp;
-}
-
 void quicksort(assignment *low, assignment *high)
 {
     if (low - high < 0)
@@ -55,6 +48,13 @@ assignment *partition(assignment *low, assignment *high)
             swap(i++, j);
     swap(i, high);
     return i;
+}
+
+void swap(assignment *x, assignment *y)
+{
+    assignment temp = *x;
+    *x = *y;
+    *y = temp;
 }
 
 int compare(assignment a, assignment b)
