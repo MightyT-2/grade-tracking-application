@@ -23,13 +23,13 @@ int        compare   (assignment a,    assignment b);
 
 void sort(assignment *array_start, int number_elements)
 {
-    srand(time(NULL));
+    srand    (time(NULL));
     quicksort(array_start, array_start + number_elements - 1);
 }
 
 void quicksort(assignment *low, assignment *high)
 {
-    if (low - high < 0)
+    if (low < high)
     {
         assignment *pivot = partition(low, high);
         quicksort(low, pivot - 1);
@@ -43,7 +43,7 @@ assignment *partition(assignment *low, assignment *high)
     if (p != high)
         swap(p, high);
     assignment *i = low;
-    for (assignment *j = low; j - high < 0; j++)
+    for (assignment *j = low; j < high; j++)
         if (compare(*j, *high) <= 0)
             swap(i++, j);
     swap(i, high);
@@ -52,13 +52,16 @@ assignment *partition(assignment *low, assignment *high)
 
 void swap(assignment *x, assignment *y)
 {
-    assignment temp = *x;
-    *x = *y;
-    *y = temp;
+    assignment temp;
+    temp = *x;
+    *x   = *y;
+    *y   = temp;
 }
 
 int compare(assignment a, assignment b)
 {
-    int x = a.completion_date.month - b.completion_date.month;
-    return x != 0 ? x : (x = a.completion_date.day - b.completion_date.day) != 0 ? x : strcmp(a.name, b.name);
+    int x;
+    return (x = a.completion_date.month - b.completion_date.month) != 0 ? x : 
+           (x = a.completion_date.day   - b.completion_date.day)   != 0 ? x : 
+            strcmp(a.name, b.name);
 }
