@@ -3,7 +3,9 @@
 
 int main()
 {
-    printf("Hello, world!\n");
+    /* Prompt and receive assignment name and values */
+    get_assignment();
 
+    /* Exit the program */
     return 0;
 }
