@@ -28,4 +28,9 @@ assignment get_assignment();
 
 assignment *find_assignment(assignment *p_assignment_list, char assignment_name[]);
 
+void edit_name();
+void edit_completion_date();
+void edit_earned_points();
+void edit_total_points();
+
 #endif
