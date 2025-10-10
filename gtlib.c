@@ -47,22 +47,40 @@ assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the 
     return assignment;
 }
 
-void edit_name()
+void edit_assignments()
 {
-
+   /* Ask the user which assignment he wants to change. */
+   /* Ask the user which value he wants to change in the assignment. */
+   /* Call the function to change the user's requested value, pass the pointer to the assignment and the new value. */
+   return;
 }
 
-void edit_completion_date()
+void edit_name(assignment *p_edit_assignment, char new_name[])
 {
-
+   /* Change the assignment's name. */
+   return;
 }
 
-void edit_earned_points()
+void edit_completion_date(assignment *p_edit_assignment, date new_date)
 {
-
+   /* Change the assignment's completion date. */
+   return;
 }
 
-void edit_total_points()
+void edit_earned_points(assignment *p_edit_assignment, float new_earned_points)
 {
-   
+   /* Change the assignment's earned points. */
+   return;
+}
+
+void edit_total_points(assignment *p_edit_assignment, float new_total_points)
+{
+   /* Change the assignment's total points. */
+   return;
+}
+
+void delete_assignments()
+{
+   /* Call Jonathan's remove function without returning the assignment. */
+   return;
 }

@@ -23,12 +23,16 @@ assignment get_assignment();
 
 assignment *find_assignment(assignment *p_assignment_list, char assignment_name[]);
 
-void edit_name();
+void edit_assignments();
 
-void edit_completion_date();
+void edit_name(assignment *p_edit_assignment, char new_name[]);
 
-void edit_earned_points();
+void edit_completion_date(assignment *p_edit_assignment, date new_date);
 
-void edit_total_points();
+void edit_earned_points(assignment *p_edit_assignment, float new_earned_points);
+
+void edit_total_points(assignment *p_edit_assignment, float new_total_points);
+
+void delete_assignments();
 
 #endif
