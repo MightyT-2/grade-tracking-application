@@ -47,15 +47,22 @@ assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the 
     return assignment;
 }
 
-/* This function is not ready to use. */
-assignment *find_assigment(assignment *p_assignment_list, char assignment_name[])
+void edit_name()
 {
-   /* The commented sections are waiting for confirmation that we will be */
-   assignment *p_current_assignment = p_assignment_list;
 
-   while (strcmp(p_current_assignment->name, assignment_name) != 0 /*&&
-          !p_current_assignment->is_last */)
-      /*p_current_assignment->p_next_assignment;*/1;
+}
 
-   return p_current_assignment;
+void edit_completion_date()
+{
+
+}
+
+void edit_earned_points()
+{
+
+}
+
+void edit_total_points()
+{
+   
 }
