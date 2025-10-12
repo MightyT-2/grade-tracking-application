@@ -129,7 +129,6 @@ void edit_completion_date(assignment *p_edit_assignment, date new_date)
 
 void edit_earned_points(assignment *p_edit_assignment, float new_earned_points)
 {
-   /* Change the assignment's earned points. */
    return;
 }
 
