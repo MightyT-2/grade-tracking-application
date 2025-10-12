@@ -124,7 +124,7 @@ void edit_name(assignment *p_edit_assignment, char new_name[])
 
 void edit_completion_date(assignment *p_edit_assignment, date new_date)
 {
-   /* Change the assignment's completion date. */
+   /* Change the assignment's completion date. */ //test
    return;
 }
 
