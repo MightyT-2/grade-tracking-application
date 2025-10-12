@@ -46,3 +46,14 @@ assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the 
     /* Return the assignment to the calling function */
     return assignment;
 }
+
+void display_assignments(assignment *array_start, int number_elements)
+{
+    for (assignment *p = array_start; p - array_start < number_elements; p++)
+    {
+        printf("Name:     %s\n", p->name);
+        printf("Due Date: %d/%d\n", p->completion_date.month, p->completion_date.day);
+        printf("Grade:    %.2f/%.2f\n", p->earned_points, p->total_points);
+        printf("\n");
+    }
+}
