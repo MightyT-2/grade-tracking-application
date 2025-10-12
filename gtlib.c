@@ -118,7 +118,6 @@ void edit_assignments()
 
 void edit_name(assignment *p_edit_assignment, char new_name[])
 {
-   /* Change the assignment's name. */
    return;
 }
 
