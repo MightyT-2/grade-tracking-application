@@ -118,23 +118,31 @@ void edit_assignments()
 
 void edit_name(assignment *p_edit_assignment, char new_name[])
 {
+   /* Change the assigment's name. */
+   strncpy(p_edit_assignment->name, new_name, sizeof(p_edit_assignment->name) - 1);
+   p_edit_assignment->name[sizeof(p_edit_assignment->name) - 1] = '\0';
    return;
 }
 
 void edit_completion_date(assignment *p_edit_assignment, date new_date)
 {
    /* Change the assignment's completion date. */
+   p_edit_assignment->completion_date.month = new_date.month;
+   p_edit_assignment->completion_date.day   = new_date.day;
    return;
 }
 
 void edit_earned_points(assignment *p_edit_assignment, float new_earned_points)
 {
+   /* Change the assignment's earned points. */
+   p_edit_assignment->earned_points = new_earned_points;
    return;
 }
 
 void edit_total_points(assignment *p_edit_assignment, float new_total_points)
 {
    /* Change the assignment's total points. */
+    p_edit_assignment->total_points = new_total_points;
    return;
 }
 
