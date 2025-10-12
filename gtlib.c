@@ -56,7 +56,7 @@ assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the 
 /* File management functions                                                  */
 /******************************************************************************/
 /* Save a new assignment to the file. Returns whether the save was successful. */
-int save_file_assignments(assignment new_assignment)
+int save_file_assignment(assignment new_assignment)
 {
    FILE *asgmt_file;  /* Points to assignments save file                      */
    int  save_success; /* Tells if the data was successfully added to the file */
