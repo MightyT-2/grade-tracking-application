@@ -68,6 +68,7 @@ void edit_assignments()
       printf("\n C) Change the earned points");
       printf("\n D) Change the total points");
       printf("\n E) Stop Editing");
+      printf("\n F) Delete assignment")
       printf("\n >> ");
       scanf ("%1s", user_choice);
       if (strcmp(toupper(user_choice), "A"))
@@ -105,6 +106,24 @@ void edit_assignments()
          /* editing_assignment = Jonathan's getter function */
          edit_total_points(&editing_assignment, new_total_points);
          /* Jonathan's save function */
+      }
+      else if (strcmp(toupper(user_choice), "F"))
+      {
+         printf("\n\nAre you sure you want to delete the assignment?: (Y/N)");
+         char choice;
+         scanf("%c", &choice);
+          if (toupper(confirm) == 'Y')
+            {
+                delete_assignments(&editing_assignment); 
+                printf("Assignment deleted successfully.\n");
+                return; 
+            }
+            else
+            {
+                printf("Deletion canceled.\n");
+            }
+            break;
+            /* Jonathan’s remove function placeholder */
       }
       
       
@@ -146,8 +165,10 @@ void edit_total_points(assignment *p_edit_assignment, float new_total_points)
    return;
 }
 
-void delete_assignments()
+void delete_assignments(assignment *p_edit_assignment)
 {
    /* Call Jonathan's remove function without returning the assignment. */
-   return;
+   if (p_edit_assignment == NULL)
+        return;
+   memset(p_edit_assignment, 0, sizeof(*p_edit_assignment));
 }
