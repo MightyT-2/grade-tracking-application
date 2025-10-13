@@ -68,7 +68,7 @@ void edit_assignments()
       printf("\n C) Change the earned points");
       printf("\n D) Change the total points");
       printf("\n E) Stop Editing");
-      printf("\n F) Delete assignment")
+      printf("\n F) Delete assignment");
       printf("\n >> ");
       scanf ("%1s", user_choice);
       if (strcmp(toupper(user_choice), "A"))
@@ -112,7 +112,7 @@ void edit_assignments()
          printf("\n\nAre you sure you want to delete the assignment?: (Y/N)");
          char choice;
          scanf("%c", &choice);
-          if (toupper(confirm) == 'Y')
+          if (toupper(choice) == 'Y')
             {
                 delete_assignments(&editing_assignment); 
                 printf("Assignment deleted successfully.\n");
