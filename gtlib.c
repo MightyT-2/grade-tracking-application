@@ -23,22 +23,22 @@ int        compare   (assignment a,    assignment b);
 
 void sort(assignment *array_start, int number_elements)
 {
-    // seed the random number generator
+    /* seed the random number generator */
     srand    (time(NULL));
 
-    // call the recursive sort function
+    /* call the recursive sort function */
     quicksort(array_start, array_start + number_elements - 1);
 }
 
 void quicksort(assignment *low, assignment *high)
 {
-    // keep recursing when low pointer is lower than high pointer
+    /* keep recursing when low pointer is lower than high pointer */
     if (low < high)
     {
-        // get the pivot
+        /* get the pivot */
         assignment *pivot = partition(low, high);
 
-        // recursively sort to the left and the right of the pivot
+        /* recursively sort to the left and the right of the pivot */
         quicksort(low, pivot - 1);
         quicksort(pivot + 1, high);
     }
@@ -46,7 +46,7 @@ void quicksort(assignment *low, assignment *high)
 
 assignment *partition(assignment *low, assignment *high)
 {
-    // get a pivot at random and swap it to the end
+    /* get a pivot at random and swap it to the end */
     assignment *p = low + (rand() % (high - low));
     if (p != high)
         swap(p, high);
@@ -54,11 +54,11 @@ assignment *partition(assignment *low, assignment *high)
     
     assignment *i = low;
     for (assignment *j = low; j < high; j++)
-        // swap elements if value of j is less than value of high
+        /* swap elements if value of j is less than value of high */
         if (compare(*j, *high) <= 0)
             swap(i++, j);
 
-    // swap the pivot to its sorted position
+    /* swap the pivot to its sorted position */
     swap(i, high);
     return i;
 }
