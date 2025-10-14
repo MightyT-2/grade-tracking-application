@@ -20,7 +20,6 @@ assignment create_assignment(int month, int day, char *name, float earned_points
     return assignment;
 }
 
-<<<<<<< gtlib.c
 assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the future to match current industry standards */
 {
     assignment assignment; /* Local assignment variable */
@@ -357,7 +356,7 @@ void delete_assignments(assignment *p_edit_assignment)
         return;
    memset(p_edit_assignment, 0, sizeof(*p_edit_assignment));
 }
-=======
+
 void       quicksort (assignment *low, assignment *high);
 assignment *partition(assignment *low, assignment *high);
 void       swap      (assignment *x,   assignment *y);
@@ -420,4 +419,3 @@ int compare(assignment a, assignment b)
            (x = a.completion_date.day   - b.completion_date.day)   != 0 ? x : 
             strcmp(a.name, b.name);
 }
->>>>>>> gtlib.c
