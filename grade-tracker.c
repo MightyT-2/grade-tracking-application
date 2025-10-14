@@ -2,40 +2,49 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <ctype.h>
 #include "gtlib.h"
 
 int main()
 {
-    char menu_selection; /* The menu option from the user */
+    char menu_selection[2]; /* The menu option from the user */
 
-    printf(    "Welcome to the grade tracker program.");
-    printf(  "\nPlease make a selection from the menu below");
-    printf("\n\nc - Create an Assignment");
-    printf(  "\ne - Edit an Assignment");
-    printf(  "\nd - Delete an Assignment");
-    scanf ("%c", &menu_selection);
+    printf(  "\nWelcome to the grade tracker program.");
+    do {
+      printf(  "\nPlease make a selection from the menu below");
+      printf("\n\n  c - Create an Assignment");
+      printf(  "\n  e - Edit an Assignment");
+      printf(  "\n  q - Quit the program");
+      printf("\n\n >> ");
+      scanf ("%1s", menu_selection);
 
-    switch (menu_selection)
-    {
-        case 'c':
-            /* Prompt and receive assignment name and values */
-            get_assignment();
+      switch (tolower(menu_selection[0]))
+      {
+         case 'c':
+               /* Prompt and receive assignment name and values */
+               save_file_assignment(get_assignment());
+               printf("\nYay! It saved!");
+               printf("\n\n");
+               break;
+
+         case 'e':
+               /* Edit an existing assignment */
+               edit_assignments();
+               break;
+
+         case 'q':
             break;
 
-        case 'e':
-            /* Edit an existing assignment */
-            edit_assignments();
-            break;
+         default:
+               printf("\nInvalid input detected.");
+               printf("\n");
+      }
+   } while (toupper(menu_selection[0]) != 'Q');
 
-        case 'd':
-            /* Delete an existing assignment */
-            delete_assignment(NULL);
-            break;
-
-        default:
-            printf("\nInvalid input detected, aborting the program.");
-            exit(1);
-    }
+    /*TODO*/
+    /* Add Loop */
+    /* Add view assignments */
+    /* Test each menu option */
 
     /* Exit the program */
     return 0;

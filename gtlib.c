@@ -6,7 +6,7 @@
 #include <ctype.h>
 #include "gtlib.h"
 
-#define ASGMT_FILE_NAME "assignments.bin"
+#define ASGMT_FILE_NAME "save-files/assignments.bin"
 
 assignment create_assignment(int month, int day, char *name, float earned_points, float total_points)
 {
@@ -28,7 +28,7 @@ assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the 
     /* Prompt the user for the assignment name */
     printf("Please enter the following information:\n");
     printf(     "\tAssignment Name: ");
-
+    scanf(" ");
     /* Flush the input buffer */
     fgets (     assignment.name, sizeof(assignment.name), stdin); 
     assignment.name[strcspn(assignment.name, "\n")] = '\0';
@@ -217,6 +217,7 @@ int delete_assignment(char *p_assignment_name)
 void edit_assignments()
 {
    char       user_choice[2] = "A";
+   char       continue_str[2] = "B";
    char       assignment_name[51];
    char       new_name[51];
    float      new_earned_points;
@@ -232,28 +233,28 @@ void edit_assignments()
    array_length       = count_assignments();
    editing_assignment = assignment_array;
    
-   printf("\nEnter the name of the assignment you want to edit: ");
-   scanf ("%50s", new_name);
    /* Jonathan's assignment tester function */
-   while (toupper(user_choice[0]) == 'E')
+   while (toupper(user_choice[0]) != 'E')
    {
-      do {
-         if (editing_assignment == assignment_array)
-         {
-            printf("\nEnter the name of the assignment you want to edit (Enter \"cancel\" to cancel): ");
-         }
-         else
-         {
-            printf("\nThat assignment doesn't exist, try again: ");
-         }
-         scanf ("%50s", assignment_name);
-         editing_assignment = assignment_array;
-         while ((editing_assignment - assignment_array) / sizeof(assignment) < array_length &&
-                strcmp(editing_assignment->name, assignment_name) != 0)
-         {
-            assignment_array++;
-         }
-      } while (strcmp(assignment_name, "cancel") != 0  && strcmp(assignment_name, editing_assignment->name) != 0);
+      if (toupper(continue_str[0]) == 'B') {
+         do {
+            if (editing_assignment == assignment_array)
+            {
+               printf("\nEnter the name of the assignment you want to edit (Enter \"cancel\" to cancel): ");
+            }
+            else
+            {
+               printf("\nThat assignment doesn't exist, try again: ");
+            }
+            scanf ("%50s", assignment_name);
+            editing_assignment = assignment_array;
+            while ((editing_assignment - assignment_array) < array_length &&
+                  strcmp(editing_assignment->name, assignment_name) != 0)
+            {
+               editing_assignment++;
+            }
+         } while (strcmp(assignment_name, "cancel") != 0  && strcmp(assignment_name, editing_assignment->name) != 0);
+      }
       printf("\nHow would you like to edit the assignment?");
       printf("\n A) Change the name");
       printf("\n B) Change the completion date");
@@ -269,7 +270,7 @@ void edit_assignments()
          scanf ("%50s", new_name);
          if (strcmp(new_name, "cancel") != 0)
          {
-            edit_name(&editing_assignment, new_name);
+            edit_name(editing_assignment, new_name);
             save_file_assignment(*editing_assignment);
             strcpy(assignment_name, new_name);
          }
@@ -277,25 +278,25 @@ void edit_assignments()
       else if (toupper(user_choice[0]) == 'B')
       {
          printf("\n\nEnter the new assignment completion date: ");
-         printf(  "\nEnter the month: ");
+         printf(  "\n - Enter the new month: ");
          scanf ("%d", &new_month);
-         printf(    "Enter the day: ");
+         printf(    " - Enter the new day: ");
          scanf ("%d", &new_day);
-         edit_completion_date(&editing_assignment, new_completion_date);
+         edit_completion_date(editing_assignment, new_completion_date);
       }
       else if (toupper(user_choice[0]) == 'C')
       {
          printf("\n\nEnter the new assignment earned points: ");
          scanf ("%f", &new_earned_points);
          /* editing_assignment = Jonathan's getter function */
-         edit_earned_points(&editing_assignment, new_earned_points);
+         edit_earned_points(editing_assignment, new_earned_points);
       }
       else if (toupper(user_choice[0]) == 'D')
       {
          printf("\n\nEnter the new assignment total points: ");
          scanf("%f", &new_total_points);
          /* editing_assignment = Jonathan's getter function */
-         edit_total_points(&editing_assignment, new_total_points);
+         edit_total_points(editing_assignment, new_total_points);
       }
       else if (toupper(user_choice[0]) == 'F')
       {
@@ -304,7 +305,7 @@ void edit_assignments()
          scanf("%c", &choice);
          if (toupper(choice) == 'Y')
             {
-               delete_assignments(&editing_assignment); 
+               delete_assignments(editing_assignment); 
                printf("Assignment deleted successfully.\n");
                return; 
             }
@@ -313,6 +314,13 @@ void edit_assignments()
                printf("Deletion canceled.\n");
             }
       }
+
+      printf("\n\nDo you want to continue editing or return to menu?");
+      printf("\n A) Continue");
+      printf("\n B) Return");
+      printf("\n E) Quit");
+      printf("\n >> ");
+      scanf ("%2s", continue_str);
       /* TODO */
       /* Save the assignments in each of the edit functions */
       
