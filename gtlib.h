@@ -50,5 +50,6 @@ void edit_total_points(assignment *p_edit_assignment, float new_total_points);
 
 void delete_assignments();
 
+void       sort             (assignment *array_start, int number_elements);
 
 #endif

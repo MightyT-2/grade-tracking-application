@@ -1,6 +1,8 @@
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <time.h>
 #include <ctype.h>
 #include "gtlib.h"
 
@@ -219,14 +221,39 @@ void edit_assignments()
    char       new_name[51];
    float      new_earned_points;
    float      new_total_points;
+   int        new_month;
+   int        new_day;
    date       new_completion_date;        
-   assignment editing_assignment;
+   assignment *editing_assignment;
+   assignment *assignment_array;
+   int        array_length;
+   
+   assignment_array   = get_file_assignments();
+   array_length       = count_assignments();
+   editing_assignment = assignment_array;
    
    printf("\nEnter the name of the assignment you want to edit: ");
    scanf ("%50s", new_name);
    /* Jonathan's assignment tester function */
    while (toupper(user_choice[0]) == 'E')
    {
+      do {
+         if (editing_assignment == assignment_array)
+         {
+            printf("\nEnter the name of the assignment you want to edit (Enter \"cancel\" to cancel): ");
+         }
+         else
+         {
+            printf("\nThat assignment doesn't exist, try again: ");
+         }
+         scanf ("%50s", assignment_name);
+         editing_assignment = assignment_array;
+         while ((editing_assignment - assignment_array) / sizeof(assignment) < array_length &&
+                strcmp(editing_assignment->name, assignment_name) != 0)
+         {
+            assignment_array++;
+         }
+      } while (strcmp(assignment_name, "cancel") != 0  && strcmp(assignment_name, editing_assignment->name) != 0);
       printf("\nHow would you like to edit the assignment?");
       printf("\n A) Change the name");
       printf("\n B) Change the completion date");
@@ -242,19 +269,19 @@ void edit_assignments()
          scanf ("%50s", new_name);
          if (strcmp(new_name, "cancel") != 0)
          {
-            /* editing_assignment = Jonathan's getter function */
             edit_name(&editing_assignment, new_name);
-            /* Jonathan's save function */
+            save_file_assignment(*editing_assignment);
             strcpy(assignment_name, new_name);
          }
       }
       else if (toupper(user_choice[0]) == 'B')
       {
          printf("\n\nEnter the new assignment completion date: ");
-         /* New date getter */
-         /* editing_assignment = Jonathan's getter function */
+         printf(  "\nEnter the month: ");
+         scanf ("%d", &new_month);
+         printf(    "Enter the day: ");
+         scanf ("%d", &new_day);
          edit_completion_date(&editing_assignment, new_completion_date);
-         /* Jonathan's save function */
       }
       else if (toupper(user_choice[0]) == 'C')
       {
@@ -262,7 +289,6 @@ void edit_assignments()
          scanf ("%f", &new_earned_points);
          /* editing_assignment = Jonathan's getter function */
          edit_earned_points(&editing_assignment, new_earned_points);
-         /* Jonathan's save function */
       }
       else if (toupper(user_choice[0]) == 'D')
       {
@@ -270,28 +296,25 @@ void edit_assignments()
          scanf("%f", &new_total_points);
          /* editing_assignment = Jonathan's getter function */
          edit_total_points(&editing_assignment, new_total_points);
-         /* Jonathan's save function */
       }
       else if (toupper(user_choice[0]) == 'F')
       {
          printf("\n\nAre you sure you want to delete the assignment?: (Y/N)");
          char choice;
          scanf("%c", &choice);
-          if (toupper(choice) == 'Y')
+         if (toupper(choice) == 'Y')
             {
-                delete_assignments(&editing_assignment); 
-                printf("Assignment deleted successfully.\n");
-                return; 
+               delete_assignments(&editing_assignment); 
+               printf("Assignment deleted successfully.\n");
+               return; 
             }
             else
             {
-                printf("Deletion canceled.\n");
+               printf("Deletion canceled.\n");
             }
-            break;
-            /* Jonathan’s remove function placeholder */
       }
-      
-      
+      /* TODO */
+      /* Save the assignments in each of the edit functions */
       
       
    }
@@ -336,4 +359,67 @@ void delete_assignments(assignment *p_edit_assignment)
    if (p_edit_assignment == NULL)
         return;
    memset(p_edit_assignment, 0, sizeof(*p_edit_assignment));
+}
+
+void       quicksort (assignment *low, assignment *high);
+assignment *partition(assignment *low, assignment *high);
+void       swap      (assignment *x,   assignment *y);
+int        compare   (assignment a,    assignment b);
+
+void sort(assignment *array_start, int number_elements)
+{
+    /* seed the random number generator */
+    srand    (time(NULL));
+
+    /* call the recursive sort function */
+    quicksort(array_start, array_start + number_elements - 1);
+}
+
+void quicksort(assignment *low, assignment *high)
+{
+    /* keep recursing when low pointer is lower than high pointer */
+    if (low < high)
+    {
+        /* get the pivot */
+        assignment *pivot = partition(low, high);
+
+        /* recursively sort to the left and the right of the pivot */
+        quicksort(low, pivot - 1);
+        quicksort(pivot + 1, high);
+    }
+}
+
+assignment *partition(assignment *low, assignment *high)
+{
+    /* get a pivot at random and swap it to the end */
+    assignment *p = low + (rand() % (high - low));
+    if (p != high)
+        swap(p, high);
+
+    
+    assignment *i = low;
+    for (assignment *j = low; j < high; j++)
+        /* swap elements if value of j is less than value of high */
+        if (compare(*j, *high) <= 0)
+            swap(i++, j);
+
+    /* swap the pivot to its sorted position */
+    swap(i, high);
+    return i;
+}
+
+void swap(assignment *x, assignment *y)
+{
+    assignment temp;
+    temp = *x;
+    *x   = *y;
+    *y   = temp;
+}
+
+int compare(assignment a, assignment b)
+{
+    int x;
+    return (x = a.completion_date.month - b.completion_date.month) != 0 ? x : 
+           (x = a.completion_date.day   - b.completion_date.day)   != 0 ? x : 
+            strcmp(a.name, b.name);
 }
