@@ -1,18 +1,41 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
 #include "gtlib.h"
 
 int main()
 {
-    /* Prompt and receive assignment name and values */
-    //get_assignment();
+    char menu_selection; /* The menu option from the user */
 
-    assignment assignments[3];
+    printf(    "Welcome to the grade tracker program.");
+    printf(  "\nPlease make a selection from the menu below");
+    printf("\n\nc - Create an Assignment");
+    printf(  "\ne - Edit an Assignment");
+    printf(  "\nd - Delete an Assignment");
+    scanf ("%c", &menu_selection);
 
-    *assignments     = create_assignment(9,14,"assignment 1",75.0f,100.0f);
-    *(assignments+1) = create_assignment(10,5,"assignment 2",95.0f,100.0f);
-    *(assignments+2) = create_assignment(9,14,"assignment 3",69.5f,70.0f);
+    switch (menu_selection)
+    {
+        case 'c':
+            /* Prompt and receive assignment name and values */
+            get_assignment();
+            break;
 
-    display_assignments(assignments, sizeof(assignments) / sizeof(assignment));
+        case 'e':
+            /* Edit an existing assignment */
+            edit_assignments();
+            break;
+
+        case 'd':
+            /* Delete an existing assignment */
+            delete_assignment(NULL);
+            break;
+
+        default:
+            printf("\nInvalid input detected, aborting the program.");
+            exit(1);
+    }
 
     /* Exit the program */
     return 0;

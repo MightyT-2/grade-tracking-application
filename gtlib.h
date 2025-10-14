@@ -23,4 +23,35 @@ assignment get_assignment     ();
 
 void       display_assignments(assignment *array_start, int number_elements);
 
+
+/******************************************************************************/
+/* Save file management functions                                             */
+/******************************************************************************/
+int save_file_assignment (assignment new_assignment);
+   /* Save a new assignment to the file */
+int count_assignments    ();
+   /* Get the number of assignments saved in the file */
+assignment *get_file_assignments();
+   /* Get a pointer to an array of assignments from the file */
+int delete_assignment    (char *p_assignment_name);
+   /* Delete the assignment with the given name from the file */
+
+
+
+assignment *find_assignment(assignment *p_assignment_list, char assignment_name[]);
+
+void edit_assignments();
+
+void edit_name(assignment *p_edit_assignment, char new_name[]);
+
+void edit_completion_date(assignment *p_edit_assignment, date new_date);
+
+void edit_earned_points(assignment *p_edit_assignment, float new_earned_points);
+
+void edit_total_points(assignment *p_edit_assignment, float new_total_points);
+
+void delete_assignments();
+
+void       sort             (assignment *array_start, int number_elements);
+
 #endif
