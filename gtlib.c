@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <time.h>
+#include <ctype.h>
 #include "gtlib.h"
 
 #define ASGMT_FILE_NAME "assignments.bin"
@@ -116,16 +117,15 @@ assignment *get_file_assignments()
    FILE       *asgmt_file;        /* Points to assignments save file        */
    int        number_assignments; /* Number of assignments in the file      */
    assignment *p_assignments;     /* Points to the list of assignments      */
-   assignment *p_asgmt;           /* Points to every assignment in the list */
+
+   number_assignments = count_assignments();
 
    if (number_assignments == 0)
    {
       return NULL;
    }
 
-
    /* Allocate memory for the list of assignments */
-   number_assignments = count_assignments();
    if ((p_assignments = (assignment*)malloc((number_assignments * sizeof(assignment)))) == NULL)
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
@@ -232,7 +232,10 @@ void edit_assignments()
    array_length       = count_assignments();
    editing_assignment = assignment_array;
    
-   while (strcmp(toupper(user_choice), "E"))
+   printf("\nEnter the name of the assignment you want to edit: ");
+   scanf ("%50s", new_name);
+   /* Jonathan's assignment tester function */
+   while (toupper(user_choice[0]) == 'E')
    {
       do {
          if (editing_assignment == assignment_array)
@@ -260,7 +263,7 @@ void edit_assignments()
       printf("\n F) Delete assignment");
       printf("\n >> ");
       scanf ("%1s", user_choice);
-      if (strcmp(toupper(user_choice), "A"))
+      if (toupper(user_choice[0]) == 'A')
       {
          printf("\n\nEnter the new assignment name (Enter \"cancel\" to cancel): ");
          scanf ("%50s", new_name);
@@ -271,7 +274,7 @@ void edit_assignments()
             strcpy(assignment_name, new_name);
          }
       }
-      else if (strcmp(toupper(user_choice), "B"))
+      else if (toupper(user_choice[0]) == 'B')
       {
          printf("\n\nEnter the new assignment completion date: ");
          printf(  "\nEnter the month: ");
@@ -280,20 +283,21 @@ void edit_assignments()
          scanf ("%d", &new_day);
          edit_completion_date(&editing_assignment, new_completion_date);
       }
-      else if (strcmp(toupper(user_choice), "C"))
+      else if (toupper(user_choice[0]) == 'C')
       {
          printf("\n\nEnter the new assignment earned points: ");
-         scanf ("%.2f", &new_earned_points);
+         scanf ("%f", &new_earned_points);
          /* editing_assignment = Jonathan's getter function */
          edit_earned_points(&editing_assignment, new_earned_points);
       }
-      else if (strcmp(toupper(user_choice), "D"))
+      else if (toupper(user_choice[0]) == 'D')
       {
          printf("\n\nEnter the new assignment total points: ");
-         scanf("%.2f", &new_total_points);
+         scanf("%f", &new_total_points);
+         /* editing_assignment = Jonathan's getter function */
          edit_total_points(&editing_assignment, new_total_points);
       }
-      else if (strcmp(toupper(user_choice), "F"))
+      else if (toupper(user_choice[0]) == 'F')
       {
          printf("\n\nAre you sure you want to delete the assignment?: (Y/N)");
          char choice;
