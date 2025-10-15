@@ -335,17 +335,19 @@ void edit_assignments()
       }
 
       printf("\nDo you want to continue editing or return to menu?");
-      printf("\n\n  A) Continue");
-      printf(  "\n  B) Return");
+      printf("\n\n  A) Continue editing");
+      printf(  "\n  B) Return to menu");
       printf("\n\n >> ");
-      scanf ("%2s", continue_str);
-      /* TODO */
-      /* Save the assignments in each of the edit functions */
-      
-      
+      scanf ("%2s", continue_str); 
    }
-   /* Ask the user which value he wants to change in the assignment. */
-   /* Call the function to change the user's requested value, pass the pointer to the assignment and the new value. */
+
+   /* Save every assignment */
+   assignment *p_assignments;
+   for (p_assignments = assignment_array; p_assignments - assignment_array < (int) (sizeof(assignment_array) - sizeof(assignment_array[0])); p_assignments++)
+   {
+      display_assignments(p_assignments, 1);
+   }
+
    return;
 }
 
