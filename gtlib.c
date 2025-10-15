@@ -242,28 +242,25 @@ void edit_assignments()
    array_length       = count_assignments();
    editing_assignment = assignment_array;
    
+   if (editing_assignment == assignment_array)
+   {
+      printf("\nEnter the name of the assignment you want to edit (Enter \"cancel\" to cancel): ");
+   }
+   else
+   {
+      printf("\nThat assignment doesn't exist, try again: ");
+   }
+   scanf ("%50s", assignment_name);
+   editing_assignment = assignment_array;
+   while ((editing_assignment - assignment_array) < array_length &&
+         strcmp(editing_assignment->name, assignment_name) != 0)
+   {
+      editing_assignment++;
+   }
+
    /* Jonathan's assignment tester function */
    while (toupper(user_choice[0]) != 'E')
    {
-      if (toupper(continue_str[0]) == 'B') {
-         do {
-            if (editing_assignment == assignment_array)
-            {
-               printf("\nEnter the name of the assignment you want to edit (Enter \"cancel\" to cancel): ");
-            }
-            else
-            {
-               printf("\nThat assignment doesn't exist, try again: ");
-            }
-            scanf ("%50s", assignment_name);
-            editing_assignment = assignment_array;
-            while ((editing_assignment - assignment_array) < array_length &&
-                  strcmp(editing_assignment->name, assignment_name) != 0)
-            {
-               editing_assignment++;
-            }
-         } while (strcmp(assignment_name, "cancel") != 0  && strcmp(assignment_name, editing_assignment->name) != 0);
-      }
       printf(  "\nHow would you like to edit the assignment?");
       printf("\n\n  A - Change the name");
       printf(  "\n  B - Change the completion date");
@@ -334,17 +331,25 @@ void edit_assignments()
          display_assignments(editing_assignment, 1);
       }
 
+      /* The code I want to run after all cases but E are done*/
       printf("\nDo you want to continue editing or return to menu?");
       printf("\n\n  A) Continue editing");
       printf(  "\n  B) Return to menu");
       printf("\n\n >> ");
       scanf ("%2s", continue_str); 
+      
+      if(toupper(continue_str[0]) == 'B')
+      {
+         user_choice[0] = 'E';
+      }
    }
 
    /* Save every assignment */
    assignment *p_assignments;
    for (p_assignments = assignment_array; p_assignments - assignment_array < (int) (sizeof(assignment_array) - sizeof(assignment_array[0])); p_assignments++)
    {
+      int i = 1;
+      printf("test" + i++);
       display_assignments(p_assignments, 1);
    }
 
