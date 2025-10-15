@@ -20,3 +20,21 @@ test-job:
     - echo "Running program..."
     - gcc -Wall -Wextra grade-tracker.c gtlib.c -o grade-tracker.exe -lm
     - ./grade-tracker.exe
+    - a
+    - test1
+    - 1
+    - 1
+    - 1
+    - 1
+    - b
+    - test1
+    - a
+    - test2
+    - a
+    - b
+    - 2
+    - 2
+    - a
+    - g
+    - ^c
+
