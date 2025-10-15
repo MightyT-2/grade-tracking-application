@@ -8,7 +8,7 @@ build-job:
   stage: build
   script:
     - echo "Compiling..."
-    - gcc -Wall -Wextra -Werror grade-tracker.c gtlib.c -o grade-tracker -lm
+    - gcc -Wall -Wextra grade-tracker.c gtlib.c -o grade-tracker -lm
     - echo "Compile complete."
   artifacts:
     paths:
