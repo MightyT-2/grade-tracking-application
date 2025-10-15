@@ -11,35 +11,48 @@ int main()
 
     printf(  "\nWelcome to the grade tracker program.");
     do {
-      printf(  "\nPlease make a selection from the menu below");
+      printf(  "\nPlease make a selection from the menu below:");
       printf("\n\n  A - Create an Assignment");
       printf(  "\n  B - Edit an Assignment");
-      printf(  "\n  C - Quit the program");
+      printf(  "\n  C - List Assignments");
+      printf(  "\n  D - Quit the program");
       printf("\n\n >> ");
       scanf ("%1s", menu_selection);
 
       switch (tolower(menu_selection[0]))
       {
          case 'a':
-               /* Prompt and receive assignment name and values */
-               save_file_assignment(get_assignment());
-               printf("\nYay! It saved!");
-               printf("\n\n");
-               break;
+            /* Prompt and receive assignment name and values */
+            save_file_assignment(get_assignment());
+            printf("\nYay! It saved!");
+            printf("\n\n");
+            break;
 
          case 'b':
-               /* Edit an existing assignment */
-               edit_assignments();
-               break;
+            /* Edit an existing assignment */
+            edit_assignments();
+            break;
 
          case 'c':
+            /* List the assignments */
+            if (count_assignments() < 1)
+            {
+                  printf("\nYou have no saved assignments.\n");
+            }
+            else
+            {
+                  display_assignments(get_file_assignments(), count_assignments());
+            }
+            break;
+
+         case 'd':
             break;
 
          default:
                printf("\nInvalid input detected.");
                printf("\n");
       }
-   } while (toupper(menu_selection[0]) != 'C');
+   } while (toupper(menu_selection[0]) != 'D');
 
     /*TODO*/
     /* Add Loop */

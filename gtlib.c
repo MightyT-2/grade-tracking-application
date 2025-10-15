@@ -237,26 +237,41 @@ void edit_assignments()
    assignment *editing_assignment;
    assignment *assignment_array;
    int        array_length;
+   int        assignment_found = 0;
+   int        prompt_to_continue = 1;
    
    assignment_array   = get_file_assignments();
    array_length       = count_assignments();
    editing_assignment = assignment_array;
    
-   if (editing_assignment == assignment_array)
+   do
    {
-      printf("\nEnter the name of the assignment you want to edit (Enter \"cancel\" to cancel): ");
-   }
-   else
-   {
-      printf("\nThat assignment doesn't exist, try again: ");
-   }
-   scanf ("%50s", assignment_name);
-   editing_assignment = assignment_array;
-   while ((editing_assignment - assignment_array) < array_length &&
-         strcmp(editing_assignment->name, assignment_name) != 0)
-   {
-      editing_assignment++;
-   }
+      if (editing_assignment == assignment_array)
+      {
+         printf("\nEnter the name of the assignment you want to edit (Enter \"cancel\" to cancel): ");
+      }
+      else
+      {
+         printf("\nThat assignment doesn't exist, try again: ");
+      }
+      scanf ("%50s", assignment_name);
+      editing_assignment = assignment_array;
+      while ((editing_assignment - assignment_array) < array_length &&
+            strcmp(editing_assignment->name, assignment_name) != 0)
+      {
+         editing_assignment++;
+      }
+
+      if ((editing_assignment - assignment_array) < array_length)
+      {
+         assignment_found = 1;
+      }
+      else
+      {
+         assignment_found = 0;
+      }
+
+   } while (assignment_found == 0);
 
    /* Jonathan's assignment tester function */
    while (toupper(user_choice[0]) != 'E')
@@ -266,9 +281,9 @@ void edit_assignments()
       printf(  "\n  B - Change the completion date");
       printf(  "\n  C - Change the earned points");
       printf(  "\n  D - Change the total points");
-      printf(  "\n  E - Stop Editing");
+      printf(  "\n  E - Display assignment");
       printf(  "\n  F - Delete assignment");
-      printf(  "\n  G - Display assignment");
+      printf(  "\n  G - Stop Editing");
       printf("\n\n >> ");
       scanf ("%1s", user_choice);
       if (toupper(user_choice[0]) == 'A')
@@ -308,18 +323,17 @@ void edit_assignments()
       }
       else if (toupper(user_choice[0]) == 'E')
       {
-         return;
+         display_assignments(editing_assignment, 1);
       }
       else if (toupper(user_choice[0]) == 'F')
       {
-         printf("\n\nAre you sure you want to delete the assignment?: (Y/N)");
+         printf("\nAre you sure you want to delete the assignment? (Y/N): ");
          char choice;
          scanf(" %c", &choice);
          if (toupper(choice) == 'Y')
          {
             delete_assignments(editing_assignment); 
             printf("\nAssignment deleted successfully.\n");
-            return; 
          }
          else
          {
@@ -328,30 +342,46 @@ void edit_assignments()
       }
       else if (toupper(user_choice[0]) == 'G')
       {
-         display_assignments(editing_assignment, 1);
+         prompt_to_continue = 0;
       }
 
-      /* The code I want to run after all cases but E are done*/
-      printf("\nDo you want to continue editing or return to menu?");
-      printf("\n\n  A) Continue editing");
-      printf(  "\n  B) Return to menu");
-      printf("\n\n >> ");
-      scanf ("%2s", continue_str); 
-      
-      if(toupper(continue_str[0]) == 'B')
+      if(prompt_to_continue == 1)
       {
-         user_choice[0] = 'E';
+         if(toupper(user_choice[0]) != 'F')
+         {
+            /* Display the edited assignment for the user to see changes */
+            printf("\n");
+            display_assignments(editing_assignment, 1);
+
+            printf("\nDo you want to continue editing or return to menu?");
+            printf("\n\n  A - Continue editing");
+            printf(  "\n  B - Return to menu");
+            printf("\n\n >> ");
+            scanf ("%2s", continue_str); 
+         
+            if(toupper(continue_str[0]) == 'B')
+            {
+               user_choice[0] = 'E';
+            }
+         }
+         else
+         {
+            user_choice[0] = 'E';
+         }
       }
    }
+
+   FILE *p_file = fopen(ASGMT_FILE_NAME, "w");
 
    /* Save every assignment */
    assignment *p_assignments;
-   for (p_assignments = assignment_array; p_assignments - assignment_array < (int) (sizeof(assignment_array) - sizeof(assignment_array[0])); p_assignments++)
-   {
-      int i = 1;
-      printf("test" + i++);
-      display_assignments(p_assignments, 1);
-   }
+    for (p_assignments = assignment_array; (p_assignments - assignment_array) < array_length; p_assignments++)
+    {
+      if (p_assignments->total_points > 0 || p_assignments->earned_points > 0)
+      {
+         save_file_assignment(*p_assignments);
+      }
+    }
 
    return;
 }
