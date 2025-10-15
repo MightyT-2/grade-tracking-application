@@ -18,4 +18,6 @@ test-job:
   stage: test
   script:
     - echo "Running program..."
-    - ./grade-tracker
+    - gcc -Wall -Wextra grade-tracker.c gtlib.c -o grade-tracker.exe -lm
+    - ./grade-tracker.exe
+
