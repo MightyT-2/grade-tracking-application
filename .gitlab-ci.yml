@@ -18,4 +18,4 @@ test-job:
   stage: test
   script:
     - echo "Running program..."
-    - grade-tracker.exe
+    - ./grade-tracker.exe
