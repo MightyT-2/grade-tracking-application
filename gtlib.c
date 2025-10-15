@@ -10,60 +10,60 @@
 
 assignment create_assignment(int month, int day, char *name, float earned_points, float total_points)
 {
-    assignment assignment;
+   assignment assignment;
 
-    assignment.completion_date.month = month;
-    assignment.completion_date.day   = day;
-    strcpy(assignment.name, name);
-    assignment.earned_points         = earned_points;
-    assignment.total_points          = total_points;
+   assignment.completion_date.month = month;
+   assignment.completion_date.day   = day;
+   strcpy(assignment.name, name);
+   assignment.earned_points         = earned_points;
+   assignment.total_points          = total_points;
 
-    return assignment;
+   return assignment;
 }
 
 assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the future to match current industry standards */
 {
-    assignment assignment; /* Local assignment variable */
+   assignment assignment; /* Local assignment variable */
 
-    /* Prompt the user for the assignment name */
-    printf("Please enter the following information:\n");
-    printf(     "\tAssignment Name: ");
-    scanf(" ");
-    /* Flush the input buffer */
-    fgets (     assignment.name, sizeof(assignment.name), stdin); 
-    assignment.name[strcspn(assignment.name, "\n")] = '\0';
+   /* Prompt the user for the assignment name */
+   printf("Please enter the following information:\n");
+   printf(     "\tAssignment Name: ");
+   scanf(" ");
+   /* Flush the input buffer */
+   fgets (     assignment.name, sizeof(assignment.name), stdin); 
+   assignment.name[strcspn(assignment.name, "\n")] = '\0';
 
-    /* Prompt and receive the completion month number */
-    printf(     "\tCompletion Month (number, not name): ");
-    scanf (     "%d", &assignment.completion_date.month);
+   /* Prompt and receive the completion month number */
+   printf(     "\tCompletion Month (number, not name): ");
+   scanf (     "%d", &assignment.completion_date.month);
 
-    /* Prompt and receive the completion day number */
-    printf(     "\tCompletion Date: ");
-    scanf (     "%d", &assignment.completion_date.day);
+   /* Prompt and receive the completion day number */
+   printf(     "\tCompletion Date: ");
+   scanf (     "%d", &assignment.completion_date.day);
 
-    /* Prompt and receive the assignment value in points */
-    printf(     "\tTotal Points of the Assignment: ");
-    scanf (     "%f", &assignment.total_points);
+   /* Prompt and receive the assignment value in points */
+   printf(     "\tTotal Points of the Assignment: ");
+   scanf (     "%f", &assignment.total_points);
 
-    /* Prompt and receive the points earned on the assignment */
-    printf(     "\tPoints Earned on the Assignment: ");
-    scanf (     "%f", &assignment.earned_points);
+   /* Prompt and receive the points earned on the assignment */
+   printf(     "\tPoints Earned on the Assignment: ");
+   scanf (     "%f", &assignment.earned_points);
 
-    /* Return the assignment to the calling function */
-    return assignment;
+   /* Return the assignment to the calling function */
+   return assignment;
 }
 
 void display_assignments(assignment *array_start, int number_elements)
 {
    assignment *p;
 
-    for (p = array_start; p - array_start < number_elements; p++)
-    {
-        printf("\nName:     %s\n", p->name);
-        printf("Due Date: %d/%d\n", p->completion_date.month, p->completion_date.day);
-        printf("Grade:    %.2f/%.2f\n", p->earned_points, p->total_points);
-        printf("\n");
-    }
+   for (p = array_start; p - array_start < number_elements; p++)
+   {
+      printf("\nName:     %s\n", p->name);
+      printf("Due Date: %d/%d\n", p->completion_date.month, p->completion_date.day);
+      printf("Grade:    %.2f/%.2f\n", p->earned_points, p->total_points);
+      printf("\n");
+   }
 }
 
 /******************************************************************************/
@@ -375,13 +375,13 @@ void edit_assignments()
 
    /* Save every assignment */
    assignment *p_assignments;
-    for (p_assignments = assignment_array; (p_assignments - assignment_array) < array_length; p_assignments++)
-    {
+   for (p_assignments = assignment_array; (p_assignments - assignment_array) < array_length; p_assignments++)
+   {
       if (p_assignments->total_points > 0 || p_assignments->earned_points > 0)
       {
          save_file_assignment(*p_assignments);
       }
-    }
+   }
 
    return;
 }
@@ -431,59 +431,59 @@ int        compare   (assignment a,    assignment b);
 
 void sort(assignment *array_start, int number_elements)
 {
-    /* seed the random number generator */
-    srand    (time(NULL));
+   /* seed the random number generator */
+   srand    (time(NULL));
 
-    /* call the recursive sort function */
-    quicksort(array_start, array_start + number_elements - 1);
+   /* call the recursive sort function */
+   quicksort(array_start, array_start + number_elements - 1);
 }
 
 void quicksort(assignment *low, assignment *high)
 {
-    /* keep recursing when low pointer is lower than high pointer */
-    if (low < high)
-    {
-        /* get the pivot */
-        assignment *pivot = partition(low, high);
+   /* keep recursing when low pointer is lower than high pointer */
+   if (low < high)
+   {
+      /* get the pivot */
+      assignment *pivot = partition(low, high);
 
-        /* recursively sort to the left and the right of the pivot */
-        quicksort(low, pivot - 1);
-        quicksort(pivot + 1, high);
-    }
+      /* recursively sort to the left and the right of the pivot */
+      quicksort(low, pivot - 1);
+      quicksort(pivot + 1, high);
+   }
 }
 
 assignment *partition(assignment *low, assignment *high)
 {
-    /* get a pivot at random and swap it to the end */
-    assignment *p = low + (rand() % (high - low));
-    if (p != high)
-        swap(p, high);
+   /* get a pivot at random and swap it to the end */
+   assignment *p = low + (rand() % (high - low));
+   if (p != high)
+      swap(p, high);
 
-    
-    assignment *i = low,
-               *j;
-    for (j = low; j < high; j++)
-        /* swap elements if value of j is less than value of high */
-        if (compare(*j, *high) <= 0)
-            swap(i++, j);
+   
+   assignment *i = low,
+            *j;
+   for (j = low; j < high; j++)
+      /* swap elements if value of j is less than value of high */
+      if (compare(*j, *high) <= 0)
+         swap(i++, j);
 
-    /* swap the pivot to its sorted position */
-    swap(i, high);
-    return i;
+   /* swap the pivot to its sorted position */
+   swap(i, high);
+   return i;
 }
 
 void swap(assignment *x, assignment *y)
 {
-    assignment temp;
-    temp = *x;
-    *x   = *y;
-    *y   = temp;
+   assignment temp;
+   temp = *x;
+   *x   = *y;
+   *y   = temp;
 }
 
 int compare(assignment a, assignment b)
 {
-    int x;
-    return (x = a.completion_date.month - b.completion_date.month) != 0 ? x : 
-           (x = a.completion_date.day   - b.completion_date.day)   != 0 ? x : 
-            strcmp(a.name, b.name);
+   int x;
+   return (x = a.completion_date.month - b.completion_date.month) != 0 ? x : 
+          (x = a.completion_date.day   - b.completion_date.day)   != 0 ? x : 
+           strcmp(a.name, b.name);
 }

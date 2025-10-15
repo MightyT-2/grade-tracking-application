@@ -3,17 +3,17 @@
 
 typedef struct
 {
-    int month;
-    int day;
+   int month;
+   int day;
 }
 date;
 
 typedef struct
 {
-    date  completion_date;
-    char  name[50];
-    float earned_points;
-    float total_points;
+   date  completion_date;
+   char  name[50];
+   float earned_points;
+   float total_points;
 }
 assignment;
 
@@ -53,6 +53,6 @@ void edit_total_points(assignment *p_edit_assignment, float new_total_points);
 
 void delete_assignments(assignment *p_edit_assignment);
 
-void       sort             (assignment *array_start, int number_elements);
+void sort(assignment *array_start, int number_elements);
 
 #endif
