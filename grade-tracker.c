@@ -12,34 +12,34 @@ int main()
     printf(  "\nWelcome to the grade tracker program.");
     do {
       printf(  "\nPlease make a selection from the menu below");
-      printf("\n\n  c - Create an Assignment");
-      printf(  "\n  e - Edit an Assignment");
-      printf(  "\n  q - Quit the program");
+      printf("\n\n  A - Create an Assignment");
+      printf(  "\n  B - Edit an Assignment");
+      printf(  "\n  C - Quit the program");
       printf("\n\n >> ");
       scanf ("%1s", menu_selection);
 
       switch (tolower(menu_selection[0]))
       {
-         case 'c':
+         case 'a':
                /* Prompt and receive assignment name and values */
                save_file_assignment(get_assignment());
                printf("\nYay! It saved!");
                printf("\n\n");
                break;
 
-         case 'e':
+         case 'b':
                /* Edit an existing assignment */
                edit_assignments();
                break;
 
-         case 'q':
+         case 'c':
             break;
 
          default:
                printf("\nInvalid input detected.");
                printf("\n");
       }
-   } while (toupper(menu_selection[0]) != 'Q');
+   } while (toupper(menu_selection[0]) != 'C');
 
     /*TODO*/
     /* Add Loop */

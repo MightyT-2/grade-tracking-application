@@ -21,6 +21,7 @@ assignment create_assignment(int month, int day, char *name, float earned_points
 
 assignment get_assignment();
 
+void       display_assignments(assignment *array_start, int number_elements);
 
 /******************************************************************************/
 /* Save file management functions                                             */

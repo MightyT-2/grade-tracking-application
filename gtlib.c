@@ -53,7 +53,18 @@ assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the 
     return assignment;
 }
 
+void display_assignments(assignment *array_start, int number_elements)
+{
+   assignment *p;
 
+    for (p = array_start; p - array_start < number_elements; p++)
+    {
+        printf("\nName:     %s\n", p->name);
+        printf("Due Date: %d/%d\n", p->completion_date.month, p->completion_date.day);
+        printf("Grade:    %.2f/%.2f\n", p->earned_points, p->total_points);
+        printf("\n");
+    }
+}
 
 /******************************************************************************/
 /* File management functions                                                  */
@@ -222,8 +233,6 @@ void edit_assignments()
    char       new_name[51];
    float      new_earned_points;
    float      new_total_points;
-   int        new_month;
-   int        new_day;
    date       new_completion_date;        
    assignment *editing_assignment;
    assignment *assignment_array;
@@ -255,71 +264,80 @@ void edit_assignments()
             }
          } while (strcmp(assignment_name, "cancel") != 0  && strcmp(assignment_name, editing_assignment->name) != 0);
       }
-      printf("\nHow would you like to edit the assignment?");
-      printf("\n A) Change the name");
-      printf("\n B) Change the completion date");
-      printf("\n C) Change the earned points");
-      printf("\n D) Change the total points");
-      printf("\n E) Stop Editing");
-      printf("\n F) Delete assignment");
-      printf("\n >> ");
+      printf(  "\nHow would you like to edit the assignment?");
+      printf("\n\n  A - Change the name");
+      printf(  "\n  B - Change the completion date");
+      printf(  "\n  C - Change the earned points");
+      printf(  "\n  D - Change the total points");
+      printf(  "\n  E - Stop Editing");
+      printf(  "\n  F - Delete assignment");
+      printf(  "\n  G - Display assignment");
+      printf("\n\n >> ");
       scanf ("%1s", user_choice);
       if (toupper(user_choice[0]) == 'A')
       {
-         printf("\n\nEnter the new assignment name (Enter \"cancel\" to cancel): ");
+         printf("\nEnter the new assignment name (Enter \"cancel\" to cancel): ");
          scanf ("%50s", new_name);
          if (strcmp(new_name, "cancel") != 0)
          {
             edit_name(editing_assignment, new_name);
             save_file_assignment(*editing_assignment);
             strcpy(assignment_name, new_name);
+            printf("\nSuccess! The name was changed.");
          }
       }
       else if (toupper(user_choice[0]) == 'B')
       {
-         printf("\n\nEnter the new assignment completion date: ");
-         printf(  "\n - Enter the new month: ");
-         scanf ("%d", &new_month);
+         printf(  "\nEnter the new assignment completion date: ");
+         printf("\n\n - Enter the new month: ");
+         scanf ("%d", &new_completion_date.month);
          printf(    " - Enter the new day: ");
-         scanf ("%d", &new_day);
+         scanf ("%d", &new_completion_date.day);
          edit_completion_date(editing_assignment, new_completion_date);
       }
       else if (toupper(user_choice[0]) == 'C')
       {
-         printf("\n\nEnter the new assignment earned points: ");
+         printf("\nEnter the new assignment earned points: ");
          scanf ("%f", &new_earned_points);
          /* editing_assignment = Jonathan's getter function */
          edit_earned_points(editing_assignment, new_earned_points);
       }
       else if (toupper(user_choice[0]) == 'D')
       {
-         printf("\n\nEnter the new assignment total points: ");
+         printf("\nEnter the new assignment total points: ");
          scanf("%f", &new_total_points);
          /* editing_assignment = Jonathan's getter function */
          edit_total_points(editing_assignment, new_total_points);
+      }
+      else if (toupper(user_choice[0]) == 'E')
+      {
+         return;
       }
       else if (toupper(user_choice[0]) == 'F')
       {
          printf("\n\nAre you sure you want to delete the assignment?: (Y/N)");
          char choice;
-         scanf("%c", &choice);
+         scanf(" %c", &choice);
          if (toupper(choice) == 'Y')
-            {
-               delete_assignments(editing_assignment); 
-               printf("Assignment deleted successfully.\n");
-               return; 
-            }
-            else
-            {
-               printf("Deletion canceled.\n");
-            }
+         {
+            delete_assignments(editing_assignment); 
+            printf("\nAssignment deleted successfully.\n");
+            return; 
+         }
+         else
+         {
+            printf("\nDeletion canceled\n");
+         }
+      }
+      else if (toupper(user_choice[0]) == 'G')
+      {
+         display_assignments(editing_assignment, 1);
       }
 
-      printf("\n\nDo you want to continue editing or return to menu?");
-      printf("\n A) Continue");
-      printf("\n B) Return");
-      printf("\n E) Quit");
-      printf("\n >> ");
+      printf("\nDo you want to continue editing or return to menu?");
+      printf("\n\n  A) Continue");
+      printf(  "\n  B) Return");
+      printf("\n\n >> ");
       scanf ("%2s", continue_str);
       /* TODO */
       /* Save the assignments in each of the edit functions */
@@ -405,8 +423,9 @@ assignment *partition(assignment *low, assignment *high)
         swap(p, high);
 
     
-    assignment *i = low;
-    for (assignment *j = low; j < high; j++)
+    assignment *i = low,
+               *j;
+    for (j = low; j < high; j++)
         /* swap elements if value of j is less than value of high */
         if (compare(*j, *high) <= 0)
             swap(i++, j);
