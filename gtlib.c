@@ -459,10 +459,8 @@ assignment *partition(assignment *low, assignment *high)
    if (p != high)
       swap(p, high);
 
-   
-   assignment *i = low,
-            *j;
-   for (j = low; j < high; j++)
+   assignment *i = low;
+   for (assignment *j = low; j < high; j++)
       /* swap elements if value of j is less than value of high */
       if (compare(*j, *high) <= 0)
          swap(i++, j);
