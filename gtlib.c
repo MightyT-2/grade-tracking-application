@@ -412,7 +412,7 @@ void edit_earned_points(assignment *p_edit_assignment, float new_earned_points)
 void edit_total_points(assignment *p_edit_assignment, float new_total_points)
 {
    /* Change the assignment's total points. */
-    p_edit_assignment->total_points = new_total_points;
+   p_edit_assignment->total_points = new_total_points;
    return;
 }
 
@@ -420,7 +420,7 @@ void delete_assignments(assignment *p_edit_assignment)
 {
    /* Call Jonathan's remove function without returning the assignment. */
    if (p_edit_assignment == NULL)
-        return;
+      return;
    memset(p_edit_assignment, 0, sizeof(*p_edit_assignment));
 }
 
