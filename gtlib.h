@@ -11,7 +11,7 @@ date;
 typedef struct
 {
    date  completion_date;
-   char  name[50];
+   char  name[31];
    float earned_points;
    float total_points;
 }
