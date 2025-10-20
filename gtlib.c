@@ -229,8 +229,8 @@ void edit_assignments()
 {
    char       user_choice[2] = "A";
    char       continue_str[2] = "B";
-   char       assignment_name[51];
-   char       new_name[51];
+   char       assignment_name[31];
+   char       new_name[31];
    float      new_earned_points;
    float      new_total_points;
    date       new_completion_date;        
