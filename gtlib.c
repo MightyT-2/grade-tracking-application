@@ -254,7 +254,7 @@ void edit_assignments()
       {
          printf("\nThat assignment doesn't exist, try again: ");
       }
-      scanf ("%50s", assignment_name);
+      scanf ("%30s", assignment_name);
       editing_assignment = assignment_array;
       while ((editing_assignment - assignment_array) < array_length &&
             strcmp(editing_assignment->name, assignment_name) != 0)
