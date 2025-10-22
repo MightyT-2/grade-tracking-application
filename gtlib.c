@@ -254,7 +254,7 @@ void edit_assignments()
       {
          printf("\nThat assignment doesn't exist, try again: ");
       }
-      scanf ("%50s", assignment_name);
+      scanf ("%30s", assignment_name);
       editing_assignment = assignment_array;
       while ((editing_assignment - assignment_array) < array_length &&
             strcmp(editing_assignment->name, assignment_name) != 0)
@@ -289,7 +289,7 @@ void edit_assignments()
       if (toupper(user_choice[0]) == 'A')
       {
          printf("\nEnter the new assignment name (Enter \"cancel\" to cancel): ");
-         scanf ("%50s", new_name);
+         scanf ("%30s", new_name);
          if (strcmp(new_name, "cancel") != 0)
          {
             edit_name(editing_assignment, new_name);
