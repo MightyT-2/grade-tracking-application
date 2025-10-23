@@ -507,3 +507,8 @@ int pointvaluecmp(assignment *a1, assignment *a2)
 {
    return a1->total_points - a2->total_points;
 }
+
+int idcmp(assignment *a1, assignment *a2)
+{
+   return a1->id - a2->id;
+}
