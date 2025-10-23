@@ -53,4 +53,16 @@ void delete_assignments(assignment *p_edit_assignment);
 
 void sort(assignment *array_start, int number_elements);
 
+/*********************************************************/
+/* Comparison functions                                  */
+/*********************************************************/
+int namecmp      (assignment *a1, assignment *a2);
+   /* Compare assignments by name */
+int datecmp      (assignment *a1, assignment *a2);
+   /* Compare assignments by due date */
+int gradecmp     (assignment *a1, assignment *a2);
+   /* Compare assignments by earned grade */
+int pointvaluecmp(assignment *a1, assignment *a2);
+   /* Compare assignments by total point value */
+
 #endif

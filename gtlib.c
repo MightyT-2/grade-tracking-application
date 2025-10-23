@@ -485,3 +485,25 @@ int compare(assignment a, assignment b)
           (x = a.completion_date.day   - b.completion_date.day)   != 0 ? x : 
            strcmp(a.name, b.name);
 }
+
+int namecmp(assignment *a1, assignment *a2)
+{
+   return strcmp(a1->name, a2->name);
+}
+
+int datecmp(assignment *a1, assignment *a2)
+{
+   int result;
+   return (result = a1->completion_date.month - a2->completion_date.month) != 0 ? 
+           result : a1->completion_date.day   - a2->completion_date.day;
+}
+
+int gradecmp(assignment *a1, assignment *a2)
+{
+   return a1->earned_points - a2->earned_points;
+}
+
+int pointvaluecmp(assignment *a1, assignment *a2)
+{
+   return a1->total_points - a2->total_points;
+}
