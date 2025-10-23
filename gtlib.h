@@ -57,6 +57,8 @@ void sort(assignment *array_start, int number_elements);
 /*********************************************************/
 /* Comparison functions                                  */
 /*********************************************************/
+int idcmp        (assignment *a1, assignment *a2);
+   /* Compare assignments by id */
 int namecmp      (assignment *a1, assignment *a2);
    /* Compare assignments by name */
 int datecmp      (assignment *a1, assignment *a2);
@@ -65,7 +67,5 @@ int gradecmp     (assignment *a1, assignment *a2);
    /* Compare assignments by earned grade */
 int pointvaluecmp(assignment *a1, assignment *a2);
    /* Compare assignments by total point value */
-int idcmp        (assignment *a1, assignment *a2);
-   /* Compare assignments by id */
 
 #endif

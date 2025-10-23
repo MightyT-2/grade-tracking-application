@@ -487,6 +487,11 @@ int compare(assignment a, assignment b)
            strcmp(a.name, b.name);
 }
 
+int idcmp(assignment *a1, assignment *a2)
+{
+   return a1->id - a2->id;
+}
+
 int namecmp(assignment *a1, assignment *a2)
 {
    return strcmp(a1->name, a2->name);
@@ -507,9 +512,4 @@ int gradecmp(assignment *a1, assignment *a2)
 int pointvaluecmp(assignment *a1, assignment *a2)
 {
    return a1->total_points - a2->total_points;
-}
-
-int idcmp(assignment *a1, assignment *a2)
-{
-   return a1->id - a2->id;
 }
