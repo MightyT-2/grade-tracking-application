@@ -8,10 +8,11 @@
 
 #define ASGMT_FILE_NAME "save-files/assignments.bin"
 
-assignment create_assignment(int month, int day, char *name, float earned_points, float total_points)
+assignment create_assignment(int id, int month, int day, char *name, float earned_points, float total_points)
 {
    assignment assignment;
 
+   assignment.id                    = id;
    assignment.completion_date.month = month;
    assignment.completion_date.day   = day;
    strcpy(assignment.name, name);

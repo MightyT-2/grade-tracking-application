@@ -18,7 +18,7 @@ typedef struct
 }
 assignment;
 
-assignment create_assignment  (int month, int day, char *name, float earned_points, float total_points);
+assignment create_assignment  (int id, int month, int day, char *name, float earned_points, float total_points);
 
 assignment get_assignment     ();
 
