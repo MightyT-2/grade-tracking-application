@@ -1,2 +1,5 @@
 # Keep any test .exe files from accidentally being added to the repository
 *.exe
+
+# Keep the test.c file unique for whoever needs to test it
+test.c
