@@ -10,6 +10,7 @@ date;
 
 typedef struct
 {
+   int   id;
    date  completion_date;
    char  name[31];
    float earned_points;
@@ -17,7 +18,7 @@ typedef struct
 }
 assignment;
 
-assignment create_assignment  (int month, int day, char *name, float earned_points, float total_points);
+assignment create_assignment  (int id, int month, int day, char *name, float earned_points, float total_points);
 
 assignment get_assignment     ();
 
@@ -52,5 +53,19 @@ void edit_total_points(assignment *p_edit_assignment, float new_total_points);
 void delete_assignments(assignment *p_edit_assignment);
 
 void sort(assignment *array_start, int number_elements);
+
+/*********************************************************/
+/* Comparison functions                                  */
+/*********************************************************/
+int idcmp        (assignment *a1, assignment *a2);
+   /* Compare assignments by id */
+int namecmp      (assignment *a1, assignment *a2);
+   /* Compare assignments by name */
+int datecmp      (assignment *a1, assignment *a2);
+   /* Compare assignments by due date */
+int gradecmp     (assignment *a1, assignment *a2);
+   /* Compare assignments by earned grade */
+int pointvaluecmp(assignment *a1, assignment *a2);
+   /* Compare assignments by total point value */
 
 #endif
