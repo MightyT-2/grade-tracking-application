@@ -7,7 +7,9 @@
 
 int main()
 {
-   char menu_selection[2]; /* The menu option from the user */
+   char menu_selection[2];   /* The menu option from the user */
+   char list_selection[2];   /* The list option from the user */
+   char list_selection_2[2]; /* The list option from the user */
 
    printf(  "\nWelcome to the grade tracker program.");
    do {
@@ -15,7 +17,10 @@ int main()
       printf("\n\n  A - Create an Assignment");
       printf(  "\n  B - Edit an Assignment");
       printf(  "\n  C - List Assignments");
-      printf(  "\n  D - Quit the program");
+      printf(  "\n  D - Calculate current grade");
+      printf(  "\n  E - Set grade target");
+      printf(  "\n  F - Determine points needed for target grade");
+      printf(  "\n  G - Quit");
       printf("\n\n >> ");
       scanf ("%1s", menu_selection);
 
@@ -34,25 +39,76 @@ int main()
             break;
 
          case 'c':
-            /* List the assignments */
-            if (count_assignments() < 1)
+            do 
             {
-               printf("\nYou have no saved assignments.\n");
-            }
-            else
-            {
-               display_assignments(get_file_assignments(), count_assignments());
-            }
+                /* List the assignments */
+               if (count_assignments() < 1)
+               {
+                  printf("\nYou have no saved assignments.\n");
+                  break;
+               }
+               else
+               {
+                  printf("\nHow would you like to sort the assignments?\n");
+                  printf(  "A - Title\n");
+                  printf(  "B - Date\n");
+                  printf(  "C - Grade\n");
+                  printf(  "D - Point value\n");
+                  printf( "\n >> ");
+                  scanf ("%1s", list_selection);
+                  switch (tolower(list_selection[0]))
+                  {
+
+                  case 'a':
+                     sort_title();
+                     break;
+
+                  case 'b':
+                     sort_date();
+                     break;
+
+                  case 'c':
+                     sort_grade();
+                     break;
+
+                  case 'd':
+                     sort_point();
+                     break;
+
+                  default:
+                     printf("\nInvalid input detected.");
+                     printf("\n");
+                  }
+                  
+                  printf("\n\nWould you like to add an additional sorting parameter?");
+                  printf(  "\nA - Yes");
+                  printf(  "\nB - No");
+                  scanf ("%1s", list_selection_2);
+               }
+            } while (toupper(list_selection_2[0]) == 'A');
             break;
 
          case 'd':
+            calculate_current();
             break;
 
+         case 'e':
+            set_target();
+            break;
+
+         case 'f':
+            determine_points();
+            break; 
+
+         case 'g':
+            printf("\nThank you for using the program!");
+            break;
+            
          default:
             printf("\nInvalid input detected.");
             printf("\n");
       }
-   } while (toupper(menu_selection[0]) != 'D');
+   } while (toupper(menu_selection[0]) != 'G');
 
    /*TODO*/
    /* Add Loop */
