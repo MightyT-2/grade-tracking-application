@@ -1,6 +1,10 @@
 #ifndef GTLIB_H
 #define GTLIB_H
 
+/******************************************************************************/
+/* Program types                                                              */
+/******************************************************************************/
+/* A date in MM/DD format */
 typedef struct
 {
    int month;
@@ -8,6 +12,7 @@ typedef struct
 }
 date;
 
+/* An assignment */
 typedef struct
 {
    int   id;
@@ -18,8 +23,16 @@ typedef struct
 }
 assignment;
 
+/* Pointer to a comparison function */
+typedef int (*compare_function)(assignment*, assignment*);
+
+/******************************************************************************/
+/* Helper functions                                                           */
+/******************************************************************************/
 assignment create_assignment  (int id, int month, int day, char *name, float earned_points, float total_points);
 
+/******************************************************************************/
+/******************************************************************************/
 assignment get_assignment     ();
 
 void       display_assignments(assignment *array_start, int number_elements);
@@ -36,8 +49,8 @@ assignment *get_file_assignments();
 int delete_assignment    (char *p_assignment_name);
    /* Delete the assignment with the given name from the file */
 
-
-
+/******************************************************************************/
+/******************************************************************************/
 assignment *find_assignment(assignment *p_assignment_list, char assignment_name[]);
 
 void edit_assignments();
@@ -52,11 +65,15 @@ void edit_total_points(assignment *p_edit_assignment, float new_total_points);
 
 void delete_assignments(assignment *p_edit_assignment);
 
-void sort(assignment *array_start, int number_elements);
+/******************************************************************************/
+/* Sorting functions                                                          */
+/******************************************************************************/
+void sort(assignment *array, int number_elements, compare_function *compars, int cmplen);
+   /* Sort array of assignments by an array of comparison functions */
 
-/*********************************************************/
-/* Comparison functions                                  */
-/*********************************************************/
+/******************************************************************************/
+/* Comparison functions                                                       */
+/******************************************************************************/
 int idcmp        (assignment *a1, assignment *a2);
    /* Compare assignments by id */
 int namecmp      (assignment *a1, assignment *a2);
@@ -67,5 +84,7 @@ int gradecmp     (assignment *a1, assignment *a2);
    /* Compare assignments by earned grade */
 int pointvaluecmp(assignment *a1, assignment *a2);
    /* Compare assignments by total point value */
+int gradepcmp    (assignment *a1, assignment *a2);
+   /* Compare assignments by grade percent */
 
 #endif

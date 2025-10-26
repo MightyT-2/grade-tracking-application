@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include <time.h>
 #include <ctype.h>
 #include "gtlib.h"
 
@@ -425,91 +424,109 @@ void delete_assignments(assignment *p_edit_assignment)
    memset(p_edit_assignment, 0, sizeof(*p_edit_assignment));
 }
 
-void       quicksort (assignment *low, assignment *high);
-assignment *partition(assignment *low, assignment *high);
-void       swap      (assignment *x,   assignment *y);
-int        compare   (assignment a,    assignment b);
+/******************************************************************************/
+/* Sort                                                                       */
+/******************************************************************************/
 
-void sort(assignment *array_start, int number_elements)
+void       quicksort (assignment *low, assignment *high, compare_function *compars, int cmplen);
+assignment *partition(assignment *low, assignment *high, compare_function *compars, int cmplen);
+void       swap      (assignment *a1,  assignment *a2);
+int        compare   (assignment *a1,  assignment *a2,   compare_function *compars, int cmplen);
+
+void sort(assignment *array, int number_elements, compare_function *compars, int cmplen)
 {
-   /* seed the random number generator */
-   srand    (time(NULL));
-
-   /* call the recursive sort function */
-   quicksort(array_start, array_start + number_elements - 1);
+   /* Call the recursive sort function */
+   quicksort(array, array + number_elements - 1, compars, cmplen);
 }
 
-void quicksort(assignment *low, assignment *high)
+void quicksort(assignment *low, assignment *high, compare_function *compars, int cmplen)
 {
-   /* keep recursing when low pointer is lower than high pointer */
+   /* Keep recursing when low pointer is lower than high pointer */
    if (low < high)
    {
-      /* get the pivot */
-      assignment *pivot = partition(low, high);
+      /* Get the pivot */
+      assignment *pivot = partition(low, high, compars, cmplen);
 
-      /* recursively sort to the left and the right of the pivot */
-      quicksort(low, pivot - 1);
-      quicksort(pivot + 1, high);
+      /* Recursively sort to the left and the right of the pivot */
+      quicksort(low, pivot - 1, compars, cmplen);
+      quicksort(pivot + 1, high, compars, cmplen);
    }
 }
 
-assignment *partition(assignment *low, assignment *high)
+assignment *partition(assignment *low, assignment *high, compare_function *compars, int cmplen)
 {
-   /* get a pivot at random and swap it to the end */
-   assignment *p = low + (rand() % (high - low));
-   if (p != high)
-      swap(p, high);
-
    assignment *i = low;
    for (assignment *j = low; j < high; j++)
-      /* swap elements if value of j is less than value of high */
-      if (compare(*j, *high) <= 0)
+      /* Swap elements if value of j compares less than value of high */
+      if (compare(j, high, compars, cmplen) <= 0)
          swap(i++, j);
 
-   /* swap the pivot to its sorted position */
+   /* Swap the pivot to its sorted position */
    swap(i, high);
    return i;
 }
 
-void swap(assignment *x, assignment *y)
+void swap(assignment *a1, assignment *a2)
 {
    assignment temp;
-   temp = *x;
-   *x   = *y;
-   *y   = temp;
+   temp = *a1;
+   *a1  = *a2;
+   *a2  = temp;
 }
 
-int compare(assignment a, assignment b)
+int compare(assignment *a1, assignment *a2, compare_function *compars, int cmplen)
 {
-   int x;
-   return (x = a.completion_date.month - b.completion_date.month) != 0 ? x : 
-          (x = a.completion_date.day   - b.completion_date.day)   != 0 ? x : 
-           strcmp(a.name, b.name);
+   int result = 0; /* Store compare result */
+
+   /* Loop processing compare functions until non-zero result or functions exhausted */
+   for (compare_function *p = compars; result == 0 && (*p) != NULL && p - compars < cmplen; p++)
+      result = (*p)(a1, a2);
+   
+   return result;
 }
+
+/******************************************************************************/
+/* Compare functions                                                          */
+/******************************************************************************/
 
 int idcmp(assignment *a1, assignment *a2)
 {
+   /* Compare id */
    return a1->id - a2->id;
 }
 
 int namecmp(assignment *a1, assignment *a2)
 {
+   /* Compare name */
    return strcmp(a1->name, a2->name);
 }
 
 int datecmp(assignment *a1, assignment *a2)
 {
-   int result;
+   int result; /* Store compare result */
+
+   /* Compare month first and if zero then compare day */
    return (result = a1->completion_date.month - a2->completion_date.month) != 0 ? 
            result : a1->completion_date.day   - a2->completion_date.day;
 }
 
 int gradecmp(assignment *a1, assignment *a2)
 {
+   /* Compare grade */
    return a1->earned_points - a2->earned_points;
 }
 
 int pointvaluecmp(assignment *a1, assignment *a2)
 {
+   /* Compare point value */
    return a1->total_points - a2->total_points;
+}
+
+int gradepcmp(assignment *a1, assignment *a2)
+{
+   float grade1 = a1->earned_points / a1->total_points; /* Grade percent for first assignment */
+   float grade2 = a2->earned_points / a2->total_points; /* Grade percent for second assignment */
+
+   /* Compare grade percent */
+   return grade1 < grade2 ? -1 : grade1 > grade2 ? 1 : 0;
 }
