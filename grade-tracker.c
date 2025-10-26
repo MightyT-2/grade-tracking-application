@@ -89,6 +89,7 @@ int main()
             break;
 
          case 'd':
+<<<<<<< HEAD
             calculate_current_grade();
             break;
 
@@ -102,6 +103,17 @@ int main()
             /* Determine how many points are necessary to achieve the target  */
             /* grade                                                          */
             calculate_points_needed();
+=======
+            calculate_current();
+            break;
+
+         case 'e':
+            set_target();
+            break;
+
+         case 'f':
+            determine_points();
+>>>>>>> 7d60a38 (Update file grade-tracker.c)
             break; 
 
          case 'g':
