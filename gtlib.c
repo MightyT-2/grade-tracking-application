@@ -435,7 +435,7 @@ int        compare   (assignment *a1,  assignment *a2,   compare_function *compa
 
 void sort(assignment *array, int number_elements, compare_function *compars, int cmplen)
 {
-   /* Call the recursive quicksort function */
+   /* Quicksort the array */
    quicksort(array, array + number_elements - 1, compars, cmplen);
 }
 
