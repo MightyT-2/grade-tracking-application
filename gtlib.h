@@ -61,7 +61,20 @@ void calculate_points_needed();
    /* Calculate how many points are needed to achieve the target grade        */
 
 /******************************************************************************/
+<<<<<<< HEAD
 /******************************************************************************/
+=======
+/* Target grade management functions                                          */
+/******************************************************************************/
+int set_target_grade();
+   /* Save the user's target class grade                                      */
+float get_target_grade();
+   /* Get the user's target grade percentage                                  */
+
+
+assignment *find_assignment(assignment *p_assignment_list, char assignment_name[]);
+
+>>>>>>> ee51fa2 (Allowed the user to set a target grade)
 void edit_assignments();
 
 void edit_name(assignment *p_edit_assignment, char new_name[]);

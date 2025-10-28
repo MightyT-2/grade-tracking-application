@@ -7,11 +7,14 @@
 
 #define ASGMT_FILE_NAME     "save-files/assignments.bin"
 #define TGT_GRADE_FILE_NAME "save-files/target-grade.bin"
+<<<<<<< HEAD
 #define COLOR_RED     "\x1b[31m"
 #define COLOR_GREEN   "\x1b[32m"
 #define COLOR_ORANGE  "\x1b[33m"
 #define COLOR_BLUE    "\x1b[34m"
 #define COLOR_RESET   "\x1b[0m"
+=======
+>>>>>>> ee51fa2 (Allowed the user to set a target grade)
 
 assignment create_assignment(int id, int month, int day, char *name, float earned_points, float total_points)
 {
@@ -308,6 +311,7 @@ float get_target_grade()
    return target_grade;
 }
 
+<<<<<<< HEAD
 /* Calculate the number of points needed to achieve the target grade          */
 void calculate_points_needed()
 {
@@ -398,6 +402,8 @@ void calculate_points_needed()
    }
 }
 
+=======
+>>>>>>> ee51fa2 (Allowed the user to set a target grade)
 
 void edit_assignments()
 {
