@@ -488,7 +488,6 @@ float get_all_points_possible(assignment *p_assignments, int num_assignments)
    return possible_points;
 }
 
-
 void edit_assignments()
 {
    char       user_choice[2] = "A";
