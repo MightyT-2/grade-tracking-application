@@ -93,7 +93,8 @@ int main()
             break;
 
          case 'e':
-            /* set_target(); */
+            set_target_grade();
+            printf("Target grade is now set to %.2f%%\n", get_target_grade());
             break;
 
          case 'f':

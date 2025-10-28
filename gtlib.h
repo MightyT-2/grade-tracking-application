@@ -28,14 +28,22 @@ void       display_assignments(assignment *array_start, int number_elements);
 /* Save file management functions                                             */
 /******************************************************************************/
 int save_file_assignment (assignment new_assignment);
-   /* Save a new assignment to the file */
+   /* Save a new assignment to the file                                       */
 int count_assignments    ();
-   /* Get the number of assignments saved in the file */
+   /* Get the number of assignments saved in the file                         */
 assignment *get_file_assignments();
-   /* Get a pointer to an array of assignments from the file */
+   /* Get a pointer to an array of assignments from the file                  */
 int delete_assignment    (char *p_assignment_name);
-   /* Delete the assignment with the given name from the file */
+   /* Delete the assignment with the given name from the file                 */
 
+
+/******************************************************************************/
+/* Target grade management functions                                          */
+/******************************************************************************/
+int set_target_grade();
+   /* Save the user's target class grade                                      */
+float get_target_grade();
+   /* Get the user's target grade percentage                                  */
 
 
 assignment *find_assignment(assignment *p_assignment_list, char assignment_name[]);

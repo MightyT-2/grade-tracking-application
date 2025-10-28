@@ -6,7 +6,8 @@
 #include <ctype.h>
 #include "gtlib.h"
 
-#define ASGMT_FILE_NAME "save-files/assignments.bin"
+#define ASGMT_FILE_NAME     "save-files/assignments.bin"
+#define TGT_GRADE_FILE_NAME "save-files/target-grade.bin"
 
 assignment create_assignment(int id, int month, int day, char *name, float earned_points, float total_points)
 {
@@ -153,7 +154,7 @@ assignment *get_file_assignments()
       printf("\n\nERROR: File \"%s\" not found. Program aborting.", ASGMT_FILE_NAME);
       exit  (1);
    }
-   fread(p_assignments, sizeof(assignment), number_assignments, asgmt_file);
+   fread (p_assignments, sizeof(assignment), number_assignments, asgmt_file);
    fclose(asgmt_file);
    return p_assignments;
 }
@@ -225,6 +226,43 @@ int delete_assignment(char *p_assignment_name)
    return delete_success;
    
 }
+
+
+/******************************************************************************/
+/* Target grade management functions                                          */
+/******************************************************************************/
+/* Get the user's target grade and save it into a file                        */
+int set_target_grade()
+{
+   float target_grade;     /* The user's target grade                         */
+   FILE  *tgt_grade_file;  /* Points to the file storing the target grade     */
+   int   success_flag = 0; /* Tells if the target grade was saved successfully*/
+
+   printf("\n\nEnter your target class grade percentage: ");
+   scanf("%f", &target_grade);
+   tgt_grade_file = fopen(TGT_GRADE_FILE_NAME, "wb");
+   if (tgt_grade_file == NULL)
+   {
+      printf("\n\nERROR: Error writing to %s. Program aborting.", TGT_GRADE_FILE_NAME);
+      exit  (1);
+   }
+   success_flag = fwrite(&target_grade, sizeof(float), 1, tgt_grade_file);
+   fclose(tgt_grade_file);
+   return success_flag;
+}
+
+/* Get the user's target grade percentage                                     */
+float get_target_grade()
+{
+   float target_grade;     /* The user's target grade                         */
+   FILE  *tgt_grade_file;  /* Points to the file storing the target grade     */
+
+   tgt_grade_file = fopen(TGT_GRADE_FILE_NAME, "rb");
+   fread(&target_grade, sizeof(float), 1, tgt_grade_file);
+
+   return target_grade;
+}
+
 
 void edit_assignments()
 {
