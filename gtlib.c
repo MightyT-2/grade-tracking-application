@@ -372,8 +372,6 @@ void edit_assignments()
       }
    }
 
-   FILE *p_file = fopen(ASGMT_FILE_NAME, "w");
-
    /* Save every assignment */
    assignment *p_assignments;
    for (p_assignments = assignment_array; (p_assignments - assignment_array) < array_length; p_assignments++)

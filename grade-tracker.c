@@ -60,19 +60,19 @@ int main()
                   {
 
                   case 'a':
-                     sort_title();
+                     /* sort_title(); */
                      break;
 
                   case 'b':
-                     sort_date();
+                     /* sort_date(); */
                      break;
 
                   case 'c':
-                     sort_grade();
+                     /* sort_grade(); */
                      break;
 
                   case 'd':
-                     sort_point();
+                     /* sort_point(); */
                      break;
 
                   default:
@@ -89,15 +89,15 @@ int main()
             break;
 
          case 'd':
-            calculate_current();
+            /* calculate_current(); */
             break;
 
          case 'e':
-            set_target();
+            /* set_target(); */
             break;
 
          case 'f':
-            determine_points();
+            /* determine_points(); */
             break; 
 
          case 'g':
