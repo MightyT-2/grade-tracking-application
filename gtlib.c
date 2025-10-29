@@ -350,9 +350,12 @@ void edit_assignments()
       {
          if(toupper(user_choice[0]) != 'F')
          {
-            /* Display the edited assignment for the user to see changes */
-            printf("\n");
-            display_assignments(editing_assignment, 1);
+            if(toupper(user_choice[0]) != 'E') /* Don't redisplay assignment after it was displayed */
+            {
+               /* Display the edited assignment for the user to see changes */
+               printf("\n");
+               display_assignments(editing_assignment, 1);
+            }
 
             printf("\nDo you want to continue editing or return to menu?");
             printf("\n\n  A - Continue editing");
@@ -360,6 +363,7 @@ void edit_assignments()
             printf("\n\n >> ");
             scanf ("%2s", continue_str); 
          
+            /* Change choice to exit value to exit loop if return was selected */
             if(toupper(continue_str[0]) == 'B')
             {
                user_choice[0] = 'G';
