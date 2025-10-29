@@ -275,7 +275,7 @@ void edit_assignments()
    } while (assignment_found == 0);
 
    /* Jonathan's assignment tester function */
-   while (toupper(user_choice[0]) != 'E')
+   while (toupper(user_choice[0]) != 'G')
    {
       printf(  "\nHow would you like to edit the assignment?");
       printf("\n\n  A - Change the name");
@@ -362,7 +362,7 @@ void edit_assignments()
          
             if(toupper(continue_str[0]) == 'B')
             {
-               user_choice[0] = 'E';
+               user_choice[0] = 'G';
             }
          }
          else
