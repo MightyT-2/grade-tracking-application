@@ -71,7 +71,7 @@ void display_assignments(assignment *array_start, int number_elements)
 /******************************************************************************/
 /* File management functions                                                  */
 /******************************************************************************/
-/* Save a new assignment to the file. Returns whether the save was successful. */
+/* Save a new assignment to the file. Returns whether the save was successful.*/
 int save_file_assignment(assignment new_assignment)
 {
    FILE *asgmt_file;  /* Points to assignments save file                      */
@@ -85,20 +85,20 @@ int save_file_assignment(assignment new_assignment)
       exit  (1);
    }
 
-   /* Add the new assignment */
+   /* Add the new assignment                                                  */
    save_success = fwrite(&new_assignment, sizeof(assignment), 1, asgmt_file);
 
-   /* Close the file and return the success flag */
+   /* Close the file and return the success flag                              */
    fclose(asgmt_file);
    return save_success == 1;
 }
 
-/* Get the number of assignments being stored in the file */
+/* Get the number of assignments being stored in the file                     */
 int count_assignments()
 {
-   FILE *asgmt_file;        /* Points to assignments save file   */
-   long file_size;          /* Length of the save file           */
-   int  number_assignments; /* Number of assignments in the file */
+   FILE *asgmt_file;        /* Points to assignments save file                */
+   long file_size;          /* Length of the save file                        */
+   int  number_assignments; /* Number of assignments in the file              */
 
    /* Open the assignments save file in read mode */
    asgmt_file = fopen(ASGMT_FILE_NAME, "rb");
@@ -124,12 +124,12 @@ int count_assignments()
    return number_assignments;
 }
 
-/* Returns a pointer to a new array containing all assignments from the file */
+/* Returns a pointer to a new array containing all assignments from the file  */
 assignment *get_file_assignments()
 {
-   FILE       *asgmt_file;        /* Points to assignments save file        */
-   int        number_assignments; /* Number of assignments in the file      */
-   assignment *p_assignments;     /* Points to the list of assignments      */
+   FILE       *asgmt_file;        /* Points to assignments save file          */
+   int        number_assignments; /* Number of assignments in the file        */
+   assignment *p_assignments;     /* Points to the list of assignments        */
 
    number_assignments = count_assignments();
 
@@ -138,7 +138,7 @@ assignment *get_file_assignments()
       return NULL;
    }
 
-   /* Allocate memory for the list of assignments */
+   /* Allocate memory for the list of assignments                             */
    if ((p_assignments = (assignment*)malloc((number_assignments * sizeof(assignment)))) == NULL)
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
@@ -147,7 +147,7 @@ assignment *get_file_assignments()
       exit  (1);
    }
 
-   /* Load the data from the file into the assignments list */
+   /* Load the data from the file into the assignments list                   */
    asgmt_file = fopen(ASGMT_FILE_NAME, "rb");
    if (asgmt_file == NULL)
    {
@@ -159,20 +159,20 @@ assignment *get_file_assignments()
    return p_assignments;
 }
 
-/* Delete an assignment of a given name from the file. Returns whether the */
-/* deletion was successful.                                                */
+/* Delete an assignment of a given name from the file. Returns whether the    */
+/* deletion was successful.                                                   */
 int delete_assignment(char *p_assignment_name)
 {
-   FILE       *asgmt_file;        /* Points to assignments save file      */
-   FILE       *temp_asgmt_file;   /* Temporary assignment file            */
-   int        delete_success = 1; /* Tells if the deletion was successful */
-   int        number_deleted = 0; /* Number of assignments deleted        */
-   assignment asgmt;              /* Each assignment in the file          */
+   FILE       *asgmt_file;        /* Points to assignments save file          */
+   FILE       *temp_asgmt_file;   /* Temporary assignment file                */
+   int        delete_success = 1; /* Tells if the deletion was successful     */
+   int        number_deleted = 0; /* Number of assignments deleted            */
+   assignment asgmt;              /* Each assignment in the file              */
    char       temp_file_name[] = "temp-assignments.bin";
-                                  /* Name of the temporary file           */
+                                  /* Name of the temporary file               */
 
-   /* Open the assignment save file in read mode and the temporary file in */
-   /* write mode                                                           */
+   /* Open the assignment save file in read mode and the temporary file in    */
+   /* write mode                                                              */
    asgmt_file      = fopen(ASGMT_FILE_NAME, "rb");
    if (asgmt_file == NULL)
    {
@@ -261,6 +261,96 @@ float get_target_grade()
    fread(&target_grade, sizeof(float), 1, tgt_grade_file);
 
    return target_grade;
+}
+
+/* Calculate the number of points needed to achieve the target grade          */
+void calculate_points_needed()
+{
+   char  menu_selection[2]; /* Any of the user's menu selections              */
+   int   asgmt_id;          /* ID of the assignment in question               */
+   int   invalid_input = 1; /* Tells whether the user gave a valid answer     */
+   float asgmt_point_value; /* Number of points the assigment is worth        */
+   float points_remaining;  /* Number of points remaining in the class        */
+   float points_needed;     /* Number of points needed for the target grade   */
+
+   printf("\n\nWhich points would you like to calculate for the target grade?");
+   printf(  "\n  A - Points needed for one assignment");
+   printf(  "\n  B - Points needed for the rest of the class.");
+   printf(  "\n  >> ");
+   scanf ("%1s", menu_selection);
+   switch (toupper(menu_selection[0]))
+   {
+      case 'A':
+         /* Calculate the points needed for one assignment                    */
+         printf("\nHave you already saved the assignment? (Y/N)");
+         do
+         {
+            printf("\n  >> ");
+            scanf ("%1s", menu_selection);
+            if (toupper(menu_selection[0]) == 'Y')
+            {
+               /* Use an existing assignment                                  */
+               invalid_input = 0;
+               /* $ Print assignments */
+               printf(  "Please enter the ID of the assignment you wish to use.");
+               printf("\n  >> ");
+               scanf ("%d", &asgmt_id);
+               /* $ Save points worth into asgmt_pt_value */ asgmt_point_value = 100.0f;
+            }
+            else if (toupper(menu_selection[0]) == 'N')
+            {
+               /* Use an unsaved assignment                                   */
+               invalid_input = 0;
+               printf(  "Enter the number of points the assignment is worth.");
+               printf("\n  >> ");
+               scanf ("%f", &asgmt_point_value);
+            }
+            else
+            {
+               printf("Invalid: Please enter either \"Y\" or \"N\".");
+            }
+         } while (invalid_input);
+         /* $ Calculate... */ points_needed = 75.0f;
+         printf("\nIn order to maintain your target grade of %.2f, you will need", 
+                                                            get_target_grade());
+         printf("\nto get %.2f points (%.2f%%) on this assignment.", 
+                   points_needed, (points_needed / asgmt_point_value) * 100.0f);
+         break;
+      case 'B':
+         /* Calculate the points needed for all remaining assignments         */
+         printf("\nHave you already entered all uncompleted assignments? (Y/N)");
+         do
+         {
+            printf("\n  >> ");
+            scanf ("%1s", menu_selection);
+            if (toupper(menu_selection[0]) == 'Y')
+            {
+               /* Use all existing uncompleted assignments                    */
+               invalid_input = 0;
+               /* $ Get the remaining points from uncompleted assignments */ points_remaining = 100.0f;
+            }
+            else if (toupper(menu_selection[0]) == 'N')
+            {
+               /* Manually input the remaining point in the class             */
+               invalid_input = 0;
+               printf("\nEnter the number of points remaining in the class.");
+               printf("\n  >> ");
+               scanf ("%f", &points_remaining);
+            }
+            else
+            {
+               printf("Invalid: Please enter either \"Y\" or \"N\".");
+            }
+         } while (invalid_input);
+         /* $ Calculate... */ points_needed = 75.0f;
+         printf("\nIn order to maintain your target grade of %.2f, you will need", 
+                                                            get_target_grade());
+         printf("\nto get %.2f points (%.2f%%) over all remaining assignments.",
+                    points_needed, (points_needed / points_remaining) * 100.0f);
+         break;
+      default:
+         /* $ Loop */;
+   }
 }
 
 
