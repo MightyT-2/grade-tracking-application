@@ -13,7 +13,7 @@ int main()
 
    printf(  "\nWelcome to the grade tracker program.");
    do {
-      printf(  "\nPlease make a selection from the menu below:");
+      printf("\n\nPlease make a selection from the menu below:");
       printf("\n\n  A - Create an Assignment");
       printf(  "\n  B - Edit an Assignment");
       printf(  "\n  C - List Assignments");
@@ -89,15 +89,19 @@ int main()
             break;
 
          case 'd':
-            /* calculate_current(); */
+            calculate_points_needed();
             break;
 
          case 'e':
-            /* set_target(); */
+            /* Set the target grade for the class                             */
+            set_target_grade();
+            printf("Target grade is now set to %.2f%%\n", get_target_grade());
             break;
 
          case 'f':
-            /* determine_points(); */
+            /* Determine how many points are necessary to achieve the target  */
+            /* grade                                                          */
+            calculate_points_needed();
             break; 
 
          case 'g':
