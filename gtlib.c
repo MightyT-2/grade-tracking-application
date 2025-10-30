@@ -56,12 +56,13 @@ assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the 
 
 void display_assignments(assignment *array_start, int number_elements)
 {
-   assignment *p_assignment;
-   char completed[4]; 
+   assignment *p_assignment; // Assignment being printed
+   char completed[4];        // String indicating completion status
+   char date_str[10];        // Date in string form
 
-   printf("\n-------------------------------------------------------------------------");
-   printf("\n| ID | Date  | Name                               | Score   | Completed |");
-   printf("\n-------------------------------------------------------------------------");
+   printf("\n-----------------------------------------------------------------------------------");
+   printf("\n| ID | Date  | Name                           | Score                 | Completed |");
+   printf("\n-----------------------------------------------------------------------------------");
 
    for (p_assignment = array_start; p_assignment - array_start < number_elements; p_assignment++)
    {
@@ -74,21 +75,19 @@ void display_assignments(assignment *array_start, int number_elements)
          strcpy(completed, "Yes");
       }
       
-      printf("| %-2d | %-5s | %-30s | %f/%f (%.2f%%) | %-3s       |",
-             p_assignment->id,
-             p_assignment->completion_date.day + "/" + p_assignment->completion_date.month,
-             p_assignment->name, 
-             p_assignment->earned_points, 
-             p_assignment->total_points,
-             (p_assignment->earned_points/p_assignment->total_points),
-             completed
-            );
+      snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.day, p_assignment->completion_date.month);
 
-      // printf("\nName:     %s\n", p->name);
-      // printf("Due Date: %d/%d\n", p->completion_date.month, p->completion_date.day);
-      // printf("Grade:    %.2f/%.2f\n", p->earned_points, p->total_points);
-      // printf("\n");
+      printf("\n| %-2d | %-5s | %-30s | %.2f/%.2f (%.2f%%) | %-3s       |",
+            p_assignment->id,
+            date_str,
+            p_assignment->name,
+            p_assignment->earned_points,
+            p_assignment->total_points,
+            (p_assignment->earned_points / p_assignment->total_points) * 100,
+            completed);
    }
+
+   printf("\n\n"); // Give space before continue editing menu
 }
 
 /******************************************************************************/
