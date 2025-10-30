@@ -55,8 +55,11 @@ assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the 
    scanf (     "%f", &assignment.total_points);
 
    /* Prompt and receive the points earned on the assignment */
-   printf(     "\tPoints Earned on the Assignment: ");
+   printf(     "\tPoints Earned on the Assignment (negative if uncompleted): ");
    scanf (     "%f", &assignment.earned_points);
+
+   /* Mark whether the assignment was completed */
+   assignment.was_completed = (assignment.earned_points >= 0.0f);
 
    /* Return the assignment to the calling function */
    return assignment;
