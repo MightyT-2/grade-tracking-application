@@ -312,6 +312,9 @@ float get_target_grade()
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 93e953d (Created the menu flow for target grade calculation)
 /* Calculate the number of points needed to achieve the target grade          */
 void calculate_points_needed()
 {
@@ -402,8 +405,11 @@ void calculate_points_needed()
    }
 }
 
+<<<<<<< HEAD
 =======
 >>>>>>> ee51fa2 (Allowed the user to set a target grade)
+=======
+>>>>>>> 93e953d (Created the menu flow for target grade calculation)
 
 void edit_assignments()
 {
