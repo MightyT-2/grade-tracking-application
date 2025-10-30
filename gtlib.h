@@ -15,6 +15,7 @@ typedef struct
    char  name[31];
    float earned_points;
    float total_points;
+   int   completed;
 }
 assignment;
 

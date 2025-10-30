@@ -56,15 +56,38 @@ assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the 
 
 void display_assignments(assignment *array_start, int number_elements)
 {
-   assignment *p;
+   assignment *p_assignment; // Assignment being printed
+   char completed[4];        // String indicating completion status
+   char date_str[10];        // Date in string form
 
-   for (p = array_start; p - array_start < number_elements; p++)
+   printf("\n-----------------------------------------------------------------------------------");
+   printf("\n| ID | Date  | Name                           | Score                 | Completed |");
+   printf("\n-----------------------------------------------------------------------------------");
+
+   for (p_assignment = array_start; p_assignment - array_start < number_elements; p_assignment++)
    {
-      printf("\nName:     %s\n", p->name);
-      printf("Due Date: %d/%d\n", p->completion_date.month, p->completion_date.day);
-      printf("Grade:    %.2f/%.2f\n", p->earned_points, p->total_points);
-      printf("\n");
+      if (p_assignment->completed == 0)
+      {
+         strcpy(completed, "No");
+      }
+      else
+      {
+         strcpy(completed, "Yes");
+      }
+      
+      snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.day, p_assignment->completion_date.month);
+
+      printf("\n| %-2d | %-5s | %-30s | %.2f/%.2f (%.2f%%) | %-3s       |",
+            p_assignment->id,
+            date_str,
+            p_assignment->name,
+            p_assignment->earned_points,
+            p_assignment->total_points,
+            (p_assignment->earned_points / p_assignment->total_points) * 100,
+            completed);
    }
+
+   printf("\n\n"); // Give space before continue editing menu
 }
 
 /******************************************************************************/
@@ -275,7 +298,7 @@ void edit_assignments()
    } while (assignment_found == 0);
 
    /* Jonathan's assignment tester function */
-   while (toupper(user_choice[0]) != 'E')
+   while (toupper(user_choice[0]) != 'G')
    {
       printf(  "\nHow would you like to edit the assignment?");
       printf("\n\n  A - Change the name");
@@ -350,9 +373,12 @@ void edit_assignments()
       {
          if(toupper(user_choice[0]) != 'F')
          {
-            /* Display the edited assignment for the user to see changes */
-            printf("\n");
-            display_assignments(editing_assignment, 1);
+            if(toupper(user_choice[0]) != 'E') /* Don't redisplay assignment after it was displayed */
+            {
+               /* Display the edited assignment for the user to see changes */
+               printf("\n");
+               display_assignments(editing_assignment, 1);
+            }
 
             printf("\nDo you want to continue editing or return to menu?");
             printf("\n\n  A - Continue editing");
@@ -360,9 +386,10 @@ void edit_assignments()
             printf("\n\n >> ");
             scanf ("%2s", continue_str); 
          
+            /* Change choice to exit value to exit loop if return was selected */
             if(toupper(continue_str[0]) == 'B')
             {
-               user_choice[0] = 'E';
+               user_choice[0] = 'G';
             }
          }
          else
