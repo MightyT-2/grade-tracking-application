@@ -316,10 +316,25 @@ void calculate_points_needed()
 {
    char  menu_selection[2]; /* Any of the user's menu selections              */
    int   asgmt_id;          /* ID of the assignment in question               */
+   int   target_index;      /* Index of the assignment being assessed         */
    int   invalid_input = 1; /* Tells whether the user gave a valid answer     */
    float asgmt_point_value; /* Number of points the assigment is worth        */
    float points_remaining;  /* Number of points remaining in the class        */
    float points_needed;     /* Number of points needed for the target grade   */
+   float current_total;     /* Number of points achieved in the class so far  */
+   float current_possible;  /* Number of possible points in the class so far  */
+
+   assignment *p_assignments = get_file_assignments(); 
+                            /* Points to the list of assignments              */
+   int        number_asgmts  = count_assignments();
+                            /* Number of saved assignments                    */
+   float      target_grade   = get_target_grade() / 100.0f;
+                            /* Student's grade goal as a decimal              */
+
+   /* Calculate the number of points possible and points achieved so far      */
+   current_total    = get_all_points_received(p_assignments, number_asgmts);
+   current_possible = get_all_points_possible(p_assignments, number_asgmts);
+
 
    printf("\n\nWhich points would you like to calculate for the target grade?");
    printf(  "\n  A - Points needed for one assignment");
@@ -330,6 +345,7 @@ void calculate_points_needed()
    {
       case 'A':
          /* Calculate the points needed for one assignment                    */
+         /* Loop until the user gives a valid answer                          */
          printf("\nHave you already saved the assignment? (Y/N)");
          do
          {
@@ -339,15 +355,37 @@ void calculate_points_needed()
             {
                /* Use an existing assignment                                  */
                invalid_input = 0;
-               /* $ Print assignments */
-               printf(  "Please enter the ID of the assignment you wish to use.");
-               printf("\n  >> ");
-               scanf ("%d", &asgmt_id);
-               /* $ Save points worth into asgmt_pt_value */ asgmt_point_value = 100.0f;
+               /* Chack that there are existing assignments                   */
+               if (number_asgmts > 0)
+               {
+                  display_assignments(p_assignments, number_asgmts);
+                  /* Loop until the user gives a valid ID number              */
+                  do
+                  {
+                     printf(  "Please enter the ID of the assignment you wish to use.");
+                     printf("\n  >> ");
+                     scanf ("%d", &asgmt_id);
+                     target_index = get_assignment_index(asgmt_id, p_assignments, 
+                                                                   number_asgmts);
+                     if (target_index < 0)
+                     {
+                        printf("There is no assignment with the id %d.", asgmt_id);
+                     }
+                     else
+                     {
+                        asgmt_point_value = p_assignments[target_index].total_points;
+                     }
+                  } while (target_index < 0);
+               }
+               /* If there are no existing assignments, say so                */
+               else
+               {
+                  printf("There are no existing assignments.");
+               }
             }
             else if (toupper(menu_selection[0]) == 'N')
             {
-               /* Use an unsaved assignment                                   */
+               /* Use an unsaved assignment */
                invalid_input = 0;
                printf(  "Enter the number of points the assignment is worth.");
                printf("\n  >> ");
@@ -358,7 +396,8 @@ void calculate_points_needed()
                printf("Invalid: Please enter either \"Y\" or \"N\".");
             }
          } while (invalid_input);
-         /* $ Calculate... */ points_needed = 75.0f;
+         points_needed = (target_grade * (current_possible + asgmt_point_value))
+                                                                - current_total;
          printf("\nIn order to maintain your target grade of %.2f, you will need", 
                                                             get_target_grade());
          printf("\nto get %.2f points (%.2f%%) on this assignment.", 
@@ -399,6 +438,54 @@ void calculate_points_needed()
       default:
          /* $ Loop */;
    }
+}
+
+/* Get the index of an assignment with the given ID. If there is no matching  */
+/* assignment, return -1.                                                     */
+int get_assignment_index(int id, assignment *p_assignments, int num_assignments)
+{
+   int asgmt_index;  /* Index of each assignment                              */
+
+   for (asgmt_index = 0; asgmt_index < num_assignments; asgmt_index++)
+   {
+      if (id == p_assignments[asgmt_index].id)
+      {
+         return asgmt_index;
+      }
+   }
+   return -1;
+}
+
+/* Get the total number of points received so far in the class                */
+float get_all_points_received(assignment *p_assignments, int num_assignments)
+{
+   float points_received;
+   int   asgmt_index;
+
+   for (asgmt_index = 0; asgmt_index < num_assignments; asgmt_index++)
+   {
+      if (p_assignments[asgmt_index].was_completed == 1)
+      {
+         points_received += p_assignments[asgmt_index].earned_points;
+      }
+   }
+   return points_received;
+}
+
+/* Get the total number of points available in the class so far               */
+float get_all_points_possible(assignment *p_assignments, int num_assignments)
+{
+   float possible_points;
+   int   asgmt_index;
+
+   for (asgmt_index = 0; asgmt_index < num_assignments; asgmt_index++)
+   {
+      if (p_assignments[asgmt_index].was_completed == 1)
+      {
+         possible_points += p_assignments[asgmt_index].total_points;
+      }
+   }
+   return possible_points;
 }
 
 
