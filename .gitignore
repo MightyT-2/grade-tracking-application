@@ -6,4 +6,4 @@
 test.c
 
 #Don't track save files
-*.bin
+save-files/
