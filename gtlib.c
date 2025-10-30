@@ -56,14 +56,38 @@ assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the 
 
 void display_assignments(assignment *array_start, int number_elements)
 {
-   assignment *p;
+   assignment *p_assignment;
+   char completed[4]; 
 
-   for (p = array_start; p - array_start < number_elements; p++)
+   printf("\n-------------------------------------------------------------------------");
+   printf("\n| ID | Date  | Name                               | Score   | Completed |");
+   printf("\n-------------------------------------------------------------------------");
+
+   for (p_assignment = array_start; p_assignment - array_start < number_elements; p_assignment++)
    {
-      printf("\nName:     %s\n", p->name);
-      printf("Due Date: %d/%d\n", p->completion_date.month, p->completion_date.day);
-      printf("Grade:    %.2f/%.2f\n", p->earned_points, p->total_points);
-      printf("\n");
+      if (p_assignment->completed == 0)
+      {
+         strcpy(completed, "No");
+      }
+      else
+      {
+         strcpy(completed, "Yes");
+      }
+      
+      printf("| %-2d | %-5s | %-30s | %f/%f (%.2f%%) | %-3s       |",
+             p_assignment->id,
+             p_assignment->completion_date.day + "/" + p_assignment->completion_date.month,
+             p_assignment->name, 
+             p_assignment->earned_points, 
+             p_assignment->total_points,
+             (p_assignment->earned_points/p_assignment->total_points),
+             completed
+            );
+
+      // printf("\nName:     %s\n", p->name);
+      // printf("Due Date: %d/%d\n", p->completion_date.month, p->completion_date.day);
+      // printf("Grade:    %.2f/%.2f\n", p->earned_points, p->total_points);
+      // printf("\n");
    }
 }
 
