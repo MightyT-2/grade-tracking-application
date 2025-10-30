@@ -8,6 +8,11 @@
 
 #define ASGMT_FILE_NAME     "save-files/assignments.bin"
 #define TGT_GRADE_FILE_NAME "save-files/target-grade.bin"
+#define COLOR_RED     "\x1b[31m"
+#define COLOR_GREEN   "\x1b[32m"
+#define COLOR_ORANGE  "\x1b[33m"
+#define COLOR_BLUE    "\x1b[34m"
+#define COLOR_RESET   "\x1b[0m"
 
 assignment create_assignment(int id, int month, int day, char *name, float earned_points, float total_points)
 {
@@ -60,35 +65,53 @@ void display_assignments(assignment *array_start, int number_elements)
    assignment *p_assignment; // Assignment being printed
    char completed[4];        // String indicating completion status
    char date_str[10];        // Date in string form
+   char current_color[9];    // Current color based on grade
 
-   printf("\n-----------------------------------------------------------------------------------");
-   printf("\n| ID | Date  | Name                           | Score                 | Completed |");
-   printf("\n-----------------------------------------------------------------------------------");
+   printf("\n-------------------------------------------------------------------------------------");
+   printf("\n| ID | Date  | Name                           | Score                   | Completed |");
+   printf("\n-------------------------------------------------------------------------------------");
 
    for (p_assignment = array_start; p_assignment - array_start < number_elements; p_assignment++)
    {
-      if (p_assignment->completed == 0)
-      {
+      // Display yes or no based on completed flag
+      if (p_assignment->completed == 0) {
          strcpy(completed, "No");
       }
-      else
-      {
+      else {
          strcpy(completed, "Yes");
       }
+
+      // Determine color of grade record
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 90.0) {     // A
+         strcpy(current_color, COLOR_GREEN);
+      } 
+      else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 80.0) { // B
+         strcpy(current_color, COLOR_BLUE);
+      }
+      else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 70.0) { // C
+         strcpy(current_color, COLOR_RESET);
+      }
+      else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 60.0) { // D
+         strcpy(current_color, COLOR_ORANGE);
+      }
+      else {
+         strcpy(current_color, COLOR_RED);
+      }
       
+      // Create date string
       snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.day, p_assignment->completion_date.month);
 
-      printf("\n| %-2d | %-5s | %-30s | %.2f/%.2f (%.2f%%) | %-3s       |",
-            p_assignment->id,
-            date_str,
-            p_assignment->name,
-            p_assignment->earned_points,
-            p_assignment->total_points,
-            (p_assignment->earned_points / p_assignment->total_points) * 100,
-            completed);
+      // Print the assignment rows
+      printf("\n| %s%2d%s | %s%5s%s | %s%-30s%s | %s%-6.2f/%-6.2f (%6.2f%%)%s | %s%-3s%s       |",
+       current_color, p_assignment->id,   COLOR_RESET,  // ID
+       current_color, date_str,           COLOR_RESET,  // Date
+       current_color, p_assignment->name, COLOR_RESET,  // Name
+       current_color, p_assignment->earned_points, p_assignment->total_points,
+         (p_assignment->earned_points / p_assignment->total_points) * 100, COLOR_RESET,  // Score
+       current_color, completed,          COLOR_RESET); // Completed
    }
 
-   printf("\n\n"); // Give space before continue editing menu
+   printf("\n-------------------------------------------------------------------------------------\n\n");
 }
 
 /******************************************************************************/
