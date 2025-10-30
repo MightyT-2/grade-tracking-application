@@ -7,14 +7,11 @@
 
 #define ASGMT_FILE_NAME     "save-files/assignments.bin"
 #define TGT_GRADE_FILE_NAME "save-files/target-grade.bin"
-<<<<<<< HEAD
 #define COLOR_RED     "\x1b[31m"
 #define COLOR_GREEN   "\x1b[32m"
 #define COLOR_ORANGE  "\x1b[33m"
 #define COLOR_BLUE    "\x1b[34m"
 #define COLOR_RESET   "\x1b[0m"
-=======
->>>>>>> ee51fa2 (Allowed the user to set a target grade)
 
 assignment create_assignment(int id, int month, int day, char *name, float earned_points, float total_points)
 {
@@ -314,10 +311,6 @@ float get_target_grade()
    return target_grade;
 }
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> 93e953d (Created the menu flow for target grade calculation)
 /* Calculate the number of points needed to achieve the target grade          */
 void calculate_points_needed()
 {
@@ -408,11 +401,6 @@ void calculate_points_needed()
    }
 }
 
-<<<<<<< HEAD
-=======
->>>>>>> ee51fa2 (Allowed the user to set a target grade)
-=======
->>>>>>> 93e953d (Created the menu flow for target grade calculation)
 
 void edit_assignments()
 {
@@ -420,6 +408,7 @@ void edit_assignments()
    char       continue_str[2] = "B";
    char       assignment_name[31];
    char       new_name[31];
+   char       completion_status[2];
    float      new_earned_points;
    float      new_total_points;
    date       new_completion_date;        
@@ -463,16 +452,17 @@ void edit_assignments()
    } while (assignment_found == 0);
 
    /* Jonathan's assignment tester function */
-   while (toupper(user_choice[0]) != 'G')
+   while (toupper(user_choice[0]) != 'H')
    {
       printf(  "\nHow would you like to edit the assignment?");
       printf("\n\n  A - Change the name");
       printf(  "\n  B - Change the completion date");
       printf(  "\n  C - Change the earned points");
       printf(  "\n  D - Change the total points");
-      printf(  "\n  E - Display assignment");
-      printf(  "\n  F - Delete assignment");
-      printf(  "\n  G - Stop Editing");
+      printf(  "\n  E - Change the completed status");
+      printf(  "\n  F - Display assignment");
+      printf(  "\n  G - Delete assignment");
+      printf(  "\n  H - Stop Editing");
       printf("\n\n >> ");
       scanf ("%1s", user_choice);
       if (toupper(user_choice[0]) == 'A')
@@ -512,9 +502,22 @@ void edit_assignments()
       }
       else if (toupper(user_choice[0]) == 'E')
       {
-         display_assignments(editing_assignment, 1);
+         printf("\nHas this assignment been completed? (Y/N): ");
+         scanf("%1s", completion_status);
+         if (toupper(completion_status[0]) == 'Y')
+         {
+            editing_assignment->was_completed = 1;
+         }
+         else if (toupper(completion_status[0]) == 'N')
+         {
+            editing_assignment->was_completed = 0;
+         }
       }
       else if (toupper(user_choice[0]) == 'F')
+      {
+         display_assignments(editing_assignment, 1);
+      }
+      else if (toupper(user_choice[0]) == 'G')
       {
          printf("\nAre you sure you want to delete the assignment? (Y/N): ");
          char choice;
@@ -529,14 +532,14 @@ void edit_assignments()
             printf("\nDeletion canceled\n");
          }
       }
-      else if (toupper(user_choice[0]) == 'G')
+      else if (toupper(user_choice[0]) == 'H')
       {
          prompt_to_continue = 0;
       }
 
       if(prompt_to_continue == 1)
       {
-         if(toupper(user_choice[0]) != 'F')
+         if(toupper(user_choice[0]) != 'G')
          {
             if(toupper(user_choice[0]) != 'E') /* Don't redisplay assignment after it was displayed */
             {
@@ -554,12 +557,12 @@ void edit_assignments()
             /* Change choice to exit value to exit loop if return was selected */
             if(toupper(continue_str[0]) == 'B')
             {
-               user_choice[0] = 'G';
+               user_choice[0] = 'H';
             }
          }
          else
          {
-            user_choice[0] = 'E';
+            user_choice[0] = 'F';
          }
       }
    }
