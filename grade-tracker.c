@@ -89,7 +89,7 @@ int main()
             break;
 
          case 'd':
-            calculate_points_needed();
+            calculate_current_grade();
             break;
 
          case 'e':
@@ -119,6 +119,5 @@ int main()
    /* Add view assignments */
    /* Test each menu option */
 
-   /* Exit the program */
    return 0;
 }

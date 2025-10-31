@@ -96,6 +96,13 @@ int pointvaluecmp(assignment *a1, assignment *a2);
 int gradepcmp    (assignment *a1, assignment *a2);
    /* Compare assignments by grade percent */
 
+
+/******************************************************************************/
+/* Calculate current grade                                                    */
+/******************************************************************************/
+void calculate_current_grade();
+   /* calculate the average of current grade */
+
 #endif
 
 assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete);

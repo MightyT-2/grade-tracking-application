@@ -762,3 +762,53 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
    /* Return filtered assignment list                                         */
    return p_filtered_array;
 }
+
+void calculate_current_grade()
+{
+    int number_assignments;
+    assignment *assignment_array;
+    float total_earned = 0.0f;
+    float total_possible = 0.0f;
+    float percentage;
+
+    number_assignments = count_assignments();
+
+    if (number_assignments == 0)
+    {
+        printf("\nNo assignments found. Please add assignments first.\n");
+        return;
+    }
+
+    assignment_array = get_file_assignments();
+    if (assignment_array == NULL)
+    {
+        printf("\nAn Error has occured.\n");
+        return;
+    }
+
+    /* Sum all earned and total points */
+    for (int i = 0; i < number_assignments; i++)
+    {
+        total_earned  += assignment_array[i].earned_points;
+        total_possible += assignment_array[i].total_points;
+    }
+
+    if (total_possible <= 0.0f)
+    {
+        printf("\nERROR: Total possible points are zero. Cannot calculate grade.\n");
+        free(assignment_array);
+        return;
+    }
+
+    /* Calculate percentage */
+    percentage = (total_earned / total_possible) * 100.0f;
+
+    /* Display results */
+    printf("\n Total Earned Points : %.2f", total_earned);
+    printf("\n Total Possible Points : %.2f", total_possible);
+    printf("\n Current Grade : %.2f \n\n", percentage);
+
+    free(assignment_array);
+
+    return;
+}
