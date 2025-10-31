@@ -119,6 +119,5 @@ int main()
    /* Add view assignments */
    /* Test each menu option */
 
-   /* Exit the program */
    return 0;
 }
