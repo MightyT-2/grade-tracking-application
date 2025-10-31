@@ -89,7 +89,7 @@ int main()
             break;
 
          case 'd':
-            calculate_points_needed();
+            calculate_current_grade();
             break;
 
          case 'e':
