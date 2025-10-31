@@ -97,3 +97,5 @@ int gradepcmp    (assignment *a1, assignment *a2);
    /* Compare assignments by grade percent */
 
 #endif
+
+assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete);
