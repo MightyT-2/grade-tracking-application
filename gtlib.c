@@ -708,6 +708,61 @@ int gradepcmp(assignment *a1, assignment *a2)
    return grade1 < grade2 ? -1 : grade1 > grade2 ? 1 : 0;
 }
 
+assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete)
+{
+   assignment *p_filtered_array;
+   assignment *p_current_assignment;
+   assignment *p_filtered_iterator;
+   int        *p_filter_array;
+   int        *p_current_filter;
+   int        filtered_count;
+
+   /* Allocate memory for the list of assignments                             */
+   if ((p_filter_array = (int *)malloc((array_length * sizeof(int)))) == NULL)
+   {
+      printf("\n\nERROR: An error occurred in get_file_assignments().");
+      printf(  "\n       Unable to allocate memory for the assignment filter.");
+      printf(  "         Program is aborting.");
+      exit  (1);
+   }
+
+   /* Get the filtered assignments                                            */
+   for (p_current_assignment = p_assignment_array, p_current_filter = p_filter_array;
+        p_current_assignment - p_assignment_array < array_length;
+        p_current_assignment++, p_current_filter++)
+   {
+      *p_current_filter = p_current_assignment->completed == is_complete;
+      if (p_current_assignment->completed == is_complete)
+         filtered_count++;
+   }
+   
+   /* Allocate memory for the list of assignments                             */
+   if ((p_filtered_array = (assignment *)malloc((filtered_count * sizeof(int)))) == NULL)
+   {
+      printf("\n\nERROR: An error occurred in get_file_assignments().");
+      printf(  "\n       Unable to allocate memory for the filtered assignments.");
+      printf(  "         Program is aborting.");
+      exit  (1);
+   }
+
+   p_filtered_iterator = p_filtered_array;
+   
+   /* Get the filtered assignments                                            */
+   for (p_current_assignment = p_assignment_array, p_current_filter = p_filter_array;
+        p_current_assignment - p_assignment_array < array_length;
+        p_current_assignment++, p_current_filter++)
+   {
+      if (*p_current_filter)
+      {
+         *p_filtered_iterator = *p_current_assignment;
+         p_filtered_iterator++;
+      }
+   }
+
+   /* Return filtered assignment list                                         */
+   return p_filtered_array;
+}
+
 void calculate_current_grade()
 {
     int number_assignments;
