@@ -754,4 +754,6 @@ void calculate_current_grade()
     printf("\n Current Grade : %.2f \n\n", percentage);
 
     free(assignment_array);
+
+    return;
 }
