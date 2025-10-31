@@ -481,6 +481,7 @@ int compare(assignment *a1, assignment *a2, compare_function *compars, int cmple
    /* Loop processing compare functions until non-zero result or functions exhausted */
    for (compare_function *p = compars; result == 0 && (*p) != NULL && p - compars < cmplen; p++)
       result = (*p)(a1, a2);
+   result = result != 0 ? result : idcmp(a1, a2);
    
    return result;
 }
