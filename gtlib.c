@@ -355,7 +355,7 @@ void calculate_points_needed()
             {
                /* Use an existing assignment                                  */
                invalid_input = 0;
-               /* Chack that there are existing assignments                   */
+               /* Check that there are existing assignments                   */
                if (number_asgmts > 0)
                {
                   display_assignments(p_assignments, number_asgmts);
