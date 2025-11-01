@@ -64,10 +64,11 @@ assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the 
 
 void display_assignments(assignment *array_start, int number_elements)
 {
-   assignment *p_assignment; // Assignment being printed
-   char completed[4];        // String indicating completion status
-   char date_str[10];        // Date in string form
-   char current_color[9];    // Current color based on grade
+   assignment *p_assignment;     // Assignment being printed
+   char        completed[4];     // String indicating completion status
+   char        date_str[10];     // Date in string form
+   char        current_color[9]; // Current color based on grade
+   int         current_id = 1;
 
    printf("\n-------------------------------------------------------------------------------------");
    printf("\n| ID | Date  | Name                           | Score                   | Completed |");
@@ -75,6 +76,9 @@ void display_assignments(assignment *array_start, int number_elements)
 
    for (p_assignment = array_start; p_assignment - array_start < number_elements; p_assignment++)
    {
+      // Assign IDs before displaying
+      p_assignment->id = current_id++;
+
       // Display yes or no based on completed flag
       if (p_assignment->completed == 0) {
          strcpy(completed, "No");
