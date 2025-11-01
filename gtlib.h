@@ -31,6 +31,8 @@ typedef int (*compare_function)(assignment*, assignment*);
 /* Helper functions                                                           */
 /******************************************************************************/
 assignment create_assignment  (int id, int month, int day, char *name, float earned_points, float total_points);
+void trim_spaces(char *p_name);
+   /* Trime leading and trailing spaces from a string                         */
 
 /******************************************************************************/
 /******************************************************************************/
