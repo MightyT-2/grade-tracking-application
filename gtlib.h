@@ -127,19 +127,8 @@ int gradepcmp    (assignment *a1, assignment *a2);
 void calculate_current_grade();
    /* calculate the average of current grade */
 
-/*********************************************************/
-/* Comparison functions                                  */
-/*********************************************************/
-int idcmp        (assignment *a1, assignment *a2);
-   /* Compare assignments by id */
-int namecmp      (assignment *a1, assignment *a2);
-   /* Compare assignments by name */
-int datecmp      (assignment *a1, assignment *a2);
-   /* Compare assignments by due date */
-int gradecmp     (assignment *a1, assignment *a2);
-   /* Compare assignments by earned grade */
-int pointvaluecmp(assignment *a1, assignment *a2);
-   /* Compare assignments by total point value */
+void sort_main();
+   /* IDK*/
 
 #endif
 
