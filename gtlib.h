@@ -138,8 +138,6 @@ int gradecmp     (assignment *a1, assignment *a2);
    /* Compare assignments by earned grade */
 int pointvaluecmp(assignment *a1, assignment *a2);
    /* Compare assignments by total point value */
-int idcmp        (assignment *a1, assignment *a2);
-   /* Compare assignments by id */
 
 #endif
 
