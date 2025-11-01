@@ -16,7 +16,6 @@ date;
 typedef struct
 {
    int   id;
-   int   was_completed;
    date  completion_date;
    char  name[31];
    float earned_points;
@@ -60,28 +59,14 @@ float get_target_grade();
    /* Get the user's target grade percentage                                  */
 void calculate_points_needed();
    /* Calculate how many points are needed to achieve the target grade        */
-int get_assignment_index(int id, assignment *p_assignments, int num_assignments);
-   /* Finds the index of the assignments with a given ID                      */
+assignment get_assignment_by_id(int id, assignment *p_assignments, int num_assignments);
+   /* Finds the assignment with a given ID                                    */
 float get_all_points_received(assignment *p_assignments, int num_assignments);
    /* Get the total number of points received so far in the class             */
 float get_all_points_possible(assignment *p_assignments, int num_assignments);
    /* Get the total number of points possible so far in the class             */
-
-/******************************************************************************/
-/* Target grade management functions                                          */
-/******************************************************************************/
-int set_target_grade();
-   /* Save the user's target class grade                                      */
-float get_target_grade();
-   /* Get the user's target grade percentage                                  */
-void calculate_points_needed();
-   /* Calculate how many points are needed to achieve the target grade        */
-int get_assignment_index(int id, assignment *p_assignments, int num_assignments);
-   /* Finds the index of the assignments with a given ID                      */
-float get_all_points_received(assignment *p_assignments, int num_assignments);
-   /* Get the total number of points received so far in the class             */
-float get_all_points_possible(assignment *p_assignments, int num_assignments);
-   /* Get the total number of points possible so far in the class             */
+float calculate_uncompleted_points(assignment *p_assignments, int num_assignments);
+   /* Get the number of points available in uncompleted assignments           */
 
 
 assignment *find_assignment(assignment *p_assignment_list, char assignment_name[]);
