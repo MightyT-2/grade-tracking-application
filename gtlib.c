@@ -34,9 +34,9 @@ assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the 
    /* Prompt the user for the assignment name */
    printf("Please enter the following information:\n");
    printf(     "\tAssignment Name: ");
-   scanf(" ");
    /* Flush the input buffer */
    fgets (     assignment.name, sizeof(assignment.name), stdin); 
+   trim_spaces(assignment.name);
    assignment.name[strcspn(assignment.name, "\n")] = '\0';
 
    /* Prompt and receive the completion month number */
@@ -60,6 +60,35 @@ assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the 
 
    /* Return the assignment to the calling function */
    return assignment;
+}
+
+/* Remove leading and trailing spaces from a string                           */
+void trim_spaces(char *p_name) {
+   char *start = p_name;
+   char *end;
+
+   /* Skip leading spaces                                                     */
+   while (isspace((unsigned char)*start)) {
+       start++;
+   }
+
+   /* If all characters are spaces, make it an empty string                   */
+   if (*start == '\0') {
+       str[0] = '\0';
+       return;
+   }
+
+   /* Find the end of the string                                              */
+   end = start + strlen(start) - 1;
+   while (end > start && isspace((unsigned char)*end)) {
+       end--;
+   }
+
+   /* Create a new null terminator                                            */
+   *(end + 1) = '\0';
+
+   /* Move nonspaces to the beginning of the string                           */
+   memmove(str, start, end - start + 2);
 }
 
 void display_assignments(assignment *array_start, int number_elements)
@@ -551,6 +580,7 @@ void edit_assignments()
          printf("\nThat assignment doesn't exist, try again: ");
       }
       fgets(assignment_name, sizeof(((assignment *)0)->name), stdin);
+      trim_spaces(assignment_name);
       editing_assignment = assignment_array;
       while ((editing_assignment - assignment_array) < array_length &&
             strcmp(editing_assignment->name, assignment_name) != 0)
@@ -587,6 +617,7 @@ void edit_assignments()
       {
          printf("\nEnter the new assignment name (Enter \"cancel\" to cancel): ");
          fgets (new_name, sizeof(((assignment *)0)->name), stdin);
+         trim_spaces(new_name);
          if (strcmp(new_name, "cancel") != 0)
          {
             edit_name(editing_assignment, new_name);
