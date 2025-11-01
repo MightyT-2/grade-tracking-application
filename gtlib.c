@@ -74,7 +74,7 @@ void trim_spaces(char *p_name) {
 
    /* If all characters are spaces, make it an empty string                   */
    if (*start == '\0') {
-       str[0] = '\0';
+       p_name[0] = '\0';
        return;
    }
 
@@ -88,7 +88,7 @@ void trim_spaces(char *p_name) {
    *(end + 1) = '\0';
 
    /* Move nonspaces to the beginning of the string                           */
-   memmove(str, start, end - start + 2);
+   memmove(p_name, start, end - start + 2);
 }
 
 void display_assignments(assignment *array_start, int number_elements)
