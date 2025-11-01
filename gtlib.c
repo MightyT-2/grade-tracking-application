@@ -324,6 +324,7 @@ void calculate_points_needed()
    float current_total;     /* Number of points achieved in the class so far  */
    float current_possible;  /* Number of possible points in the class so far  */
 
+   assignment target_assignment;
    assignment *p_assignments = get_file_assignments(); 
                             /* Points to the list of assignments              */
    int        number_asgmts  = count_assignments();
@@ -344,7 +345,6 @@ void calculate_points_needed()
    {
       case 'A':
          /* Calculate the points needed for one assignment                    */
-         /* Loop until the user gives a valid answer                          */
          /* Loop until the user gives a valid answer                          */
          printf("\nHave you already saved the assignment? (Y/N)");
          do
@@ -382,11 +382,13 @@ void calculate_points_needed()
                {
                   printf("There are no existing assignments.");
                }
-               /* $ Print assignments */
+               display_assignments(p_assignments, number_asgmts);
                printf(  "Please enter the ID of the assignment you wish to use.");
                printf("\n  >> ");
                scanf ("%d", &asgmt_id);
-               /* $ Save points worth into asgmt_pt_value */ asgmt_point_value = 100.0f;
+               target_assignment = get_assignment_index(asgmt_id, p_assignments, 
+                                                                 number_asgmts);
+               asgmt_point_value = target_assignment.total_points;
             }
             else if (toupper(menu_selection[0]) == 'N')
             {
@@ -419,7 +421,9 @@ void calculate_points_needed()
             {
                /* Use all existing uncompleted assignments                    */
                invalid_input = 0;
-               /* $ Get the remaining points from uncompleted assignments */ points_remaining = 100.0f;
+               points_remaining = calculate_uncompleted_points(p_assignments, 
+                                                               number_asgmts);
+               /* $ Get the remaining points from uncompleted assignments */ points_remaining = 100.0f;/******************************** */
             }
             else if (toupper(menu_selection[0]) == 'N')
             {
@@ -491,6 +495,22 @@ float get_all_points_possible(assignment *p_assignments, int num_assignments)
       }
    }
    return possible_points;
+}
+
+/* Calculate the number of points available in uncompleted assignments        */
+calculate_uncompleted_points(assignment *p_assignments, int num_assignments)
+{
+   float uncompleted_points = 0.0f; /* Number of uncompleted points           */
+   int   asgmt_index;
+
+   for (asgmt_index = 0; asgmt_index < num_assignments)
+   {
+      if (p_assignments[asgmt_index].was_completed)
+      {
+         uncompleted_points += p_assignments[asgmt_index].total_points;
+      }
+   }
+   return uncompleted_points;
 }
 
 
