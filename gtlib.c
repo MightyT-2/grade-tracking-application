@@ -672,6 +672,11 @@ int idcmp(assignment *a1, assignment *a2)
    return a1->id - a2->id;
 }
 
+int idcmp(assignment *a1, assignment *a2)
+{
+   return a1->id - a2->id;
+}
+
 int namecmp(assignment *a1, assignment *a2)
 {
    /* Compare name */
