@@ -86,6 +86,7 @@ int main()
                   scanf ("%1s", list_selection_2);
                }
             } while (toupper(list_selection_2[0]) == 'A');
+            display_assignments(get_file_assignments(), count_assignments());
             break;
 
          case 'd':

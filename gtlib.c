@@ -52,8 +52,11 @@ assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the 
    scanf (     "%f", &assignment.total_points);
 
    /* Prompt and receive the points earned on the assignment */
-   printf(     "\tPoints Earned on the Assignment: ");
+   printf(     "\tPoints Earned on the Assignment (negative if uncompleted): ");
    scanf (     "%f", &assignment.earned_points);
+
+   /* Mark whether the assignment was completed */
+   assignment.was_completed = (assignment.earned_points >= 0.0f);
 
    /* Return the assignment to the calling function */
    return assignment;
@@ -313,10 +316,24 @@ void calculate_points_needed()
 {
    char  menu_selection[2]; /* Any of the user's menu selections              */
    int   asgmt_id;          /* ID of the assignment in question               */
+   int   target_index;      /* Index of the assignment being assessed         */
    int   invalid_input = 1; /* Tells whether the user gave a valid answer     */
    float asgmt_point_value; /* Number of points the assigment is worth        */
    float points_remaining;  /* Number of points remaining in the class        */
    float points_needed;     /* Number of points needed for the target grade   */
+   float current_total;     /* Number of points achieved in the class so far  */
+   float current_possible;  /* Number of possible points in the class so far  */
+
+   assignment *p_assignments = get_file_assignments(); 
+                            /* Points to the list of assignments              */
+   int        number_asgmts  = count_assignments();
+                            /* Number of saved assignments                    */
+   float      target_grade   = get_target_grade() / 100.0f;
+                            /* Student's grade goal as a decimal              */
+
+   /* Calculate the number of points possible and points achieved so far      */
+   current_total    = get_all_points_received(p_assignments, number_asgmts);
+   current_possible = get_all_points_possible(p_assignments, number_asgmts);
 
    printf("\n\nWhich points would you like to calculate for the target grade?");
    printf(  "\n  A - Points needed for one assignment");
@@ -327,6 +344,8 @@ void calculate_points_needed()
    {
       case 'A':
          /* Calculate the points needed for one assignment                    */
+         /* Loop until the user gives a valid answer                          */
+         /* Loop until the user gives a valid answer                          */
          printf("\nHave you already saved the assignment? (Y/N)");
          do
          {
@@ -336,6 +355,33 @@ void calculate_points_needed()
             {
                /* Use an existing assignment                                  */
                invalid_input = 0;
+               /* Check that there are existing assignments                   */
+               if (number_asgmts > 0)
+               {
+                  display_assignments(p_assignments, number_asgmts);
+                  /* Loop until the user gives a valid ID number              */
+                  do
+                  {
+                     printf(  "Please enter the ID of the assignment you wish to use.");
+                     printf("\n  >> ");
+                     scanf ("%d", &asgmt_id);
+                     target_index = get_assignment_index(asgmt_id, p_assignments, 
+                                                                   number_asgmts);
+                     if (target_index < 0)
+                     {
+                        printf("There is no assignment with the id %d.", asgmt_id);
+                     }
+                     else
+                     {
+                        asgmt_point_value = p_assignments[target_index].total_points;
+                     }
+                  } while (target_index < 0);
+               }
+               /* If there are no existing assignments, say so                */
+               else
+               {
+                  printf("There are no existing assignments.");
+               }
                /* $ Print assignments */
                printf(  "Please enter the ID of the assignment you wish to use.");
                printf("\n  >> ");
@@ -344,7 +390,7 @@ void calculate_points_needed()
             }
             else if (toupper(menu_selection[0]) == 'N')
             {
-               /* Use an unsaved assignment                                   */
+               /* Use an unsaved assignment */
                invalid_input = 0;
                printf(  "Enter the number of points the assignment is worth.");
                printf("\n  >> ");
@@ -355,7 +401,8 @@ void calculate_points_needed()
                printf("Invalid: Please enter either \"Y\" or \"N\".");
             }
          } while (invalid_input);
-         /* $ Calculate... */ points_needed = 75.0f;
+         points_needed = (target_grade * (current_possible + asgmt_point_value))
+                                                                - current_total;
          printf("\nIn order to maintain your target grade of %.2f, you will need", 
                                                             get_target_grade());
          printf("\nto get %.2f points (%.2f%%) on this assignment.", 
@@ -398,6 +445,54 @@ void calculate_points_needed()
    }
 }
 
+/* Get the index of an assignment with the given ID. If there is no matching  */
+/* assignment, return -1.                                                     */
+int get_assignment_index(int id, assignment *p_assignments, int num_assignments)
+{
+   int asgmt_index;  /* Index of each assignment                              */
+
+   for (asgmt_index = 0; asgmt_index < num_assignments; asgmt_index++)
+   {
+      if (id == p_assignments[asgmt_index].id)
+      {
+         return asgmt_index;
+      }
+   }
+   return -1;
+}
+
+/* Get the total number of points received so far in the class                */
+float get_all_points_received(assignment *p_assignments, int num_assignments)
+{
+   float points_received;
+   int   asgmt_index;
+
+   for (asgmt_index = 0; asgmt_index < num_assignments; asgmt_index++)
+   {
+      if (p_assignments[asgmt_index].was_completed == 1)
+      {
+         points_received += p_assignments[asgmt_index].earned_points;
+      }
+   }
+   return points_received;
+}
+
+/* Get the total number of points available in the class so far               */
+float get_all_points_possible(assignment *p_assignments, int num_assignments)
+{
+   float possible_points;
+   int   asgmt_index;
+
+   for (asgmt_index = 0; asgmt_index < num_assignments; asgmt_index++)
+   {
+      if (p_assignments[asgmt_index].was_completed == 1)
+      {
+         possible_points += p_assignments[asgmt_index].total_points;
+      }
+   }
+   return possible_points;
+}
+
 
 void edit_assignments()
 {
@@ -405,6 +500,7 @@ void edit_assignments()
    char       continue_str[2] = "B";
    char       assignment_name[31];
    char       new_name[31];
+   char       completion_status[2];
    float      new_earned_points;
    float      new_total_points;
    date       new_completion_date;        
@@ -448,16 +544,17 @@ void edit_assignments()
    } while (assignment_found == 0);
 
    /* Jonathan's assignment tester function */
-   while (toupper(user_choice[0]) != 'G')
+   while (toupper(user_choice[0]) != 'H')
    {
       printf(  "\nHow would you like to edit the assignment?");
       printf("\n\n  A - Change the name");
       printf(  "\n  B - Change the completion date");
       printf(  "\n  C - Change the earned points");
       printf(  "\n  D - Change the total points");
-      printf(  "\n  E - Display assignment");
-      printf(  "\n  F - Delete assignment");
-      printf(  "\n  G - Stop Editing");
+      printf(  "\n  E - Change the completed status");
+      printf(  "\n  F - Display assignment");
+      printf(  "\n  G - Delete assignment");
+      printf(  "\n  H - Stop Editing");
       printf("\n\n >> ");
       scanf ("%1s", user_choice);
       if (toupper(user_choice[0]) == 'A')
@@ -497,9 +594,22 @@ void edit_assignments()
       }
       else if (toupper(user_choice[0]) == 'E')
       {
-         display_assignments(editing_assignment, 1);
+         printf("\nHas this assignment been completed? (Y/N): ");
+         scanf("%1s", completion_status);
+         if (toupper(completion_status[0]) == 'Y')
+         {
+            editing_assignment->was_completed = 1;
+         }
+         else if (toupper(completion_status[0]) == 'N')
+         {
+            editing_assignment->was_completed = 0;
+         }
       }
       else if (toupper(user_choice[0]) == 'F')
+      {
+         display_assignments(editing_assignment, 1);
+      }
+      else if (toupper(user_choice[0]) == 'G')
       {
          printf("\nAre you sure you want to delete the assignment? (Y/N): ");
          char choice;
@@ -514,14 +624,14 @@ void edit_assignments()
             printf("\nDeletion canceled\n");
          }
       }
-      else if (toupper(user_choice[0]) == 'G')
+      else if (toupper(user_choice[0]) == 'H')
       {
          prompt_to_continue = 0;
       }
 
       if(prompt_to_continue == 1)
       {
-         if(toupper(user_choice[0]) != 'F')
+         if(toupper(user_choice[0]) != 'G')
          {
             if(toupper(user_choice[0]) != 'E') /* Don't redisplay assignment after it was displayed */
             {
@@ -539,12 +649,12 @@ void edit_assignments()
             /* Change choice to exit value to exit loop if return was selected */
             if(toupper(continue_str[0]) == 'B')
             {
-               user_choice[0] = 'G';
+               user_choice[0] = 'H';
             }
          }
          else
          {
-            user_choice[0] = 'E';
+            user_choice[0] = 'F';
          }
       }
    }

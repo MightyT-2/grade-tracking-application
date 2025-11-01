@@ -2,6 +2,8 @@
 *.exe
 *.exe.stackdump
 
-
 # Keep the test.c file unique for whoever needs to test it
 test.c
+
+#Don't track save files
+save-files/

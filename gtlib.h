@@ -16,6 +16,7 @@ date;
 typedef struct
 {
    int   id;
+   int   was_completed;
    date  completion_date;
    char  name[31];
    float earned_points;
@@ -59,9 +60,32 @@ float get_target_grade();
    /* Get the user's target grade percentage                                  */
 void calculate_points_needed();
    /* Calculate how many points are needed to achieve the target grade        */
+int get_assignment_index(int id, assignment *p_assignments, int num_assignments);
+   /* Finds the index of the assignments with a given ID                      */
+float get_all_points_received(assignment *p_assignments, int num_assignments);
+   /* Get the total number of points received so far in the class             */
+float get_all_points_possible(assignment *p_assignments, int num_assignments);
+   /* Get the total number of points possible so far in the class             */
 
 /******************************************************************************/
+/* Target grade management functions                                          */
 /******************************************************************************/
+int set_target_grade();
+   /* Save the user's target class grade                                      */
+float get_target_grade();
+   /* Get the user's target grade percentage                                  */
+void calculate_points_needed();
+   /* Calculate how many points are needed to achieve the target grade        */
+int get_assignment_index(int id, assignment *p_assignments, int num_assignments);
+   /* Finds the index of the assignments with a given ID                      */
+float get_all_points_received(assignment *p_assignments, int num_assignments);
+   /* Get the total number of points received so far in the class             */
+float get_all_points_possible(assignment *p_assignments, int num_assignments);
+   /* Get the total number of points possible so far in the class             */
+
+
+assignment *find_assignment(assignment *p_assignment_list, char assignment_name[]);
+
 void edit_assignments();
 
 void edit_name(assignment *p_edit_assignment, char new_name[]);
@@ -102,6 +126,20 @@ int gradepcmp    (assignment *a1, assignment *a2);
 /******************************************************************************/
 void calculate_current_grade();
    /* calculate the average of current grade */
+
+/*********************************************************/
+/* Comparison functions                                  */
+/*********************************************************/
+int idcmp        (assignment *a1, assignment *a2);
+   /* Compare assignments by id */
+int namecmp      (assignment *a1, assignment *a2);
+   /* Compare assignments by name */
+int datecmp      (assignment *a1, assignment *a2);
+   /* Compare assignments by due date */
+int gradecmp     (assignment *a1, assignment *a2);
+   /* Compare assignments by earned grade */
+int pointvaluecmp(assignment *a1, assignment *a2);
+   /* Compare assignments by total point value */
 
 #endif
 
