@@ -68,9 +68,6 @@ float get_all_points_possible(assignment *p_assignments, int num_assignments);
    /* Get the total number of points possible so far in the class             */
 
 /******************************************************************************/
-<<<<<<< HEAD
-/******************************************************************************/
-=======
 /* Target grade management functions                                          */
 /******************************************************************************/
 int set_target_grade();
@@ -89,7 +86,6 @@ float get_all_points_possible(assignment *p_assignments, int num_assignments);
 
 assignment *find_assignment(assignment *p_assignment_list, char assignment_name[]);
 
->>>>>>> ee51fa2 (Allowed the user to set a target grade)
 void edit_assignments();
 
 void edit_name(assignment *p_edit_assignment, char new_name[]);
