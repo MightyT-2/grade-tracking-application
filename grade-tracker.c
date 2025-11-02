@@ -7,8 +7,9 @@
 
 int main()
 {
-   char menu_selection[2];   /* The menu option from the user */
-   char list_selection;   /* The list option from the user */
+   char buffer[10];     /* Input buffer */
+   char menu_selection; /* The menu option from the user */
+   char list_selection; /* The list option from the user */
    char selected[] = {'\0', '\0', '\0', '\0'};
    int cmplen = 0;
    compare_function compars[4];
@@ -27,9 +28,9 @@ int main()
       printf(  "\n  F - Determine points needed for target grade");
       printf(  "\n  G - Quit");
       printf("\n\n >> ");
-      scanf ("%1s", menu_selection);
+      menu_selection = tolower(fgets(buffer, sizeof(buffer), stdin)[0]);
 
-      switch (tolower(menu_selection[0]))
+      switch (menu_selection)
       {
          case 'a':
             /* Prompt and receive assignment name and values */
@@ -64,8 +65,7 @@ int main()
                printf("C - Grade\n");
                printf("D - Point value\n");
                printf("\n >> ");
-               scanf("%1s", &list_selection);
-               list_selection = tolower(list_selection);
+               list_selection = tolower(fgets(buffer, sizeof(buffer), stdin)[0]);
 
                if (strchr(selected, list_selection) != NULL)
                {
@@ -86,19 +86,19 @@ int main()
 
                selected[cmplen] = list_selection;
                cmplen++;
-
-               sort(p_assignments, num_assignments, compars, cmplen);
-               display_assignments(p_assignments, num_assignments);
-
+               
                if (cmplen >= 4)
                   break;
-
+               
                printf("\nWould you like to add another sorting parameter?");
                printf("\nA - Yes");
                printf("\nB - No\n\n >> ");
-               scanf("%1s", &list_selection);
-
+               list_selection = toupper(fgets(buffer, sizeof(buffer), stdin)[0]);
+               
             } while (toupper(list_selection) == 'A' && cmplen < 4);
+         
+            sort(p_assignments, num_assignments, compars, cmplen);
+            display_assignments(p_assignments, num_assignments);
 
             free(p_assignments);
             break;
@@ -127,7 +127,7 @@ int main()
             printf("\nInvalid input detected.");
             printf("\n");
       }
-   } while (toupper(menu_selection[0]) != 'G');
+   } while (menu_selection != 'g');
 
    /*TODO*/
    /* Add Loop */
