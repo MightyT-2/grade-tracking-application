@@ -9,7 +9,11 @@ int main()
 {
    char menu_selection[2];   /* The menu option from the user */
    char list_selection[2];   /* The list option from the user */
-   char list_selection_2[2]; /* The list option from the user */
+   int cmplen = 0;
+   compare_function compars[2];
+   assignment *p_assignments;
+   int num_assignments;
+
 
    printf(  "\nWelcome to the grade tracker program.");
    do {
@@ -39,9 +43,9 @@ int main()
             break;
 
          case 'c':
-            do 
+            do
             {
-                /* List the assignments */
+               memset(compars, 0, sizeof(compars));
                if (count_assignments() < 1)
                {
                   printf("\nYou have no saved assignments.\n");
@@ -50,29 +54,30 @@ int main()
                else
                {
                   printf("\nHow would you like to sort the assignments?\n");
-                  printf(  "A - Title\n");
-                  printf(  "B - Date\n");
-                  printf(  "C - Grade\n");
-                  printf(  "D - Point value\n");
-                  printf( "\n >> ");
-                  scanf ("%1s", list_selection);
+                  printf("A - Title\n");
+                  printf("B - Date\n");
+                  printf("C - Grade\n");
+                  printf("D - Point value\n");
+                  printf("\n >> ");
+                  scanf("%1s", list_selection);
                   switch (tolower(list_selection[0]))
                   {
 
                   case 'a':
-                     /* sort_title(); */
+
+                     compars[0] = namecmp;
                      break;
 
                   case 'b':
-                     /* sort_date(); */
+                     compars[0] = datecmp;
                      break;
 
                   case 'c':
-                     /* sort_grade(); */
+                     compars[0] = gradepcmp;
                      break;
 
                   case 'd':
-                     /* sort_point(); */
+                     compars[0] = pointvaluecmp;
                      break;
 
                   default:
@@ -80,13 +85,18 @@ int main()
                      printf("\n");
                   }
                   
+                  p_assignments = get_file_assignments();
+                  num_assignments = count_assignments();
+                  sort(p_assignments, num_assignments, compars, 2);
+                  display_assignments(p_assignments, num_assignments);
+
                   printf("\n\nWould you like to add an additional sorting parameter?");
-                  printf(  "\nA - Yes");
-                  printf(  "\nB - No");
-                  scanf ("%1s", list_selection_2);
+                  printf("\nA - Yes");
+                  printf("\nB - No\n\n >>");
+                  scanf("%1s", list_selection);
                }
-            } while (toupper(list_selection_2[0]) == 'A');
-            display_assignments(get_file_assignments(), count_assignments());
+            } while (toupper(list_selection[0]) == 'A');
+            free(p_assignments);
             break;
 
          case 'd':
