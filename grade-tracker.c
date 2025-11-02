@@ -8,9 +8,10 @@
 int main()
 {
    char menu_selection[2];   /* The menu option from the user */
-   char list_selection[2];   /* The list option from the user */
+   char list_selection;   /* The list option from the user */
+   char selected[] = {'\0', '\0', '\0', '\0'};
    int cmplen = 0;
-   compare_function compars[2];
+   compare_function compars[4];
    assignment *p_assignments;
    int num_assignments;
 
@@ -43,59 +44,62 @@ int main()
             break;
 
          case 'c':
-            do
+            if (count_assignments() < 1)
             {
-               memset(compars, 0, sizeof(compars));
-               if (count_assignments() < 1)
+               printf("\nYou have no saved assignments.\n");
+               break;
+            }
+
+            memset(compars, 0, sizeof(compars));
+            memset(selected, '\0', sizeof(selected));
+            cmplen = 0;
+
+            p_assignments = get_file_assignments();
+            num_assignments = count_assignments();
+
+            do {
+               printf("\nHow would you like to sort the assignments?\n");
+               printf("A - Title\n");
+               printf("B - Date\n");
+               printf("C - Grade\n");
+               printf("D - Point value\n");
+               printf("\n >> ");
+               scanf("%1s", &list_selection);
+               list_selection = tolower(list_selection);
+
+               if (strchr(selected, list_selection) != NULL)
                {
-                  printf("\nYou have no saved assignments.\n");
+                  printf("You already selected this parameter.\n");
+                  continue;
+               }
+
+               switch (list_selection)
+               {
+               case 'a': compars[cmplen] = namecmp; break;
+               case 'b': compars[cmplen] = datecmp; break;
+               case 'c': compars[cmplen] = gradepcmp; break;
+               case 'd': compars[cmplen] = pointvaluecmp; break;
+               default:
+                  printf("\nInvalid input detected.\n");
+                  continue;
+               }
+
+               selected[cmplen] = list_selection;
+               cmplen++;
+
+               sort(p_assignments, num_assignments, compars, cmplen);
+               display_assignments(p_assignments, num_assignments);
+
+               if (cmplen >= 4)
                   break;
-               }
-               else
-               {
-                  printf("\nHow would you like to sort the assignments?\n");
-                  printf("A - Title\n");
-                  printf("B - Date\n");
-                  printf("C - Grade\n");
-                  printf("D - Point value\n");
-                  printf("\n >> ");
-                  scanf("%1s", list_selection);
-                  switch (tolower(list_selection[0]))
-                  {
 
-                  case 'a':
+               printf("\nWould you like to add another sorting parameter?");
+               printf("\nA - Yes");
+               printf("\nB - No\n\n >> ");
+               scanf("%1s", &list_selection);
 
-                     compars[0] = namecmp;
-                     break;
+            } while (toupper(list_selection) == 'A' && cmplen < 4);
 
-                  case 'b':
-                     compars[0] = datecmp;
-                     break;
-
-                  case 'c':
-                     compars[0] = gradepcmp;
-                     break;
-
-                  case 'd':
-                     compars[0] = pointvaluecmp;
-                     break;
-
-                  default:
-                     printf("\nInvalid input detected.");
-                     printf("\n");
-                  }
-                  
-                  p_assignments = get_file_assignments();
-                  num_assignments = count_assignments();
-                  sort(p_assignments, num_assignments, compars, 2);
-                  display_assignments(p_assignments, num_assignments);
-
-                  printf("\n\nWould you like to add an additional sorting parameter?");
-                  printf("\nA - Yes");
-                  printf("\nB - No\n\n >>");
-                  scanf("%1s", list_selection);
-               }
-            } while (toupper(list_selection[0]) == 'A');
             free(p_assignments);
             break;
 
@@ -132,3 +136,4 @@ int main()
 
    return 0;
 }
+
