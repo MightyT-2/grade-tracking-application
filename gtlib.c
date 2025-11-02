@@ -673,7 +673,7 @@ void edit_assignments()
          scanf(" %c", &choice);
          if (toupper(choice) == 'Y')
          {
-            delete_assignments(editing_assignment); 
+            delete_assignment(editing_assignment->name);
             printf("\nAssignment deleted successfully.\n");
          }
          else
