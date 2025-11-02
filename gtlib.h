@@ -88,23 +88,23 @@ void delete_assignments(assignment *p_edit_assignment);
 /******************************************************************************/
 /* Sorting functions                                                          */
 /******************************************************************************/
-void sort(assignment *array, int number_elements, compare_function *compars, int cmplen);
+void sort(assignment *p_array, int number_elements, compare_function *p_compars, int cmplen);
    /* Sort array of assignments by an array of comparison functions */
 
 /******************************************************************************/
 /* Comparison functions                                                       */
 /******************************************************************************/
-int idcmp        (assignment *a1, assignment *a2);
+int idcmp        (assignment *p_assignment1, assignment *p_assignment2);
    /* Compare assignments by id */
-int namecmp      (assignment *a1, assignment *a2);
+int namecmp      (assignment *p_assignment1, assignment *p_assignment2);
    /* Compare assignments by name */
-int datecmp      (assignment *a1, assignment *a2);
+int datecmp      (assignment *p_assignment1, assignment *p_assignment2);
    /* Compare assignments by due date */
-int gradecmp     (assignment *a1, assignment *a2);
+int gradecmp     (assignment *p_assignment1, assignment *p_assignment2);
    /* Compare assignments by earned grade */
-int pointvaluecmp(assignment *a1, assignment *a2);
+int pointvaluecmp(assignment *p_assignment1, assignment *p_assignment2);
    /* Compare assignments by total point value */
-int gradepcmp    (assignment *a1, assignment *a2);
+int gradepcmp    (assignment *p_assignment1, assignment *p_assignment2);
    /* Compare assignments by grade percent */
 
 
