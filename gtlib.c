@@ -604,60 +604,59 @@ void delete_assignments(assignment *p_edit_assignment)
 /* Sort                                                                       */
 /******************************************************************************/
 
-void       quicksort (assignment *low, assignment *high, compare_function *compars, int cmplen);
-assignment *partition(assignment *low, assignment *high, compare_function *compars, int cmplen);
-void       swap      (assignment *a1,  assignment *a2);
-int        compare   (assignment *a1,  assignment *a2,   compare_function *compars, int cmplen);
+void       quicksort (assignment *p_low,         assignment *p_high,        compare_function *p_compars, int cmplen);
+assignment *partition(assignment *p_low,         assignment *p_high,        compare_function *p_compars, int cmplen);
+void       swap      (assignment *p_assignment1, assignment *p_assignment2);
+int        compare   (assignment *p_assignment1, assignment *p_assignment2, compare_function *p_compars, int cmplen);
 
-void sort(assignment *array, int number_elements, compare_function *compars, int cmplen)
+void sort(assignment *p_array, int number_elements, compare_function *p_compars, int cmplen)
 {
    /* Quicksort the array */
-   quicksort(array, array + number_elements - 1, compars, cmplen);
+   quicksort(p_array, p_array + number_elements - 1, p_compars, cmplen);
 }
 
-void quicksort(assignment *low, assignment *high, compare_function *compars, int cmplen)
+void quicksort(assignment *p_low, assignment *p_high, compare_function *p_compars, int cmplen)
 {
-   /* Keep recursing when low pointer is lower than high pointer */
-   if (low < high)
+   /* Keep recursing when low bound is less than high bound */
+   if (p_low < p_high)
    {
       /* Get the pivot */
-      assignment *pivot = partition(low, high, compars, cmplen);
+      assignment *p_pivot = partition(p_low, p_high, p_compars, cmplen);
 
       /* Recursively sort to the left and the right of the pivot */
-      quicksort(low, pivot - 1, compars, cmplen);
-      quicksort(pivot + 1, high, compars, cmplen);
+      quicksort(p_low, p_pivot - 1, p_compars, cmplen);
+      quicksort(p_pivot + 1, p_high, p_compars, cmplen);
    }
 }
 
-assignment *partition(assignment *low, assignment *high, compare_function *compars, int cmplen)
+assignment *partition(assignment *p_low, assignment *p_high, compare_function *p_compars, int cmplen)
 {
-   assignment *i = low;
-   for (assignment *j = low; j < high; j++)
+   assignment *p_left = p_low;
+   for (assignment *p_right = p_low; p_right < p_high; p_right++)
       /* Swap elements if value of j compares less than value of high */
-      if (compare(j, high, compars, cmplen) <= 0)
-         swap(i++, j);
+      if (compare(p_right, p_high, p_compars, cmplen) <= 0)
+         swap(p_left++, p_right);
 
    /* Swap the pivot to its sorted position */
-   swap(i, high);
-   return i;
+   swap(p_left, p_high);
+   return p_left;
 }
 
-void swap(assignment *a1, assignment *a2)
+void swap(assignment *p_assignment1, assignment *p_assignment2)
 {
    assignment temp;
-   temp = *a1;
-   *a1  = *a2;
-   *a2  = temp;
+   temp            = *p_assignment1;
+   *p_assignment1  = *p_assignment2;
+   *p_assignment2  = temp;
 }
 
-int compare(assignment *a1, assignment *a2, compare_function *compars, int cmplen)
+int compare(assignment *p_assignment1, assignment *p_assignment2, compare_function *p_compars, int cmplen)
 {
    int result = 0; /* Store compare result */
 
    /* Loop processing compare functions until non-zero result or functions exhausted */
-   for (compare_function *p = compars; result == 0 && (*p) != NULL && p - compars < cmplen; p++)
-      result = (*p)(a1, a2);
-   result = result != 0 ? result : idcmp(a1, a2);
+   for (compare_function *p_function = p_compars; result == 0 && (*p_function) != NULL && p_function - p_compars < cmplen; p_function++)
+      result = (*p_function)(p_assignment1, p_assignment2);
    
    return result;
 }
@@ -666,43 +665,43 @@ int compare(assignment *a1, assignment *a2, compare_function *compars, int cmple
 /* Compare functions                                                          */
 /******************************************************************************/
 
-int idcmp(assignment *a1, assignment *a2)
+int idcmp(assignment *p_assignment1, assignment *p_assignment2)
 {
    /* Compare id */
-   return a1->id - a2->id;
+   return p_assignment1->id - p_assignment2->id;
 }
 
-int namecmp(assignment *a1, assignment *a2)
+int namecmp(assignment *p_assignment1, assignment *p_assignment2)
 {
    /* Compare name */
-   return strcmp(a1->name, a2->name);
+   return strcmp(p_assignment1->name, p_assignment2->name);
 }
 
-int datecmp(assignment *a1, assignment *a2)
+int datecmp(assignment *p_assignment1, assignment *p_assignment2)
 {
    int result; /* Store compare result */
 
    /* Compare month first and if zero then compare day */
-   return (result = a1->completion_date.month - a2->completion_date.month) != 0 ? 
-           result : a1->completion_date.day   - a2->completion_date.day;
+   return (result = p_assignment1->completion_date.month - p_assignment2->completion_date.month) != 0 ? 
+           result : p_assignment1->completion_date.day   - p_assignment2->completion_date.day;
 }
 
-int gradecmp(assignment *a1, assignment *a2)
+int gradecmp(assignment *p_assignment1, assignment *p_assignment2)
 {
    /* Compare grade */
-   return a1->earned_points - a2->earned_points;
+   return p_assignment1->earned_points - p_assignment2->earned_points;
 }
 
-int pointvaluecmp(assignment *a1, assignment *a2)
+int pointvaluecmp(assignment *p_assignment1, assignment *p_assignment2)
 {
    /* Compare point value */
-   return a1->total_points - a2->total_points;
+   return p_assignment1->total_points - p_assignment2->total_points;
 }
 
-int gradepcmp(assignment *a1, assignment *a2)
+int gradepcmp(assignment *p_assignment1, assignment *p_assignment2)
 {
-   float grade1 = a1->earned_points / a1->total_points; /* Grade percent for first assignment */
-   float grade2 = a2->earned_points / a2->total_points; /* Grade percent for second assignment */
+   float grade1 = p_assignment1->earned_points / p_assignment1->total_points; /* Grade percent for first assignment */
+   float grade2 = p_assignment2->earned_points / p_assignment2->total_points; /* Grade percent for second assignment */
 
    /* Compare grade percent */
    return grade1 < grade2 ? -1 : grade1 > grade2 ? 1 : 0;
