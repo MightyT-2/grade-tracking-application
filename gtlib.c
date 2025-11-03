@@ -27,7 +27,7 @@ assignment create_assignment(int id, int month, int day, char *name, float earne
    return assignment;
 }
 
-assignment get_assignment() /* PROGRAMMERS NOTE: May change all to fgets in the future to match current industry standards */
+assignment get_assignment()
 {
    assignment assignment; /* Local assignment variable */
    char buffer[20];

@@ -129,11 +129,6 @@ int main()
       }
    } while (menu_selection != 'g');
 
-   /*TODO*/
-   /* Add Loop */
-   /* Add view assignments */
-   /* Test each menu option */
-
    return 0;
 }
 
