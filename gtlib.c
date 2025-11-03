@@ -102,6 +102,7 @@ void display_assignments(assignment *array_start, int number_elements)
    char        date_str[10];     /* Date in string form */
    char        current_color[9]; /* Current color based on grade */
    int         current_id = 1;
+   float       current_grade;
 
    printf("\n-------------------------------------------------------------------------------------");
    printf("\n| ID | Date  | Name                           | Score                   | Completed |");
@@ -140,13 +141,23 @@ void display_assignments(assignment *array_start, int number_elements)
       /* Create date string */
       snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.month, p_assignment->completion_date.day);
 
+      /* Avoid dividing by zero */
+      if(p_assignment->total_points <= 0.0) {
+
+         current_grade = 0;
+      }
+      else {
+         
+         current_grade = (p_assignment->earned_points / p_assignment->total_points) * 100;
+      }
+
       /* Print the assignment rows */
       printf("\n| %s%2d%s | %s%5s%s | %s%-30s%s | %s%-6.2f/%-6.2f (%6.2f%%)%s | %s%-3s%s       |",
        current_color, p_assignment->id,   COLOR_RESET,  /* ID */
        current_color, date_str,           COLOR_RESET,  /* Date */
        current_color, p_assignment->name, COLOR_RESET,  /* Name */
        current_color, p_assignment->earned_points, p_assignment->total_points,
-         (p_assignment->earned_points / p_assignment->total_points) * 100, COLOR_RESET,  /* Score */
+          current_grade, COLOR_RESET,                   /* Score */
        current_color, completed,          COLOR_RESET); /* Completed */
    }
 
@@ -597,6 +608,7 @@ void edit_assignments()
       if ((editing_assignment - assignment_array) < array_length)
       {
          assignment_found = 1;
+         display_assignments(editing_assignment, 1);
       }
       else
       {
