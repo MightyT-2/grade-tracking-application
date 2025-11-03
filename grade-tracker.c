@@ -95,7 +95,7 @@ int main()
                printf("\nB - No\n\n >> ");
                list_selection = toupper(fgets(buffer, sizeof(buffer), stdin)[0]);
                
-            } while (toupper(list_selection) == 'A' && cmplen < 4);
+            } while (list_selection == 'a' && cmplen < 4);
          
             sort(p_assignments, num_assignments, compars, cmplen);
             display_assignments(p_assignments, num_assignments);
