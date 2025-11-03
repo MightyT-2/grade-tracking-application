@@ -54,7 +54,11 @@ assignment get_assignment()
    sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &assignment.earned_points);
 
    /* Mark whether the assignment was completed */
-   assignment.completed = (assignment.earned_points >= 0.0f);
+   if (assignment.earned_points < 0.0f) {
+
+      assignment.completed = 0;
+      assignment.earned_points = 0.0f;
+   }
 
    /* Return the assignment to the calling function */
    return assignment;
