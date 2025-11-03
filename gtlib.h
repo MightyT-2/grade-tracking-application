@@ -107,14 +107,15 @@ int pointvaluecmp(assignment *p_assignment1, assignment *p_assignment2);
    /* Compare assignments by total point value */
 int gradepcmp    (assignment *p_assignment1, assignment *p_assignment2);
    /* Compare assignments by grade percent */
-
-
+   
+   
 /******************************************************************************/
 /* Calculate current grade                                                    */
 /******************************************************************************/
 void calculate_current_grade();
-   /* calculate the average of current grade */
+/* calculate the average of current grade */
 
-assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete);
-
+assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete, int *filtered_count);
+   /* Filter based on grade completion */
+   
 #endif
