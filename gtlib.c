@@ -462,7 +462,7 @@ void calculate_points_needed()
                invalid_input = 0;
                printf("\nEnter the number of points remaining in the class.");
                printf("\n  >> ");
-               scanf ("%f", &points_remaining);
+               points_remaining = atof(fgets(buffer, sizeof(buffer), stdin));
             }
             else
             {
@@ -632,22 +632,22 @@ void edit_assignments()
       {
          printf(  "\nEnter the new assignment completion date: ");
          printf("\n\n - Enter the new month: ");
-         scanf ("%d", &new_completion_date.month);
+         new_completion_date.month = atoi(fgets(buffer, sizeof(buffer), stdin));
          printf(    " - Enter the new day: ");
-         scanf ("%d", &new_completion_date.day);
+         new_completion_date.day = atoi(fgets(buffer, sizeof(buffer), stdin));
          edit_completion_date(editing_assignment, new_completion_date);
       }
       else if (user_choice == 'C')
       {
          printf("\nEnter the new assignment earned points: ");
-         scanf ("%f", &new_earned_points);
+         new_earned_points = atof(fgets(buffer, sizeof(buffer), stdin));
          /* editing_assignment = Jonathan's getter function */
          edit_earned_points(editing_assignment, new_earned_points);
       }
       else if (user_choice == 'D')
       {
          printf("\nEnter the new assignment total points: ");
-         scanf("%f", &new_total_points);
+         new_total_points = atof(fgets(buffer, sizeof(buffer), stdin));
          /* editing_assignment = Jonathan's getter function */
          edit_total_points(editing_assignment, new_total_points);
       }
@@ -691,7 +691,7 @@ void edit_assignments()
       {
          if(user_choice != 'G')
          {
-            if(user_choice != 'E') /* Don't redisplay assignment after it was displayed */
+            if(user_choice != 'F') /* Don't redisplay assignment after it was displayed */
             {
                /* Display the edited assignment for the user to see changes */
                printf("\n");
@@ -712,21 +712,13 @@ void edit_assignments()
          }
          else
          {
-            user_choice = 'F';
+            user_choice = 'H';
          }
       }
-   }
 
-   /* Save every assignment */
-   assignment *p_assignments;
-   for (p_assignments = assignment_array; (p_assignments - assignment_array) < array_length; p_assignments++)
-   {
-      if (p_assignments->total_points > 0 || p_assignments->earned_points > 0)
-      {
-         save_file_assignment(*p_assignments);
-      }
    }
-
+   
+   free(assignment_array);
    return;
 }
 
