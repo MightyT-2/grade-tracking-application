@@ -94,10 +94,10 @@ void trim_spaces(char *p_name) {
 
 void display_assignments(assignment *array_start, int number_elements)
 {
-   assignment *p_assignment;     // Assignment being printed
-   char        completed[4];     // String indicating completion status
-   char        date_str[10];     // Date in string form
-   char        current_color[9]; // Current color based on grade
+   assignment *p_assignment;     /* Assignment being printed */
+   char        completed[4];     /* String indicating completion status */
+   char        date_str[10];     /* Date in string form */
+   char        current_color[9]; /* Current color based on grade */
    int         current_id = 1;
 
    printf("\n-------------------------------------------------------------------------------------");
@@ -106,10 +106,10 @@ void display_assignments(assignment *array_start, int number_elements)
 
    for (p_assignment = array_start; p_assignment - array_start < number_elements; p_assignment++)
    {
-      // Assign IDs before displaying
+      /* Assign IDs before displaying */
       p_assignment->id = current_id++;
 
-      // Display yes or no based on completed flag
+      /* Display yes or no based on completed flag */
       if (p_assignment->completed == 0) {
          strcpy(completed, "No");
       }
@@ -117,34 +117,34 @@ void display_assignments(assignment *array_start, int number_elements)
          strcpy(completed, "Yes");
       }
 
-      // Determine color of grade record
-      if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 90.0) {     // A
+      /* Determine color of grade record */
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 90.0) {      /* A */
          strcpy(current_color, COLOR_GREEN);
       } 
-      else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 80.0) { // B
+      else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 80.0) { /* B */
          strcpy(current_color, COLOR_BLUE);
       }
-      else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 70.0) { // C
+      else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 70.0) { /* C */
          strcpy(current_color, COLOR_RESET);
       }
-      else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 60.0) { // D
+      else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 60.0) { /* D */
          strcpy(current_color, COLOR_ORANGE);
       }
       else {
          strcpy(current_color, COLOR_RED);
       }
       
-      // Create date string
-      snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.day, p_assignment->completion_date.month);
+      /* Create date string */
+      snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.month, p_assignment->completion_date.day);
 
-      // Print the assignment rows
+      /* Print the assignment rows */
       printf("\n| %s%2d%s | %s%5s%s | %s%-30s%s | %s%-6.2f/%-6.2f (%6.2f%%)%s | %s%-3s%s       |",
-       current_color, p_assignment->id,   COLOR_RESET,  // ID
-       current_color, date_str,           COLOR_RESET,  // Date
-       current_color, p_assignment->name, COLOR_RESET,  // Name
+       current_color, p_assignment->id,   COLOR_RESET,  /* ID */
+       current_color, date_str,           COLOR_RESET,  /* Date */
+       current_color, p_assignment->name, COLOR_RESET,  /* Name */
        current_color, p_assignment->earned_points, p_assignment->total_points,
-         (p_assignment->earned_points / p_assignment->total_points) * 100, COLOR_RESET,  // Score
-       current_color, completed,          COLOR_RESET); // Completed
+         (p_assignment->earned_points / p_assignment->total_points) * 100, COLOR_RESET,  /* Score */
+       current_color, completed,          COLOR_RESET); /* Completed */
    }
 
    printf("\n-------------------------------------------------------------------------------------\n\n");
@@ -399,7 +399,7 @@ void calculate_points_needed()
                   {
                      printf(  "Please enter the ID of the assignment you wish to use.");
                      printf("\n  >> ");
-                     scanf ("%d", &asgmt_id);
+                     asgmt_id = atoi(fgets(buffer, sizeof(buffer), stdin));
                      target_assignment = get_assignment_by_id(asgmt_id, p_assignments, 
                                                                    number_asgmts);
                      if (target_assignment.id < 0)
@@ -671,9 +671,8 @@ void edit_assignments()
       else if (user_choice == 'G')
       {
          printf("\nAre you sure you want to delete the assignment? (Y/N): ");
-         char choice;
-         scanf(" %c", &choice);
-         if (toupper(choice) == 'Y')
+         char choice = toupper(fgets(buffer, sizeof(buffer), stdin)[0]);
+         if (choice == 'Y')
          {
             delete_assignment(editing_assignment->name);
             printf("\nAssignment deleted successfully.\n");

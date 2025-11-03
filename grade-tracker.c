@@ -87,15 +87,15 @@ int main()
                selected[cmplen] = list_selection;
                cmplen++;
                
-               if (cmplen >= 4)
+               if (cmplen >= 2)
                   break;
                
                printf("\nWould you like to add another sorting parameter?");
                printf("\nA - Yes");
                printf("\nB - No\n\n >> ");
-               list_selection = toupper(fgets(buffer, sizeof(buffer), stdin)[0]);
+               list_selection = tolower(fgets(buffer, sizeof(buffer), stdin)[0]);
                
-            } while (list_selection == 'a' && cmplen < 4);
+            } while (list_selection == 'a');
          
             sort(p_assignments, num_assignments, compars, cmplen);
             display_assignments(p_assignments, num_assignments);
