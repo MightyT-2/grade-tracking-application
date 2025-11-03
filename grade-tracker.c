@@ -15,8 +15,13 @@ int main()
    compare_function compars[4];
    assignment *p_assignments;
    int num_assignments;
-
-
+   assignment *p_assignments_completed;
+   int num_assignments_completed = 0;
+   assignment *p_assignments_not_completed;
+   int num_assignments_not_completed = 0;
+   int filter_choice = 0;
+   
+   
    printf(  "\nWelcome to the grade tracker program.");
    do {
       printf("\n\nPlease make a selection from the menu below:");
@@ -44,19 +49,24 @@ int main()
             edit_assignments();
             break;
 
-         case 'c':
+            case 'c':
             if (count_assignments() < 1)
             {
                printf("\nYou have no saved assignments.\n");
                break;
             }
-
+            
             memset(compars, 0, sizeof(compars));
             memset(selected, '\0', sizeof(selected));
             cmplen = 0;
 
+            filter_choice = 0;
+            num_assignments_completed = 0;
+            num_assignments_not_completed = 0;
             p_assignments = get_file_assignments();
             num_assignments = count_assignments();
+            p_assignments_completed = assignment_filter(p_assignments, num_assignments, 1, &num_assignments_completed);
+            p_assignments_not_completed = assignment_filter(p_assignments, num_assignments, 0, &num_assignments_not_completed);
 
             do {
                printf("\nHow would you like to sort the assignments?\n");
@@ -64,9 +74,10 @@ int main()
                printf("B - Date\n");
                printf("C - Grade\n");
                printf("D - Point value\n");
+               printf("E - Grade Completed (Filter)\n");
                printf("\n >> ");
                list_selection = tolower(fgets(buffer, sizeof(buffer), stdin)[0]);
-
+               
                if (strchr(selected, list_selection) != NULL)
                {
                   printf("You already selected this parameter.\n");
@@ -79,6 +90,23 @@ int main()
                case 'b': compars[cmplen] = datecmp; break;
                case 'c': compars[cmplen] = gradepcmp; break;
                case 'd': compars[cmplen] = pointvaluecmp; break;
+               case 'e':
+                  printf("\nHow would you like to filter the assignments?\n");
+                  printf("A - No Filter\n");
+                  printf("B - Completed\n");
+                  printf("C - Not Completed\n");
+                  printf("\n >> ");
+                  list_selection = tolower(fgets(buffer, sizeof(buffer), stdin)[0]);
+                  switch (list_selection)
+                  {
+                     case 'a': filter_choice = 0; break;
+                     case 'b': filter_choice = 1; break;
+                     case 'c': filter_choice = 2; break;
+                     default:
+                        printf("\nInvalid input detected.\n");
+                        continue;
+                  }
+                  break;
                default:
                   printf("\nInvalid input detected.\n");
                   continue;
@@ -97,10 +125,28 @@ int main()
                
             } while (list_selection == 'a');
          
-            sort(p_assignments, num_assignments, compars, cmplen);
-            display_assignments(p_assignments, num_assignments);
-
+            switch(filter_choice)
+            {
+               case 0:
+                  sort(p_assignments, num_assignments, compars, cmplen);
+                  display_assignments(p_assignments, num_assignments);
+                  break;
+               case 1:
+                  sort(p_assignments_completed, num_assignments_completed, compars, cmplen);
+                  display_assignments(p_assignments_completed, num_assignments_completed);
+                  break;
+               case 2:
+                  sort(p_assignments_not_completed, num_assignments_not_completed, compars, cmplen);
+                  display_assignments(p_assignments_not_completed, num_assignments_not_completed);
+                  break;
+               default:
+                  printf("\nInvalid filter detected.\n");
+                  continue;
+            }
+            
             free(p_assignments);
+            free(p_assignments_completed);
+            free(p_assignments_not_completed);
             break;
 
          case 'd':
