@@ -42,6 +42,11 @@ assignment get_assignment     ();
 void       display_assignments(assignment *array_start, int number_elements);
 
 /******************************************************************************/
+/******************************************************************************/
+void list_assignments();
+   /* Process filtering, sorting and printing assignments */
+
+/******************************************************************************/
 /* Save file management functions                                             */
 /******************************************************************************/
 int save_file_assignment (assignment new_assignment);
@@ -71,8 +76,6 @@ float get_all_points_possible(assignment *p_assignments, int num_assignments);
 float calculate_uncompleted_points(assignment *p_assignments, int num_assignments);
    /* Get the number of points available in uncompleted assignments           */
 
-
-assignment *find_assignment(assignment *p_assignment_list, char assignment_name[]);
 
 void edit_assignments();
 

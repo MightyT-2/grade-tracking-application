@@ -101,10 +101,10 @@ char *trim_spaces(char *p_name) {
 
 void display_assignments(assignment *array_start, int number_elements)
 {
-   assignment *p_assignment;     /* Assignment being printed */
-   char        completed[4];     /* String indicating completion status */
-   char        date_str[10];     /* Date in string form */
-   char        current_color[9]; /* Current color based on grade */
+   assignment *p_assignment;   /* Assignment being printed */
+   char        completed[4];   /* String indicating completion status */
+   char        date_str[10];   /* Date in string form */
+   char        *current_color; /* Current color based on grade */
    int         current_id = 1;
    float       current_grade;
 
@@ -127,19 +127,19 @@ void display_assignments(assignment *array_start, int number_elements)
 
       /* Determine color of grade record */
       if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 90.0) {      /* A */
-         strcpy(current_color, COLOR_GREEN);
+         current_color = COLOR_GREEN;
       } 
       else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 80.0) { /* B */
-         strcpy(current_color, COLOR_BLUE);
+         current_color = COLOR_BLUE;
       }
       else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 70.0) { /* C */
-         strcpy(current_color, COLOR_RESET);
+         current_color = COLOR_RESET;
       }
       else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 60.0) { /* D */
-         strcpy(current_color, COLOR_ORANGE);
+         current_color = COLOR_ORANGE;
       }
       else {
-         strcpy(current_color, COLOR_RED);
+         current_color = COLOR_RED;
       }
       
       /* Create date string */
@@ -166,6 +166,116 @@ void display_assignments(assignment *array_start, int number_elements)
    }
 
    printf("\n-------------------------------------------------------------------------------------\n\n");
+}
+
+/******************************************************************************/
+/******************************************************************************/
+void list_assignments()
+{
+   char buffer[10];
+   char list_selection; /* The list option from the user */
+   char selected[] = {'\0', '\0', '\0', '\0'};
+   int cmplen = 0;
+   compare_function compars[4];
+   assignment *p_assignments;
+   int num_assignments;
+   assignment *p_assignments_completed;
+   int num_assignments_completed = 0;
+   assignment *p_assignments_not_completed;
+   int num_assignments_not_completed = 0;
+   int filter_choice = 0;
+
+   if (count_assignments() < 1)
+   {
+      printf("\nYou have no saved assignments.\n");
+      return;
+   }
+      
+   p_assignments = get_file_assignments();
+   num_assignments = count_assignments();
+   p_assignments_completed = assignment_filter(p_assignments, num_assignments, 1, &num_assignments_completed);
+   p_assignments_not_completed = assignment_filter(p_assignments, num_assignments, 0, &num_assignments_not_completed);
+
+   do {
+      printf("\nHow would you like to sort the assignments?\n");
+      printf("A - Title\n");
+      printf("B - Date\n");
+      printf("C - Grade\n");
+      printf("D - Point value\n");
+      printf("E - Grade Completed (Filter)\n");
+      printf("\n >> ");
+      sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &list_selection);
+      list_selection = tolower(list_selection);
+
+      if (strchr(selected, list_selection) != NULL)
+      {
+         printf("You already selected this parameter.\n");
+         continue;
+      }
+
+      switch (list_selection)
+      {
+      case 'a': compars[cmplen] = namecmp; break;
+      case 'b': compars[cmplen] = datecmp; break;
+      case 'c': compars[cmplen] = gradepcmp; break;
+      case 'd': compars[cmplen] = pointvaluecmp; break;
+      case 'e':
+         printf("\nHow would you like to filter the assignments?\n");
+         printf("A - No Filter\n");
+         printf("B - Completed\n");
+         printf("C - Not Completed\n");
+         printf("\n >> ");
+         list_selection = tolower(fgets(buffer, sizeof(buffer), stdin)[0]);
+         switch (list_selection)
+         {
+            case 'a': filter_choice = 0; break;
+            case 'b': filter_choice = 1; break;
+            case 'c': filter_choice = 2; break;
+            default:
+               printf("\nInvalid input detected.\n");
+               continue;
+         }
+         break;
+      default:
+         printf("\nInvalid input detected.\n");
+         continue;
+      }
+
+      selected[cmplen] = list_selection;
+      cmplen++;
+      
+      if (cmplen >= 2)
+         break;
+      
+      printf("\nWould you like to add another sorting parameter?");
+      printf("\nA - Yes");
+      printf("\nB - No\n\n >> ");
+      sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &list_selection);
+      list_selection = tolower(list_selection);
+      
+   } while (list_selection == 'a');
+
+   switch(filter_choice)
+   {
+      case 0:
+         sort(p_assignments, num_assignments, compars, cmplen);
+         display_assignments(p_assignments, num_assignments);
+         break;
+      case 1:
+         sort(p_assignments_completed, num_assignments_completed, compars, cmplen);
+         display_assignments(p_assignments_completed, num_assignments_completed);
+         break;
+      case 2:
+         sort(p_assignments_not_completed, num_assignments_not_completed, compars, cmplen);
+         display_assignments(p_assignments_not_completed, num_assignments_not_completed);
+         break;
+      default:
+         printf("\nInvalid filter detected.\n");
+   }
+   
+   free(p_assignments);
+   free(p_assignments_completed);
+   free(p_assignments_not_completed);
 }
 
 /******************************************************************************/
