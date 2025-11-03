@@ -33,7 +33,9 @@ int main()
       printf(  "\n  F - Determine points needed for target grade");
       printf(  "\n  G - Quit");
       printf("\n\n >> ");
-      menu_selection = tolower(trim_spaces(fgets(buffer, sizeof(buffer), stdin))[0]);
+
+      sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &menu_selection);
+      menu_selection = tolower(menu_selection);
 
       switch (menu_selection)
       {
@@ -76,8 +78,9 @@ int main()
             printf("D - Point value\n");
             printf("E - Grade Completed (Filter)\n");
             printf("\n >> ");
-            list_selection = tolower(fgets(buffer, sizeof(buffer), stdin)[0]);
-            
+            sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &list_selection);
+            list_selection = tolower(list_selection);
+
             if (strchr(selected, list_selection) != NULL)
             {
                printf("You already selected this parameter.\n");
@@ -121,7 +124,8 @@ int main()
             printf("\nWould you like to add another sorting parameter?");
             printf("\nA - Yes");
             printf("\nB - No\n\n >> ");
-            list_selection = tolower(fgets(buffer, sizeof(buffer), stdin)[0]);
+            sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &list_selection);
+            list_selection = tolower(list_selection);
             
          } while (list_selection == 'a');
       

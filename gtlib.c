@@ -39,19 +39,19 @@ assignment get_assignment()
 
    /* Prompt and receive the completion month number */
    printf(     "\tCompletion Month (number, not name): ");
-   assignment.completion_date.month = atoi(fgets(buffer, sizeof(buffer), stdin));
+   sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", &assignment.completion_date.month);
 
    /* Prompt and receive the completion day number */
    printf(     "\tCompletion Date: ");
-   assignment.completion_date.day = atoi(fgets(buffer, sizeof(buffer), stdin));
+   sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", &assignment.completion_date.day);
 
    /* Prompt and receive the assignment value in points */
    printf(     "\tTotal Points of the Assignment: ");
-   assignment.total_points = atof(fgets(buffer, sizeof(buffer), stdin));
+   sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &assignment.total_points);
 
    /* Prompt and receive the points earned on the assignment */
    printf(     "\tPoints Earned on the Assignment (negative if uncompleted): ");
-   assignment.earned_points = atof(fgets(buffer, sizeof(buffer), stdin));
+   sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &assignment.earned_points);
 
    /* Mark whether the assignment was completed */
    assignment.completed = (assignment.earned_points >= 0.0f);
@@ -336,7 +336,7 @@ int set_target_grade()
    char  buffer[20];       /* Input buffer */
 
    printf("\n\nEnter your target class grade percentage: ");
-   target_grade = atof(fgets(buffer, sizeof(buffer), stdin));
+   sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &target_grade);
    tgt_grade_file = fopen(TGT_GRADE_FILE_NAME, "wb");
    if (tgt_grade_file == NULL)
    {
@@ -389,7 +389,8 @@ void calculate_points_needed()
    printf(  "\n  A - Points needed for one assignment");
    printf(  "\n  B - Points needed for the rest of the class.");
    printf(  "\n  >> ");
-   menu_selection = toupper(trim_spaces(fgets(buffer, sizeof(buffer), stdin))[0]);
+   sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &menu_selection);
+   menu_selection = toupper(menu_selection);
    switch (menu_selection)
    {
    case 'A':
@@ -399,7 +400,8 @@ void calculate_points_needed()
       do
       {
          printf("\n  >> ");
-         menu_selection = toupper(trim_spaces(fgets(buffer, sizeof(buffer), stdin))[0]);
+         sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &menu_selection);
+         menu_selection = toupper(menu_selection);
          if (menu_selection == 'Y')
          {
             /* Use an existing assignment                                  */
@@ -413,7 +415,7 @@ void calculate_points_needed()
                {
                   printf(  "Please enter the ID of the assignment you wish to use.");
                   printf("\n  >> ");
-                  asgmt_id = atoi(fgets(buffer, sizeof(buffer), stdin));
+                  sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", &asgmt_id);
                   target_assignment = get_assignment_by_id(asgmt_id, p_assignments, 
                                                                   number_asgmts);
                   if (target_assignment.id < 0)
@@ -439,7 +441,7 @@ void calculate_points_needed()
             invalid_input = 0;
             printf(  "Enter the number of points the assignment is worth.");
             printf("\n  >> ");
-            asgmt_point_value = atof(fgets(buffer, sizeof(buffer), stdin));
+            sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &asgmt_point_value);
          }
          else
          {
@@ -462,7 +464,8 @@ void calculate_points_needed()
       do
       {
          printf("\n  >> ");
-         menu_selection = toupper(trim_spaces(fgets(buffer, sizeof(buffer), stdin))[0]);
+         sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &menu_selection);
+         menu_selection = toupper(menu_selection);
          if (menu_selection == 'Y')
          {
             /* Use all existing uncompleted assignments                    */
@@ -476,7 +479,7 @@ void calculate_points_needed()
             invalid_input = 0;
             printf("\nEnter the number of points remaining in the class.");
             printf("\n  >> ");
-            points_remaining = atof(fgets(buffer, sizeof(buffer), stdin));
+            sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &points_remaining);
          }
          else
          {
@@ -630,7 +633,8 @@ void edit_assignments()
       printf(  "\n  G - Delete assignment");
       printf(  "\n  H - Stop Editing");
       printf("\n\n >> ");
-      user_choice = toupper(trim_spaces(fgets(buffer, sizeof(buffer), stdin))[0]);
+      sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &user_choice);
+      user_choice = toupper(user_choice);
       if (user_choice == 'A')
       {
          printf("\nEnter the new assignment name (Enter \"cancel\" to cancel): ");
@@ -638,7 +642,6 @@ void edit_assignments()
          if (strcmp(new_name, "cancel") != 0)
          {
             edit_name(editing_assignment, new_name);
-            save_file_assignment(*editing_assignment);
             strcpy(assignment_name, new_name);
             printf("\nSuccess! The name was changed.");
          }
@@ -647,29 +650,30 @@ void edit_assignments()
       {
          printf(  "\nEnter the new assignment completion date: ");
          printf("\n\n - Enter the new month: ");
-         new_completion_date.month = atoi(fgets(buffer, sizeof(buffer), stdin));
+         sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", &new_completion_date.month);
          printf(    " - Enter the new day: ");
-         new_completion_date.day = atoi(fgets(buffer, sizeof(buffer), stdin));
+         sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", &new_completion_date.day);
          edit_completion_date(editing_assignment, new_completion_date);
       }
       else if (user_choice == 'C')
       {
          printf("\nEnter the new assignment earned points: ");
-         new_earned_points = atof(fgets(buffer, sizeof(buffer), stdin));
+         sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &new_earned_points);
          /* editing_assignment = Jonathan's getter function */
          edit_earned_points(editing_assignment, new_earned_points);
       }
       else if (user_choice == 'D')
       {
          printf("\nEnter the new assignment total points: ");
-         new_total_points = atof(fgets(buffer, sizeof(buffer), stdin));
+         sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &new_total_points);
          /* editing_assignment = Jonathan's getter function */
          edit_total_points(editing_assignment, new_total_points);
       }
       else if (user_choice == 'E')
       {
          printf("\nHas this assignment been completed? (Y/N): ");
-         completion_status = toupper(trim_spaces(fgets(buffer, sizeof(buffer), stdin))[0]);
+         sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &completion_status);
+         completion_status = toupper(completion_status);
          if (completion_status == 'Y')
          {
             editing_assignment->completed = 1;
@@ -686,7 +690,9 @@ void edit_assignments()
       else if (user_choice == 'G')
       {
          printf("\nAre you sure you want to delete the assignment? (Y/N): ");
-         char choice = toupper(trim_spaces(fgets(buffer, sizeof(buffer), stdin))[0]);
+         char choice;
+         sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &choice);
+         choice = toupper(choice);
          if (choice == 'Y')
          {
             delete_assignment(editing_assignment->name);
@@ -717,7 +723,8 @@ void edit_assignments()
             printf("\n\n  A - Continue editing");
             printf(  "\n  B - Return to menu");
             printf("\n\n >> ");
-            continue_str = toupper(trim_spaces(fgets(buffer, sizeof(buffer), stdin))[0]);
+            sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &continue_str);
+            continue_str = toupper(continue_str);
          
             /* Change choice to exit value to exit loop if return was selected */
             if(continue_str == 'B')
