@@ -31,7 +31,8 @@ typedef int (*compare_function)(assignment*, assignment*);
 /* Helper functions                                                           */
 /******************************************************************************/
 assignment create_assignment(int id, int month, int day, char *name, float earned_points, float total_points);
-void trim_spaces(char *p_name);
+   /* Create an assignment */
+char *trim_spaces(char *p_name);
    /* Trim leading and trailing spaces from a string                          */
 
 /******************************************************************************/
@@ -114,6 +115,6 @@ int gradepcmp    (assignment *p_assignment1, assignment *p_assignment2);
 void calculate_current_grade();
    /* calculate the average of current grade */
 
-#endif
-
 assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete);
+
+#endif

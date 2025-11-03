@@ -28,107 +28,106 @@ int main()
       printf(  "\n  F - Determine points needed for target grade");
       printf(  "\n  G - Quit");
       printf("\n\n >> ");
-      menu_selection = tolower(fgets(buffer, sizeof(buffer), stdin)[0]);
+      menu_selection = tolower(trim_spaces(fgets(buffer, sizeof(buffer), stdin))[0]);
 
       switch (menu_selection)
       {
-         case 'a':
-            /* Prompt and receive assignment name and values */
-            save_file_assignment(get_assignment());
-            printf("\nYay! It saved!");
-            printf("\n\n");
-            break;
+      case 'a':
+         /* Prompt and receive assignment name and values */
+         save_file_assignment(get_assignment());
+         printf("\nYay! It saved!");
+         printf("\n\n");
+         break;
 
-         case 'b':
-            /* Edit an existing assignment */
-            edit_assignments();
-            break;
+      case 'b':
+         /* Edit an existing assignment */
+         edit_assignments();
+         break;
 
-         case 'c':
-            if (count_assignments() < 1)
+      case 'c':
+         if (count_assignments() < 1)
+         {
+            printf("\nYou have no saved assignments.\n");
+            break;
+         }
+
+         memset(compars, 0, sizeof(compars));
+         memset(selected, '\0', sizeof(selected));
+         cmplen = 0;
+
+         p_assignments = get_file_assignments();
+         num_assignments = count_assignments();
+
+         do {
+            printf("\nHow would you like to sort the assignments?\n");
+            printf("A - Title\n");
+            printf("B - Date\n");
+            printf("C - Grade\n");
+            printf("D - Point value\n");
+            printf("\n >> ");
+            list_selection = tolower(trim_spaces(fgets(buffer, sizeof(buffer), stdin))[0]);
+
+            if (strchr(selected, list_selection) != NULL)
             {
-               printf("\nYou have no saved assignments.\n");
-               break;
+               printf("You already selected this parameter.\n");
+               continue;
             }
 
-            memset(compars, 0, sizeof(compars));
-            memset(selected, '\0', sizeof(selected));
-            cmplen = 0;
+            switch (list_selection)
+            {
+            case 'a': compars[cmplen] = namecmp; break;
+            case 'b': compars[cmplen] = datecmp; break;
+            case 'c': compars[cmplen] = gradepcmp; break;
+            case 'd': compars[cmplen] = pointvaluecmp; break;
+            default:
+               printf("\nInvalid input detected.\n");
+               continue;
+            }
 
-            p_assignments = get_file_assignments();
-            num_assignments = count_assignments();
-
-            do {
-               printf("\nHow would you like to sort the assignments?\n");
-               printf("A - Title\n");
-               printf("B - Date\n");
-               printf("C - Grade\n");
-               printf("D - Point value\n");
-               printf("\n >> ");
-               list_selection = tolower(fgets(buffer, sizeof(buffer), stdin)[0]);
-
-               if (strchr(selected, list_selection) != NULL)
-               {
-                  printf("You already selected this parameter.\n");
-                  continue;
-               }
-
-               switch (list_selection)
-               {
-               case 'a': compars[cmplen] = namecmp; break;
-               case 'b': compars[cmplen] = datecmp; break;
-               case 'c': compars[cmplen] = gradepcmp; break;
-               case 'd': compars[cmplen] = pointvaluecmp; break;
-               default:
-                  printf("\nInvalid input detected.\n");
-                  continue;
-               }
-
-               selected[cmplen] = list_selection;
-               cmplen++;
-               
-               if (cmplen >= 2)
-                  break;
-               
-               printf("\nWould you like to add another sorting parameter?");
-               printf("\nA - Yes");
-               printf("\nB - No\n\n >> ");
-               list_selection = tolower(fgets(buffer, sizeof(buffer), stdin)[0]);
-               
-            } while (list_selection == 'a');
-         
-            sort(p_assignments, num_assignments, compars, cmplen);
-            display_assignments(p_assignments, num_assignments);
-
-            free(p_assignments);
-            break;
-
-         case 'd':
-            calculate_current_grade();
-            break;
-
-         case 'e':
-            /* Set the target grade for the class                             */
-            set_target_grade();
-            printf("Target grade is now set to %.2f%%\n", get_target_grade());
-            break;
-
-         case 'f':
-            /* Determine how many points are necessary to achieve the target  */
-            /* grade                                                          */
-            calculate_points_needed();
-            break; 
-
-         case 'g':
-            printf("\nThank you for using the program!");
-            break;
+            selected[cmplen] = list_selection;
+            cmplen++;
             
-         default:
-            printf("\nInvalid input detected.");
-            printf("\n");
+            if (cmplen >= 2)
+               break;
+            
+            printf("\nWould you like to add another sorting parameter?");
+            printf("\nA - Yes");
+            printf("\nB - No\n\n >> ");
+            list_selection = tolower(trim_spaces(fgets(buffer, sizeof(buffer), stdin))[0]);
+            
+         } while (list_selection == 'a');
+      
+         sort(p_assignments, num_assignments, compars, cmplen);
+         display_assignments(p_assignments, num_assignments);
+
+         free(p_assignments);
+         break;
+
+      case 'd':
+         calculate_current_grade();
+         break;
+
+      case 'e':
+         /* Set the target grade for the class                             */
+         set_target_grade();
+         printf("Target grade is now set to %.2f%%\n", get_target_grade());
+         break;
+
+      case 'f':
+         /* Determine how many points are necessary to achieve the target  */
+         /* grade                                                          */
+         calculate_points_needed();
+         break; 
+
+      case 'g':
+         printf("\nThank you for using the program!");
+         break;
+         
+      default:
+         printf("\nInvalid input detected.");
+         printf("\n");
       }
    } while (menu_selection != 'g');
 
    return 0;
 }
-
