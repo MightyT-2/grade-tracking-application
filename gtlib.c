@@ -877,14 +877,13 @@ int gradepcmp(assignment *p_assignment1, assignment *p_assignment2)
    return grade1 < grade2 ? -1 : grade1 > grade2 ? 1 : 0;
 }
 
-assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete)
+assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete, int *filtered_count)
 {
-   assignment *p_filtered_array;
    assignment *p_current_assignment;
-   assignment *p_filtered_iterator;
+   assignment *p_filtered_assignment_array;
+   assignment *p_current_filtered_assignment;
    int        *p_filter_array;
    int        *p_current_filter;
-   int        filtered_count;
 
    /* Allocate memory for the list of assignments                             */
    if ((p_filter_array = (int *)malloc((array_length * sizeof(int)))) == NULL)
@@ -894,42 +893,47 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
       printf(  "         Program is aborting.");
       exit  (1);
    }
-
+   
    /* Get the filtered assignments                                            */
-   for (p_current_assignment = p_assignment_array, p_current_filter = p_filter_array;
+   p_current_filter = p_filter_array;
+   for (p_current_assignment = p_assignment_array;
         p_current_assignment - p_assignment_array < array_length;
         p_current_assignment++, p_current_filter++)
    {
       *p_current_filter = p_current_assignment->completed == is_complete;
       if (p_current_assignment->completed == is_complete)
-         filtered_count++;
+         (*filtered_count)++;
    }
    
    /* Allocate memory for the list of assignments                             */
-   if ((p_filtered_array = (assignment *)malloc((filtered_count * sizeof(int)))) == NULL)
+   if ((p_filtered_assignment_array = (assignment *)malloc(((*filtered_count) * sizeof(assignment)))) == NULL)
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the filtered assignments.");
       printf(  "         Program is aborting.");
       exit  (1);
    }
-
-   p_filtered_iterator = p_filtered_array;
+   
+   p_current_filtered_assignment = p_filtered_assignment_array;
    
    /* Get the filtered assignments                                            */
    for (p_current_assignment = p_assignment_array, p_current_filter = p_filter_array;
         p_current_assignment - p_assignment_array < array_length;
         p_current_assignment++, p_current_filter++)
    {
+      {
       if (*p_current_filter)
       {
-         *p_filtered_iterator = *p_current_assignment;
-         p_filtered_iterator++;
+         *p_current_filtered_assignment = *p_current_assignment;
+         p_current_filtered_assignment++;
+      }
       }
    }
 
+   free(p_filter_array);
+
    /* Return filtered assignment list                                         */
-   return p_filtered_array;
+   return p_filtered_assignment_array;
 }
 
 void calculate_current_grade()
