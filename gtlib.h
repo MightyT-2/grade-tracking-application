@@ -32,8 +32,20 @@ typedef int (*compare_function)(assignment*, assignment*);
 /******************************************************************************/
 assignment create_assignment(int id, int month, int day, char *name, float earned_points, float total_points);
    /* Create an assignment */
-char *trim_spaces(char *p_name);
+char       *trim_spaces     (char *p_name);
    /* Trim leading and trailing spaces from a string                          */
+
+/******************************************************************************/
+/* Input functions                                                            */
+/******************************************************************************/
+void get_user_option(char *in);
+   /* Get char user option */
+void get_int(int *in);
+   /* Get int from user */
+void get_float(float *in);
+   /* Get float from user */
+void get_string(char *in, int max_len);
+   /* Get string from user */
 
 /******************************************************************************/
 /******************************************************************************/
@@ -51,11 +63,11 @@ void list_assignments();
 /******************************************************************************/
 int save_file_assignment (assignment new_assignment);
    /* Save a new assignment to the file                                       */
-int count_assignments    ();
+int count_assignments();
    /* Get the number of assignments saved in the file                         */
 assignment *get_file_assignments();
    /* Get a pointer to an array of assignments from the file                  */
-int delete_assignment    (char *p_assignment_name);
+int delete_assignment(char *p_assignment_name);
    /* Delete the assignment with the given name from the file                 */
 
 /******************************************************************************/

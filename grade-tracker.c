@@ -7,7 +7,6 @@
 
 int main()
 {
-   char buffer[10];     /* Input buffer */
    char menu_selection; /* The menu option from the user */
    
    printf(  "\nWelcome to the grade tracker program.");
@@ -21,25 +20,24 @@ int main()
       printf(  "\n  F - Determine points needed for target grade");
       printf(  "\n  G - Quit");
       printf("\n\n >> ");
-
-      sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &menu_selection);
-      menu_selection = toupper(menu_selection);
+      get_user_option(&menu_selection);
 
       switch (menu_selection)
       {
-      case 'B':
+      case 'A':
          /* Prompt and receive assignment name and values */
          save_file_assignment(get_assignment());
          printf("\nYay! It saved!");
          printf("\n\n");
          break;
 
-      case 'A':
+      case 'B':
          /* Edit an existing assignment */
          edit_assignments();
          break;
 
       case 'C':
+         /* List assignments menu */
          list_assignments();
          break;
 
