@@ -40,7 +40,7 @@ assignment get_assignment()
    for (;;)
    {
       printf("    Month of Completion Date (number, not name): ");
-      if (get_int(&assignment.completion_date.month) < 1)
+      if (get_int(&assignment.completion_date.month) == 0)
       {
          printf("    Invalid number.\n");
          continue;
@@ -530,7 +530,6 @@ void calculate_points_needed()
 {
    char  menu_selection;    /* Any of the user's menu selections              */
    int   asgmt_id;          /* ID of the assignment in question               */
-   int   invalid_input = 1; /* Tells whether the user gave a valid answer     */
    float asgmt_point_value; /* Number of points the assigment is worth        */
    float points_remaining;  /* Number of points remaining in the class        */
    float points_needed;     /* Number of points needed for the target grade   */
@@ -550,9 +549,9 @@ void calculate_points_needed()
    current_possible = get_all_points_possible(p_assignments, number_asgmts);
 
    printf("\n\nWhich points would you like to calculate for the target grade?");
-   printf(  "\n  A - Points needed for one assignment");
+   printf("\n\n  A - Points needed for one assignment");
    printf(  "\n  B - Points needed for the rest of the class.");
-   printf(  "\n  >> ");
+   printf("\n\n >> ");
    get_user_option(&menu_selection);
    
    switch (menu_selection)
@@ -560,10 +559,9 @@ void calculate_points_needed()
    case 'A':
       /* Calculate the points needed for one assignment                    */
       /* Loop until the user gives a valid answer                          */
-      printf("\nHave you already saved the assignment? (Y/N)");
       do
       {
-         printf("\n  >> ");
+         printf("\nHave you already saved the assignment? (Y/N): ");
          get_user_option(&menu_selection);
          switch (menu_selection)
          {
@@ -575,20 +573,25 @@ void calculate_points_needed()
                /* Loop until the user gives a valid ID number              */
                do
                {
-                  printf(  "Please enter the ID of the assignment you wish to use.");
-                  printf("\n  >> ");
-                  get_int(&asgmt_id);
+                  for (;;)
+                  {
+                     printf("Enter the ID of the assignment you wish to use: ");
+                     if (get_int(&asgmt_id) != 0)
+                        break;
+                     printf("Invalid number.\n");
+                  }
                   target_assignment = get_assignment_by_id(asgmt_id, p_assignments, 
                                                                   number_asgmts);
                   if (target_assignment.id < 0)
                   {
-                     printf("There is no assignment with the id %d.", asgmt_id);
+                     printf("There is no assignment with the id %d.\n", asgmt_id);
                   }
                   else
                   {
                      asgmt_point_value = target_assignment.total_points;
                   }
-               } while (target_assignment.id < 0);
+               }
+               while (target_assignment.id < 0);
             }
             /* If there are no existing assignments, say so                */
             else
@@ -609,7 +612,8 @@ void calculate_points_needed()
             printf("Invalid: Please enter either \"Y\" or \"N\".");
             break;
          }
-      } while (strchr("YN", menu_selection) == NULL);
+      }
+      while (strchr("YN", menu_selection) == NULL);
 
       /* Calculate and print the number of points needed for this          */
       /* assignment to achieve the target grade                            */
@@ -623,33 +627,35 @@ void calculate_points_needed()
    
    case 'B':
       /* Calculate the points needed for all remaining assignments         */
-      printf("\nHave you already entered all uncompleted assignments? (Y/N)");
       do
       {
-         printf("\n  >> ");
+         printf("\nHave you already entered all uncompleted assignments? (Y/N): ");
          get_user_option(&menu_selection);
          switch (menu_selection)
          {
          case 'Y':
             /* Use all existing uncompleted assignments                    */
-            invalid_input = 0;
             points_remaining = calculate_uncompleted_points(p_assignments, 
                                                             number_asgmts);
             break;
          
          case 'N':
             /* Manually input the remaining point in the class             */
-            invalid_input = 0;
-            printf("\nEnter the number of points remaining in the class.");
-            printf("\n  >> ");
-            get_float(&points_remaining);
+            for (;;)
+            {
+               printf("Enter the number of points remaining in the class: ");
+               if (get_float(&points_remaining) != 0)
+                  break;
+               printf("Invalid number.\n");
+            }
             break;
          
          default:
             printf("Invalid: Please enter either \"Y\" or \"N\".");
             break;
          }
-      } while (invalid_input);
+      }
+      while (strchr("YN", menu_selection) == NULL);
 
       /* Calculate and return the number of points needed for the rest of  */
       /* the semester to achieve the target grade                          */
@@ -791,10 +797,11 @@ void edit_assignments()
       printf("\n\n >> ");
       get_user_option(&user_choice);
       
+      printf("\n");
       switch (user_choice)
       {
       case 'A':
-         printf("\nEnter the new assignment name (Enter \"cancel\" to cancel): ");
+         printf("Enter the new assignment name (Enter \"cancel\" to cancel): ");
          get_string(new_name, sizeof(new_name));
          if (strcmp(new_name, "cancel") != 0)
          {
@@ -807,24 +814,60 @@ void edit_assignments()
          break;
       
       case 'B':
-         printf(  "\nEnter the new assignment completion date: ");
-         printf("\n\n - Enter the new month: ");
-         get_int(&new_completion_date.month);
-         printf(    " - Enter the new day: ");
-         get_int(&new_completion_date.day);
+         printf(  "Enter the new assignment completion date: ");
+         for (;;)
+         {
+            printf("    Enter the new month: ");
+            if (get_int(&new_completion_date.month) == 0)
+            {
+               printf("    Invalid number.\n");
+               continue;
+            }
+            if (new_completion_date.month > 0 && new_completion_date.month <= 12)
+               break;
+            printf("    Invalid month: Expected between 1 and 12.\n");
+         }
+         int max_day = new_completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", new_completion_date.month) != NULL ? 30 : 31;
+         for (;;)
+         {
+            printf("    Enter the new day: ");
+            if (get_int(&new_completion_date.day) == 0)
+            {
+               printf("    Invalid number.\n");
+               continue;
+            }
+            if (new_completion_date.day > 0 && new_completion_date.day <= max_day)
+               break;
+            printf("    Invalid day: Expected between 1 and %d.\n", max_day);
+         }
          edit_completion_date(&editing_assignment, new_completion_date);
          break;
       
       case 'C':
-         printf("\nEnter the new assignment earned points: ");
-         get_float(&new_earned_points);
+         for (;;)
+         {
+            printf("Enter the new assignment earned points: ");
+            if (get_float(&new_earned_points) != 0)
+               break;
+            printf("Invalid number.\n");
+         }
          /* editing_assignment = Jonathan's getter function */
          edit_earned_points(&editing_assignment, new_earned_points);
          break;
       
       case 'D':
-         printf("\nEnter the new assignment total points: ");
-         get_float(&new_total_points);
+         for(;;)
+         {
+            printf("Enter the new assignment total points: ");
+            if (get_float(&new_total_points) == 0)
+            {
+               printf("    Invalid number.\n");
+               continue;
+            }
+            if (new_total_points > 0)
+               break;
+            printf("Total points must be greater than 0.\n");
+         }
          /* editing_assignment = Jonathan's getter function */
          edit_total_points(&editing_assignment, new_total_points);
          break;
@@ -832,7 +875,7 @@ void edit_assignments()
       case 'E':
          do
          {
-            printf("\nHas this assignment been completed? (Y/N): ");
+            printf("Has this assignment been completed? (Y/N): ");
             get_user_option(&completion_status);
             
             switch (completion_status)
@@ -861,7 +904,7 @@ void edit_assignments()
          char choice;
          do
          {
-            printf("\nAre you sure you want to delete the assignment? (Y/N): ");
+            printf("Are you sure you want to delete the assignment? (Y/N): ");
             get_user_option(&choice);
 
             switch (choice)
@@ -902,7 +945,7 @@ void edit_assignments()
          display_assignments(&editing_assignment, 1);
       }
 
-      printf("\nDo you want to continue editing or return to menu?");
+      printf(  "\nDo you want to continue editing or return to menu?");
       printf("\n\n  A - Continue editing");
       printf(  "\n  B - Return to menu");
       printf("\n\n >> ");
