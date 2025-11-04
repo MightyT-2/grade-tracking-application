@@ -40,9 +40,9 @@ char       *trim_spaces     (char *p_name);
 /******************************************************************************/
 void get_user_option(char *in);
    /* Get char user option */
-void get_int(int *in);
+int get_int(int *in);
    /* Get int from user */
-void get_float(float *in);
+int get_float(float *in);
    /* Get float from user */
 void get_string(char *in, int max_len);
    /* Get string from user */

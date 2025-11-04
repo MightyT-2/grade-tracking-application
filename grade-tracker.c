@@ -10,7 +10,8 @@ int main()
    char menu_selection; /* The menu option from the user */
    
    printf(  "\nWelcome to the grade tracker program.");
-   do {
+   do
+   {
       printf("\n\nPlease make a selection from the menu below:");
       printf("\n\n  A - Create an Assignment");
       printf(  "\n  B - Edit an Assignment");
@@ -63,9 +64,9 @@ int main()
          
       default:
          printf("\nInvalid input detected.");
-         printf("\n");
       }
-   } while (menu_selection != 'G');
+   }
+   while (menu_selection != 'G');
 
    return 0;
 }
