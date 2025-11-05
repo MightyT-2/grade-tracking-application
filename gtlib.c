@@ -13,6 +13,8 @@
 #define COLOR_BLUE    "\x1b[34m"
 #define COLOR_RESET   "\x1b[0m"
 
+#define true 1
+
 assignment create_assignment(int id, int month, int day, char *name, float earned_points, float total_points)
 {
    assignment assignment;
@@ -37,53 +39,53 @@ assignment get_assignment()
    get_string(assignment.name, sizeof(assignment.name));
 
    /* Prompt and receive the completion month number */
-   for (;;)
+   while (true)
    {
       printf("    Month of Completion Date (number, not name): ");
-      if (get_int(&assignment.completion_date.month) == 0)
+      if (get_int(&assignment.completion_date.month))
       {
-         printf("    Invalid number.\n");
+         if (assignment.completion_date.month > 0 && assignment.completion_date.month <= 12)
+            break;
+         printf("    Invalid month: Expected between 1 and 12.\n");
          continue;
       }
-      if (assignment.completion_date.month > 0 && assignment.completion_date.month <= 12)
-         break;
-      printf("    Invalid month: Expected between 1 and 12.\n");
+      printf("    Invalid number.\n");
    }
 
    /* Prompt and receive the completion day number */
    int max_day = assignment.completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", assignment.completion_date.month) != NULL ? 30 : 31;
-   for (;;)
+   while (true)
    {
       printf("    Day of Completion Date: ");
-      if (get_int(&assignment.completion_date.day) == 0)
+      if (get_int(&assignment.completion_date.day))
       {
-         printf("    Invalid number.\n");
+         if (assignment.completion_date.day > 0 && assignment.completion_date.day <= max_day)
+            break;
+         printf("    Invalid day: Expected between 1 and %d.\n", max_day);
          continue;
       }
-      if (assignment.completion_date.day > 0 && assignment.completion_date.day <= max_day)
-         break;
-      printf("    Invalid day: Expected between 1 and %d.\n", max_day);
+      printf("    Invalid number.\n");
    }
 
    /* Prompt and receive the assignment value in points */
-   for (;;)
+   while (true)
    {
       printf("    Total Points of the Assignment: ");
-      if (get_float(&assignment.total_points) == 0)
+      if (get_float(&assignment.total_points))
       {
-         printf("    Invalid number.\n");
+         if (assignment.total_points > 0)
+            break;
+         printf("    Total points must be greater than 0.\n");
          continue;
       }
-      if (assignment.total_points > 0)
-         break;
-      printf("    Total points must be greater than 0.\n");
+      printf("    Invalid number.\n");
    }
 
    /* Prompt and receive the points earned on the assignment */
-   for (;;)
+   while (true)
    {
       printf("    Points Earned on the Assignment (negative if uncompleted): ");
-      if (get_float(&assignment.earned_points) != 0)
+      if (get_float(&assignment.earned_points))
          break;
       printf("    Invalid number.\n");
    }
@@ -318,7 +320,7 @@ void list_assignments()
       if (cmplen >= 2)
          break;
       
-      for (;;)
+      while (true)
       {
          printf("\nWould you like to add another sorting parameter? (Y/N): ");
          get_user_option(&list_selection);
@@ -349,7 +351,7 @@ int save_file_assignment(assignment new_assignment)
    if (asgmt_file == NULL)
    {
       printf("\n\nERROR: Error writing to %s. Program aborting.", ASGMT_FILE_NAME);
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
 
    /* Add the new assignment                                                  */
@@ -407,7 +409,7 @@ assignment *get_file_assignments()
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the assignment list.");
       printf(  "         Program is aborting.");
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
 
    /* Load the data from the file into the assignments list                   */
@@ -415,7 +417,7 @@ assignment *get_file_assignments()
    if (asgmt_file == NULL)
    {
       printf("\n\nERROR: File \"%s\" not found. Program aborting.", ASGMT_FILE_NAME);
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
    fread (p_assignments, sizeof(assignment), number_assignments, asgmt_file);
    fclose(asgmt_file);
@@ -440,13 +442,13 @@ int delete_assignment(char *p_assignment_name)
    if (asgmt_file == NULL)
    {
       printf("\n\nERROR: File \"%s\" not found. Program aborting.", ASGMT_FILE_NAME);
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
    temp_asgmt_file = fopen(temp_file_name, "wb");
    if (temp_asgmt_file == NULL)
    {
       printf("\n\nERROR: File \"%s\" not found. Program aborting.", temp_file_name);
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
 
    /* Loop through the assignments file until the end is reached, copying all */
@@ -506,7 +508,7 @@ int set_target_grade()
    if ((tgt_grade_file = fopen(TGT_GRADE_FILE_NAME, "wb")) == NULL)
    {
       printf("\n\nERROR: Error writing to %s. Program aborting.", TGT_GRADE_FILE_NAME);
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
    success_flag = fwrite(&target_grade, sizeof(float), 1, tgt_grade_file);
    fclose(tgt_grade_file);
@@ -573,10 +575,10 @@ void calculate_points_needed()
                /* Loop until the user gives a valid ID number              */
                do
                {
-                  for (;;)
+                  while (true)
                   {
                      printf("Enter the ID of the assignment you wish to use: ");
-                     if (get_int(&asgmt_id) != 0)
+                     if (get_int(&asgmt_id))
                         break;
                      printf("Invalid number.\n");
                   }
@@ -641,10 +643,10 @@ void calculate_points_needed()
          
          case 'N':
             /* Manually input the remaining point in the class             */
-            for (;;)
+            while (true)
             {
                printf("Enter the number of points remaining in the class: ");
-               if (get_float(&points_remaining) != 0)
+               if (get_float(&points_remaining))
                   break;
                printf("Invalid number.\n");
             }
@@ -758,7 +760,7 @@ void edit_assignments()
    assignment_array   = get_file_assignments();
    array_length       = count_assignments();
    
-   for(;;)
+   while (true)
    {
       printf("\nEnter the name of the assignment you want to edit (Enter \"cancel\" to cancel): ");
       get_string(assignment_name, sizeof(assignment_name));
@@ -783,7 +785,7 @@ void edit_assignments()
    free(assignment_array);
 
    /* Jonathan's assignment tester function */
-   for(;;)
+   while (true)
    {
       printf(  "\nHow would you like to edit the assignment?");
       printf("\n\n  A - Change the name");
@@ -815,39 +817,39 @@ void edit_assignments()
       
       case 'B':
          printf(  "Enter the new assignment completion date: ");
-         for (;;)
+         while (true)
          {
             printf("    Enter the new month: ");
-            if (get_int(&new_completion_date.month) == 0)
+            if (get_int(&new_completion_date.month))
             {
-               printf("    Invalid number.\n");
+               if (new_completion_date.month > 0 && new_completion_date.month <= 12)
+                  break;
+               printf("    Invalid month: Expected between 1 and 12.\n");
                continue;
             }
-            if (new_completion_date.month > 0 && new_completion_date.month <= 12)
-               break;
-            printf("    Invalid month: Expected between 1 and 12.\n");
+            printf("    Invalid number.\n");
          }
          int max_day = new_completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", new_completion_date.month) != NULL ? 30 : 31;
-         for (;;)
+         while (true)
          {
             printf("    Enter the new day: ");
-            if (get_int(&new_completion_date.day) == 0)
+            if (get_int(&new_completion_date.day))
             {
-               printf("    Invalid number.\n");
+               if (new_completion_date.day > 0 && new_completion_date.day <= max_day)
+                  break;
+               printf("    Invalid day: Expected between 1 and %d.\n", max_day);
                continue;
             }
-            if (new_completion_date.day > 0 && new_completion_date.day <= max_day)
-               break;
-            printf("    Invalid day: Expected between 1 and %d.\n", max_day);
+            printf("    Invalid number.\n");
          }
          edit_completion_date(&editing_assignment, new_completion_date);
          break;
       
       case 'C':
-         for (;;)
+         while (true)
          {
             printf("Enter the new assignment earned points: ");
-            if (get_float(&new_earned_points) != 0)
+            if (get_float(&new_earned_points))
                break;
             printf("Invalid number.\n");
          }
@@ -856,17 +858,17 @@ void edit_assignments()
          break;
       
       case 'D':
-         for(;;)
+         while (true)
          {
             printf("Enter the new assignment total points: ");
-            if (get_float(&new_total_points) == 0)
+            if (get_float(&new_total_points))
             {
-               printf("    Invalid number.\n");
+               if (new_total_points > 0)
+                  break;
+               printf("Total points must be greater than 0.\n");
                continue;
             }
-            if (new_total_points > 0)
-               break;
-            printf("Total points must be greater than 0.\n");
+            printf("    Invalid number.\n");
          }
          /* editing_assignment = Jonathan's getter function */
          edit_total_points(&editing_assignment, new_total_points);
@@ -1114,7 +1116,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the assignment filter.");
       printf(  "         Program is aborting.");
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
    
    /* Get the filtered assignments                                            */
@@ -1134,7 +1136,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the filtered assignments.");
       printf(  "         Program is aborting.");
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
    
    p_current_filtered_assignment = p_filtered_assignment_array;
