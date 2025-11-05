@@ -13,6 +13,8 @@
 #define COLOR_BLUE    "\x1b[34m"
 #define COLOR_RESET   "\x1b[0m"
 
+#define true 1
+
 assignment create_assignment(int id, int month, int day, char *name, float earned_points, float total_points)
 {
    assignment assignment;
@@ -30,32 +32,66 @@ assignment create_assignment(int id, int month, int day, char *name, float earne
 assignment get_assignment()
 {
    assignment assignment; /* Local assignment variable */
-   char buffer[20];
 
    /* Prompt the user for the assignment name */
-   printf("Please enter the following information:\n");
-   printf(     "\tAssignment Name: ");
-   trim_spaces(fgets(assignment.name, sizeof(assignment.name), stdin));
+   printf("\nPlease enter the following information:\n");
+   printf("    Assignment Name: ");
+   get_string(assignment.name, sizeof(assignment.name));
 
    /* Prompt and receive the completion month number */
-   printf(     "\tCompletion Month (number, not name): ");
-   sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", &assignment.completion_date.month);
+   while (true)
+   {
+      printf("    Month of Completion Date (number, not name): ");
+      if (get_int(&assignment.completion_date.month))
+      {
+         if (assignment.completion_date.month > 0 && assignment.completion_date.month <= 12)
+            break;
+         printf("    Invalid month: Expected between 1 and 12.\n");
+         continue;
+      }
+      printf("    Invalid number.\n");
+   }
 
    /* Prompt and receive the completion day number */
-   printf(     "\tCompletion Date: ");
-   sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", &assignment.completion_date.day);
+   int max_day = assignment.completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", assignment.completion_date.month) != NULL ? 30 : 31;
+   while (true)
+   {
+      printf("    Day of Completion Date: ");
+      if (get_int(&assignment.completion_date.day))
+      {
+         if (assignment.completion_date.day > 0 && assignment.completion_date.day <= max_day)
+            break;
+         printf("    Invalid day: Expected between 1 and %d.\n", max_day);
+         continue;
+      }
+      printf("    Invalid number.\n");
+   }
 
    /* Prompt and receive the assignment value in points */
-   printf(     "\tTotal Points of the Assignment: ");
-   sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &assignment.total_points);
+   while (true)
+   {
+      printf("    Total Points of the Assignment: ");
+      if (get_float(&assignment.total_points))
+      {
+         if (assignment.total_points > 0)
+            break;
+         printf("    Total points must be greater than 0.\n");
+         continue;
+      }
+      printf("    Invalid number.\n");
+   }
 
    /* Prompt and receive the points earned on the assignment */
-   printf(     "\tPoints Earned on the Assignment (negative if uncompleted): ");
-   sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &assignment.earned_points);
+   while (true)
+   {
+      printf("    Points Earned on the Assignment (negative if uncompleted): ");
+      if (get_float(&assignment.earned_points))
+         break;
+      printf("    Invalid number.\n");
+   }
 
    /* Mark whether the assignment was completed */
    if (assignment.earned_points < 0.0f) {
-
       assignment.completed = 0;
       assignment.earned_points = 0.0f;
    }
@@ -78,7 +114,7 @@ char *trim_spaces(char *p_name) {
    /* If all characters are spaces, make it an empty string                   */
    if (*start == '\0') 
    {
-      *p_name = '\0';\
+      *p_name = '\0';
    }
    else
    {
@@ -99,18 +135,44 @@ char *trim_spaces(char *p_name) {
    return p_name;
 }
 
+void get_user_option(char *in)
+{
+   char buffer[10];
+   sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", in);
+   *in = toupper(*in);
+}
+
+int get_int(int *in)
+{
+   char buffer[20];
+   return sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", in);
+}
+
+int get_float(float *in)
+{
+   char buffer[20];
+   return sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", in);
+}
+
+void get_string(char *in, int max_len)
+{
+   char buffer[150];
+   trim_spaces(fgets(buffer, sizeof(buffer), stdin))[max_len - 1] = '\0';
+   strcpy(in, buffer);
+}
+
 void display_assignments(assignment *array_start, int number_elements)
 {
-   assignment *p_assignment;     /* Assignment being printed */
-   char        completed[4];     /* String indicating completion status */
-   char        date_str[10];     /* Date in string form */
-   char        current_color[9]; /* Current color based on grade */
+   assignment *p_assignment;   /* Assignment being printed */
+   char        *completed;     /* String indicating completion status */
+   char        date_str[10];   /* Date in string form */
+   char        *current_color; /* Current color based on grade */
    int         current_id = 1;
    float       current_grade;
-
-   printf("\n-------------------------------------------------------------------------------------");
-   printf("\n| ID | Date  | Name                           | Score                   | Completed |");
-   printf("\n-------------------------------------------------------------------------------------");
+   
+   printf("\n╔════╦═══════╦════════════════════════════════╦═════════════════════════╦═══════════╗");
+   printf("\n║ ID ║ Date  ║ Name                           ║ Grade                   ║ Completed ║");
+   printf("\n╠════╬═══════╬════════════════════════════════╬═════════════════════════╬═══════════╣");
 
    for (p_assignment = array_start; p_assignment - array_start < number_elements; p_assignment++)
    {
@@ -118,45 +180,37 @@ void display_assignments(assignment *array_start, int number_elements)
       p_assignment->id = current_id++;
 
       /* Display yes or no based on completed flag */
-      if (p_assignment->completed == 0) {
-         strcpy(completed, "No");
-      }
-      else {
-         strcpy(completed, "Yes");
-      }
+      if (p_assignment->completed == 0)
+         completed = "No";
+      else
+         completed = "Yes";
 
       /* Determine color of grade record */
-      if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 90.0) {      /* A */
-         strcpy(current_color, COLOR_GREEN);
-      } 
-      else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 80.0) { /* B */
-         strcpy(current_color, COLOR_BLUE);
-      }
-      else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 70.0) { /* C */
-         strcpy(current_color, COLOR_RESET);
-      }
-      else if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 60.0) { /* D */
-         strcpy(current_color, COLOR_ORANGE);
-      }
-      else {
-         strcpy(current_color, COLOR_RED);
-      }
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 90.0) /* A */
+         current_color = COLOR_GREEN;
+      else
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 80.0) /* B */
+         current_color = COLOR_BLUE;
+      else
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 70.0) /* C */
+         current_color = COLOR_RESET;
+      else
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 60.0) /* D */
+         current_color = COLOR_ORANGE;
+      else
+         current_color = COLOR_RED;
       
       /* Create date string */
       snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.month, p_assignment->completion_date.day);
 
       /* Avoid dividing by zero */
-      if(p_assignment->total_points <= 0.0) {
-
+      if (p_assignment->total_points <= 0.0)
          current_grade = 0;
-      }
-      else {
-         
+      else 
          current_grade = (p_assignment->earned_points / p_assignment->total_points) * 100;
-      }
 
       /* Print the assignment rows */
-      printf("\n| %s%2d%s | %s%5s%s | %s%-30s%s | %s%-6.2f/%-6.2f (%6.2f%%)%s | %s%-3s%s       |",
+      printf("\n║ %s%2d%s ║ %s%5s%s ║ %s%-30s%s ║ %s%6.2f/%6.2f (%6.2f%%)%s ║ %s%-3s%s       ║",
        current_color, p_assignment->id,   COLOR_RESET,  /* ID */
        current_color, date_str,           COLOR_RESET,  /* Date */
        current_color, p_assignment->name, COLOR_RESET,  /* Name */
@@ -165,7 +219,122 @@ void display_assignments(assignment *array_start, int number_elements)
        current_color, completed,          COLOR_RESET); /* Completed */
    }
 
-   printf("\n-------------------------------------------------------------------------------------\n\n");
+   printf("\n╚════╩═══════╩════════════════════════════════╩═════════════════════════╩═══════════╝\n\n");
+}
+
+/******************************************************************************/
+/******************************************************************************/
+void list_assignments()
+{
+   char list_selection; /* The list option from the user */
+   char selected[] = {'\0', '\0', '\0', '\0'};
+   int cmplen = 0;
+   compare_function compars[4];
+   assignment *p_assignments;
+   assignment *p_filtered_assignments;
+   int num_assignments;
+   int num_filtered_assignments = 0;
+   int filter_choice = 0;
+
+   if (count_assignments() < 1)
+   {
+      printf("\nYou have no saved assignments.\n");
+      return;
+   }
+   
+   p_assignments = get_file_assignments();
+   num_assignments = count_assignments();
+   do
+   {
+      printf("\n\nHow would you like to filter the assignments?");
+      printf("\n\n  A - No Filter");
+      printf(  "\n  B - Completed");
+      printf(  "\n  C - Not Completed");
+      printf("\n\n >> ");
+      get_user_option(&list_selection);
+
+      switch (list_selection)
+      {
+      case 'A':
+         p_filtered_assignments = p_assignments;
+         num_filtered_assignments = num_assignments;
+         break;
+      
+      case 'B':
+         p_filtered_assignments = assignment_filter(p_assignments, num_assignments, 1, &num_filtered_assignments);
+         break;
+
+      case 'C':
+         p_filtered_assignments = assignment_filter(p_assignments, num_assignments, 0, &num_filtered_assignments);
+         break;
+
+      default:
+         printf("\nInvalid input detected.\n");
+      }
+   }
+   while (strchr("ABC", list_selection) == NULL);
+   if (p_filtered_assignments != p_assignments)
+      free(p_assignments);
+   
+   do
+   {
+      printf("\n\nHow would you like to sort the assignments?");
+      printf("\n\n  A - Title");
+      printf(  "\n  B - Date");
+      printf(  "\n  C - Grade");
+      printf(  "\n  D - Point value");
+      printf("\n\n >> ");
+      get_user_option(&list_selection);
+
+      if (strchr(selected, list_selection) != NULL)
+      {
+         printf("You already selected this parameter.\n");
+         continue;
+      }
+      
+      switch (list_selection)
+      {
+      case 'A':
+         compars[cmplen] = namecmp;
+         break;
+      
+      case 'B':
+         compars[cmplen] = datecmp;
+         break;
+      
+      case 'C':
+         compars[cmplen] = gradepcmp;
+         break;
+      
+      case 'D':
+         compars[cmplen] = pointvaluecmp;
+         break;
+      
+      default:
+         printf("\nInvalid input detected.\n");
+         continue;
+      }
+
+      selected[cmplen++] = list_selection;
+      
+      if (cmplen >= 2)
+         break;
+      
+      while (true)
+      {
+         printf("\nWould you like to add another sorting parameter? (Y/N): ");
+         get_user_option(&list_selection);
+         if (strchr("YN", list_selection) != NULL)
+            break;
+         printf("Invalid: Please enter either \"Y\" or \"N\".");
+      }
+   }
+   while (list_selection != 'N');
+
+   sort(p_filtered_assignments, num_filtered_assignments, compars, cmplen);
+   display_assignments(p_filtered_assignments, num_filtered_assignments);
+
+   free(p_filtered_assignments);
 }
 
 /******************************************************************************/
@@ -182,7 +351,7 @@ int save_file_assignment(assignment new_assignment)
    if (asgmt_file == NULL)
    {
       printf("\n\nERROR: Error writing to %s. Program aborting.", ASGMT_FILE_NAME);
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
 
    /* Add the new assignment                                                  */
@@ -201,12 +370,8 @@ int count_assignments()
    int  number_assignments; /* Number of assignments in the file              */
 
    /* Open the assignments save file in read mode */
-   asgmt_file = fopen(ASGMT_FILE_NAME, "rb");
-   if (asgmt_file == NULL)
-   {
-      printf("\n\nERROR: File \"%s\" not found. Program aborting.", ASGMT_FILE_NAME);
-      exit  (1);
-   }
+   if ((asgmt_file = fopen(ASGMT_FILE_NAME, "rb")) == NULL)
+      return 0;
 
    /* Count the number of assignments */
    fseek(asgmt_file, 0, SEEK_END);
@@ -244,7 +409,7 @@ assignment *get_file_assignments()
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the assignment list.");
       printf(  "         Program is aborting.");
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
 
    /* Load the data from the file into the assignments list                   */
@@ -252,7 +417,7 @@ assignment *get_file_assignments()
    if (asgmt_file == NULL)
    {
       printf("\n\nERROR: File \"%s\" not found. Program aborting.", ASGMT_FILE_NAME);
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
    fread (p_assignments, sizeof(assignment), number_assignments, asgmt_file);
    fclose(asgmt_file);
@@ -277,13 +442,13 @@ int delete_assignment(char *p_assignment_name)
    if (asgmt_file == NULL)
    {
       printf("\n\nERROR: File \"%s\" not found. Program aborting.", ASGMT_FILE_NAME);
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
    temp_asgmt_file = fopen(temp_file_name, "wb");
    if (temp_asgmt_file == NULL)
    {
       printf("\n\nERROR: File \"%s\" not found. Program aborting.", temp_file_name);
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
 
    /* Loop through the assignments file until the end is reached, copying all */
@@ -337,15 +502,13 @@ int set_target_grade()
    float target_grade;     /* The user's target grade                         */
    FILE  *tgt_grade_file;  /* Points to the file storing the target grade     */
    int   success_flag = 0; /* Tells if the target grade was saved successfully*/
-   char  buffer[20];       /* Input buffer */
 
    printf("\n\nEnter your target class grade percentage: ");
-   sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &target_grade);
-   tgt_grade_file = fopen(TGT_GRADE_FILE_NAME, "wb");
-   if (tgt_grade_file == NULL)
+   get_float(&target_grade);
+   if ((tgt_grade_file = fopen(TGT_GRADE_FILE_NAME, "wb")) == NULL)
    {
       printf("\n\nERROR: Error writing to %s. Program aborting.", TGT_GRADE_FILE_NAME);
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
    success_flag = fwrite(&target_grade, sizeof(float), 1, tgt_grade_file);
    fclose(tgt_grade_file);
@@ -369,13 +532,11 @@ void calculate_points_needed()
 {
    char  menu_selection;    /* Any of the user's menu selections              */
    int   asgmt_id;          /* ID of the assignment in question               */
-   int   invalid_input = 1; /* Tells whether the user gave a valid answer     */
    float asgmt_point_value; /* Number of points the assigment is worth        */
    float points_remaining;  /* Number of points remaining in the class        */
    float points_needed;     /* Number of points needed for the target grade   */
    float current_total;     /* Number of points achieved in the class so far  */
    float current_possible;  /* Number of possible points in the class so far  */
-   char  buffer[20];        /* Input buffer */
 
    assignment target_assignment;
    assignment *p_assignments = get_file_assignments(); 
@@ -390,26 +551,23 @@ void calculate_points_needed()
    current_possible = get_all_points_possible(p_assignments, number_asgmts);
 
    printf("\n\nWhich points would you like to calculate for the target grade?");
-   printf(  "\n  A - Points needed for one assignment");
+   printf("\n\n  A - Points needed for one assignment");
    printf(  "\n  B - Points needed for the rest of the class.");
-   printf(  "\n  >> ");
-   sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &menu_selection);
-   menu_selection = toupper(menu_selection);
+   printf("\n\n >> ");
+   get_user_option(&menu_selection);
+   
    switch (menu_selection)
    {
    case 'A':
       /* Calculate the points needed for one assignment                    */
       /* Loop until the user gives a valid answer                          */
-      printf("\nHave you already saved the assignment? (Y/N)");
       do
       {
-         printf("\n  >> ");
-         sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &menu_selection);
-         menu_selection = toupper(menu_selection);
-         if (menu_selection == 'Y')
+         printf("\nHave you already saved the assignment? (Y/N): ");
+         get_user_option(&menu_selection);
+         switch (menu_selection)
          {
-            /* Use an existing assignment                                  */
-            invalid_input = 0;
+         case 'Y':
             /* Check that there are existing assignments                   */
             if (number_asgmts > 0)
             {
@@ -417,20 +575,25 @@ void calculate_points_needed()
                /* Loop until the user gives a valid ID number              */
                do
                {
-                  printf(  "Please enter the ID of the assignment you wish to use.");
-                  printf("\n  >> ");
-                  sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", &asgmt_id);
+                  while (true)
+                  {
+                     printf("Enter the ID of the assignment you wish to use: ");
+                     if (get_int(&asgmt_id))
+                        break;
+                     printf("Invalid number.\n");
+                  }
                   target_assignment = get_assignment_by_id(asgmt_id, p_assignments, 
                                                                   number_asgmts);
                   if (target_assignment.id < 0)
                   {
-                     printf("There is no assignment with the id %d.", asgmt_id);
+                     printf("There is no assignment with the id %d.\n", asgmt_id);
                   }
                   else
                   {
                      asgmt_point_value = target_assignment.total_points;
                   }
-               } while (target_assignment.id < 0);
+               }
+               while (target_assignment.id < 0);
             }
             /* If there are no existing assignments, say so                */
             else
@@ -438,20 +601,21 @@ void calculate_points_needed()
                printf("There are no existing assignments.");
             }
             asgmt_point_value = target_assignment.total_points;
-         }
-         else if (menu_selection == 'N')
-         {
+            break;
+         
+         case 'N':
             /* Use an unsaved assignment                                   */
-            invalid_input = 0;
             printf(  "Enter the number of points the assignment is worth.");
             printf("\n  >> ");
-            sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &asgmt_point_value);
-         }
-         else
-         {
+            get_float(&asgmt_point_value);
+            break;
+         
+         default:
             printf("Invalid: Please enter either \"Y\" or \"N\".");
+            break;
          }
-      } while (invalid_input);
+      }
+      while (strchr("YN", menu_selection) == NULL);
 
       /* Calculate and print the number of points needed for this          */
       /* assignment to achieve the target grade                            */
@@ -462,34 +626,38 @@ void calculate_points_needed()
       printf("\nto get %.2f points (%.2f%%) on this assignment.", 
                   points_needed, (points_needed / asgmt_point_value) * 100.0f);
       break;
+   
    case 'B':
       /* Calculate the points needed for all remaining assignments         */
-      printf("\nHave you already entered all uncompleted assignments? (Y/N)");
       do
       {
-         printf("\n  >> ");
-         sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &menu_selection);
-         menu_selection = toupper(menu_selection);
-         if (menu_selection == 'Y')
+         printf("\nHave you already entered all uncompleted assignments? (Y/N): ");
+         get_user_option(&menu_selection);
+         switch (menu_selection)
          {
+         case 'Y':
             /* Use all existing uncompleted assignments                    */
-            invalid_input = 0;
             points_remaining = calculate_uncompleted_points(p_assignments, 
                                                             number_asgmts);
-         }
-         else if (menu_selection == 'N')
-         {
+            break;
+         
+         case 'N':
             /* Manually input the remaining point in the class             */
-            invalid_input = 0;
-            printf("\nEnter the number of points remaining in the class.");
-            printf("\n  >> ");
-            sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &points_remaining);
-         }
-         else
-         {
+            while (true)
+            {
+               printf("Enter the number of points remaining in the class: ");
+               if (get_float(&points_remaining))
+                  break;
+               printf("Invalid number.\n");
+            }
+            break;
+         
+         default:
             printf("Invalid: Please enter either \"Y\" or \"N\".");
+            break;
          }
-      } while (invalid_input);
+      }
+      while (strchr("YN", menu_selection) == NULL);
 
       /* Calculate and return the number of points needed for the rest of  */
       /* the semester to achieve the target grade                          */
@@ -500,6 +668,7 @@ void calculate_points_needed()
       printf("\nto get %.2f points (%.2f%%) over all remaining assignments.",
                   points_needed, (points_needed / points_remaining) * 100.0f);
       break;
+   
    default:
       /* $ Loop */;
    }
@@ -575,57 +744,48 @@ float calculate_uncompleted_points(assignment *p_assignments, int num_assignment
 
 void edit_assignments()
 {
-   char       user_choice = 'A';
-   char       continue_str = 'B';
+   char       user_choice;
+   char       continue_str;
    char       assignment_name[31];
    char       new_name[31];
    char       completion_status;
    float      new_earned_points;
    float      new_total_points;
    date       new_completion_date;        
-   assignment *editing_assignment;
+   assignment editing_assignment;
    assignment *assignment_array;
+   assignment *p_assignment;
    int        array_length;
-   int        assignment_found = 0;
-   int        prompt_to_continue = 1;
-   char       buffer[20];
    
    assignment_array   = get_file_assignments();
    array_length       = count_assignments();
-   editing_assignment = assignment_array;
    
-   do
+   while (true)
    {
-      if (editing_assignment == assignment_array)
+      printf("\nEnter the name of the assignment you want to edit (Enter \"cancel\" to cancel): ");
+      get_string(assignment_name, sizeof(assignment_name));
+      if (strcmp(assignment_name, "cancel") == 0)
+         return;
+      p_assignment = assignment_array;
+      while ((p_assignment - assignment_array) < array_length &&
+             strcmp(p_assignment->name, assignment_name) != 0)
       {
-         printf("\nEnter the name of the assignment you want to edit (Enter \"cancel\" to cancel): ");
+         p_assignment++;
       }
-      else
+      
+      if ((p_assignment - assignment_array) < array_length)
       {
-         printf("\nThat assignment doesn't exist, try again: ");
+         display_assignments(p_assignment, 1);
+         editing_assignment = *p_assignment;
+         break;
       }
-      trim_spaces(fgets(assignment_name, sizeof(assignment_name), stdin));
-      editing_assignment = assignment_array;
-      while ((editing_assignment - assignment_array) < array_length &&
-            strcmp(editing_assignment->name, assignment_name) != 0)
-      {
-         editing_assignment++;
-      }
-
-      if ((editing_assignment - assignment_array) < array_length)
-      {
-         assignment_found = 1;
-         display_assignments(editing_assignment, 1);
-      }
-      else
-      {
-         assignment_found = 0;
-      }
-
-   } while (assignment_found == 0);
+      
+      printf("That assignment does not exist.");
+   }
+   free(assignment_array);
 
    /* Jonathan's assignment tester function */
-   while (user_choice != 'H')
+   while (true)
    {
       printf(  "\nHow would you like to edit the assignment?");
       printf("\n\n  A - Change the name");
@@ -637,115 +797,164 @@ void edit_assignments()
       printf(  "\n  G - Delete assignment");
       printf(  "\n  H - Stop Editing");
       printf("\n\n >> ");
-      sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &user_choice);
-      user_choice = toupper(user_choice);
-      if (user_choice == 'A')
+      get_user_option(&user_choice);
+      
+      printf("\n");
+      switch (user_choice)
       {
-         printf("\nEnter the new assignment name (Enter \"cancel\" to cancel): ");
-         trim_spaces(fgets(new_name, sizeof(new_name), stdin));
+      case 'A':
+         printf("Enter the new assignment name (Enter \"cancel\" to cancel): ");
+         get_string(new_name, sizeof(new_name));
          if (strcmp(new_name, "cancel") != 0)
          {
-            edit_name(editing_assignment, new_name);
+            delete_assignment(assignment_name);
+            edit_name(&editing_assignment, new_name);
             strcpy(assignment_name, new_name);
+            save_file_assignment(editing_assignment);
             printf("\nSuccess! The name was changed.");
          }
-      }
-      else if (user_choice == 'B')
-      {
-         printf(  "\nEnter the new assignment completion date: ");
-         printf("\n\n - Enter the new month: ");
-         sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", &new_completion_date.month);
-         printf(    " - Enter the new day: ");
-         sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", &new_completion_date.day);
-         edit_completion_date(editing_assignment, new_completion_date);
-      }
-      else if (user_choice == 'C')
-      {
-         printf("\nEnter the new assignment earned points: ");
-         sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &new_earned_points);
-         /* editing_assignment = Jonathan's getter function */
-         edit_earned_points(editing_assignment, new_earned_points);
-      }
-      else if (user_choice == 'D')
-      {
-         printf("\nEnter the new assignment total points: ");
-         sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", &new_total_points);
-         /* editing_assignment = Jonathan's getter function */
-         edit_total_points(editing_assignment, new_total_points);
-      }
-      else if (user_choice == 'E')
-      {
-         printf("\nHas this assignment been completed? (Y/N): ");
-         sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &completion_status);
-         completion_status = toupper(completion_status);
-         if (completion_status == 'Y')
+         break;
+      
+      case 'B':
+         printf(  "Enter the new assignment completion date: ");
+         while (true)
          {
-            editing_assignment->completed = 1;
+            printf("    Enter the new month: ");
+            if (get_int(&new_completion_date.month))
+            {
+               if (new_completion_date.month > 0 && new_completion_date.month <= 12)
+                  break;
+               printf("    Invalid month: Expected between 1 and 12.\n");
+               continue;
+            }
+            printf("    Invalid number.\n");
          }
-         else if (completion_status == 'N')
+         int max_day = new_completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", new_completion_date.month) != NULL ? 30 : 31;
+         while (true)
          {
-            editing_assignment->completed = 0;
+            printf("    Enter the new day: ");
+            if (get_int(&new_completion_date.day))
+            {
+               if (new_completion_date.day > 0 && new_completion_date.day <= max_day)
+                  break;
+               printf("    Invalid day: Expected between 1 and %d.\n", max_day);
+               continue;
+            }
+            printf("    Invalid number.\n");
          }
-      }
-      else if (user_choice == 'F')
-      {
-         display_assignments(editing_assignment, 1);
-      }
-      else if (user_choice == 'G')
-      {
-         printf("\nAre you sure you want to delete the assignment? (Y/N): ");
+         edit_completion_date(&editing_assignment, new_completion_date);
+         break;
+      
+      case 'C':
+         while (true)
+         {
+            printf("Enter the new assignment earned points: ");
+            if (get_float(&new_earned_points))
+               break;
+            printf("Invalid number.\n");
+         }
+         /* editing_assignment = Jonathan's getter function */
+         edit_earned_points(&editing_assignment, new_earned_points);
+         break;
+      
+      case 'D':
+         while (true)
+         {
+            printf("Enter the new assignment total points: ");
+            if (get_float(&new_total_points))
+            {
+               if (new_total_points > 0)
+                  break;
+               printf("Total points must be greater than 0.\n");
+               continue;
+            }
+            printf("    Invalid number.\n");
+         }
+         /* editing_assignment = Jonathan's getter function */
+         edit_total_points(&editing_assignment, new_total_points);
+         break;
+      
+      case 'E':
+         do
+         {
+            printf("Has this assignment been completed? (Y/N): ");
+            get_user_option(&completion_status);
+            
+            switch (completion_status)
+            {
+            case 'Y':
+               editing_assignment.completed = 1;
+               break;
+            
+            case 'N':
+               editing_assignment.completed = 0;
+               break;
+            
+            default:
+               printf("Invalid: Please enter either \"Y\" or \"N\".");
+               break;
+            }
+         }
+         while(strchr("YN", completion_status) == NULL);
+         break;
+      
+      case 'F':
+         display_assignments(&editing_assignment, 1);
+         break;
+      
+      case 'G':
          char choice;
-         sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &choice);
-         choice = toupper(choice);
-         if (choice == 'Y')
+         do
          {
-            delete_assignment(editing_assignment->name);
-            printf("\nAssignment deleted successfully.\n");
-         }
-         else
-         {
-            printf("\nDeletion canceled\n");
-         }
-      }
-      else if (user_choice == 'H')
-      {
-         prompt_to_continue = 0;
-      }
+            printf("Are you sure you want to delete the assignment? (Y/N): ");
+            get_user_option(&choice);
 
-      if(prompt_to_continue == 1)
-      {
-         if(user_choice != 'G')
-         {
-            if(user_choice != 'F') /* Don't redisplay assignment after it was displayed */
+            switch (choice)
             {
-               /* Display the edited assignment for the user to see changes */
-               printf("\n");
-               display_assignments(editing_assignment, 1);
-            }
-
-            printf("\nDo you want to continue editing or return to menu?");
-            printf("\n\n  A - Continue editing");
-            printf(  "\n  B - Return to menu");
-            printf("\n\n >> ");
-            sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", &continue_str);
-            continue_str = toupper(continue_str);
-         
-            /* Change choice to exit value to exit loop if return was selected */
-            if(continue_str == 'B')
-            {
-               user_choice = 'H';
-            }
-         }
-         else
-         {
-            user_choice = 'H';
-         }
-      }
-
-   }
+            case 'Y':
+               delete_assignment(assignment_name);
+               printf("\nAssignment deleted successfully.\n");
+               return;
    
-   free(assignment_array);
-   return;
+            case 'N':
+               printf("\nDeletion canceled\n");
+               break;
+            
+            default:
+               printf("Invalid: Please enter either \"Y\" or \"N\".");
+            }
+         }
+         while (strchr("YN", choice) == NULL);
+         break;
+      
+      case 'H':
+         return;
+         
+      default:
+         printf("\nInvalid input detected.\n");
+         continue;
+      }
+      if (strchr("AG", user_choice) == NULL)
+      {
+         delete_assignment(assignment_name);
+         save_file_assignment(editing_assignment);
+      }
+
+      if (user_choice != 'F') /* Don't redisplay assignment after it was displayed */
+      {
+         /* Display the edited assignment for the user to see changes */
+         printf("\n");
+         display_assignments(&editing_assignment, 1);
+      }
+
+      printf(  "\nDo you want to continue editing or return to menu?");
+      printf("\n\n  A - Continue editing");
+      printf(  "\n  B - Return to menu");
+      printf("\n\n >> ");
+      get_user_option(&continue_str);
+      if (continue_str == 'B')
+         return;
+   }
 }
 
 void edit_name(assignment *p_edit_assignment, char new_name[])
@@ -907,7 +1116,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the assignment filter.");
       printf(  "         Program is aborting.");
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
    
    /* Get the filtered assignments                                            */
@@ -927,7 +1136,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the filtered assignments.");
       printf(  "         Program is aborting.");
-      exit  (1);
+      exit  (EXIT_FAILURE);
    }
    
    p_current_filtered_assignment = p_filtered_assignment_array;
