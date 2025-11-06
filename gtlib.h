@@ -4,6 +4,16 @@
 /******************************************************************************/
 /* Program types                                                              */
 /******************************************************************************/
+/* A course */
+typedef struct
+{
+   char course_name[20];
+   char file_name[30];
+   char instructor[20];
+   char course_number[10];
+}
+course;
+
 /* A date in MM/DD format */
 typedef struct
 {
