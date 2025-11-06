@@ -234,7 +234,6 @@ void list_assignments()
    assignment *p_filtered_assignments;
    int num_assignments;
    int num_filtered_assignments = 0;
-   int filter_choice = 0;
 
    if (count_assignments() < 1)
    {
@@ -733,7 +732,7 @@ float calculate_uncompleted_points(assignment *p_assignments, int num_assignment
 
    for (asgmt_index = 0; asgmt_index < num_assignments; asgmt_index++)
    {
-      if (p_assignments[asgmt_index].completed)
+      if (!p_assignments[asgmt_index].completed)
       {
          uncompleted_points += p_assignments[asgmt_index].total_points;
       }
@@ -1126,7 +1125,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
         p_current_assignment++, p_current_filter++)
    {
       *p_current_filter = p_current_assignment->completed == is_complete;
-      if (p_current_assignment->completed == is_complete)
+      if ((p_current_assignment->completed == 0) == (is_complete == 0))
          (*filtered_count)++;
    }
    
@@ -1190,6 +1189,8 @@ void calculate_current_grade()
       total_earned  += assignment_array[i].earned_points;
       total_possible += assignment_array[i].total_points;
    }
+   
+   total_possible -= calculate_uncompleted_points(assignment_array, number_assignments);
 
    if (total_possible <= 0.0f)
    {
