@@ -5,8 +5,9 @@
 #include <ctype.h>
 #include "gtlib.h"
 
-#define ASGMT_FILE_NAME     "save-files/assignments.bin"
+#define ASGMT_FILE_NAME     "save-files/assignments.bin" /* $ This one should be deleted eventually */
 #define TGT_GRADE_FILE_NAME "save-files/target-grade.bin"
+#define COURSE_FILE_NAME    "save-files/courses.bin"
 #define COLOR_RED     "\x1b[31m"
 #define COLOR_GREEN   "\x1b[32m"
 #define COLOR_ORANGE  "\x1b[33m"
@@ -563,7 +564,31 @@ int delete_assignment(char *p_assignment_name)
 /* Count the courses in the save file                                         */
 int count_courses()
 {
-   
+   FILE *p_course_file;   /* Points to the courses save file                  */
+   long course_file_size; /* Length of the courses save file                  */
+   int  number_courses;   /* Number of courses in the save file               */
+
+   /* Open the courses file in read mode                                      */
+   if ((p_course_file = fopen(COURSE_FILE_NAME, "rb")) == NULL)
+   {
+      return 0;
+   }
+
+   /* Count the number of courses                                             */
+   fseek(p_course_file, 0, SEEK_END);
+   course_file_size = ftell(p_course_file);
+
+   /* Close the file and return the number of courses                         */
+   fclose(p_course_file);
+   if (course_file_size == 0)
+   {
+      number_courses == 0;
+   }
+   else
+   {
+      number_courses = (int)course_file_size / sizeof(course);
+   }
+   return number_courses;
 }
 
 /* Get the list of courses from the file                                      */
