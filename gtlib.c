@@ -402,7 +402,7 @@ void list_assignments()
 }
 
 /******************************************************************************/
-/* File management functions                                                  */
+/* Assignment file management functions                                       */
 /******************************************************************************/
 /* Save a new assignment to the file. Returns whether the save was successful.*/
 int save_file_assignment(assignment new_assignment)
@@ -554,6 +554,28 @@ int delete_assignment(char *p_assignment_name)
 
    return delete_success;
    
+}
+
+
+/******************************************************************************/
+/* Course file management function                                            */
+/******************************************************************************/
+/* Count the courses in the save file                                         */
+int count_courses()
+{
+   
+}
+
+/* Get the list of courses from the file                                      */
+course *get_courses()
+{
+
+}
+
+/* Save a list of courses to the file, overwriting what was there before      */
+void save_courses(course *p_courses)
+{
+
 }
 
 
