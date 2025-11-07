@@ -224,6 +224,71 @@ void display_assignments(assignment *array_start, int number_elements)
 
 /******************************************************************************/
 /******************************************************************************/
+
+void manage_grades(course course)
+{
+   char menu_selection;
+   do
+   {
+      printf("\n\nPlease make a selection from the menu below:");
+      printf("\n\n  A - Create an Assignment");
+      printf(  "\n  B - Edit an Assignment");
+      printf(  "\n  C - List Assignments");
+      printf(  "\n  D - Calculate current grade");
+      printf(  "\n  E - Set grade target");
+      printf(  "\n  F - Determine points needed for target grade");
+      printf(  "\n  G - Quit");
+      printf("\n\n >> ");
+      get_user_option(&menu_selection);
+
+      switch (menu_selection)
+      {
+      case 'A':
+         /* Prompt and receive assignment name and values */
+         save_file_assignment(get_assignment());
+         printf("\nYay! It saved!");
+         printf("\n\n");
+         break;
+
+      case 'B':
+         /* Edit an existing assignment */
+         edit_assignments();
+         break;
+
+      case 'C':
+         /* List assignments menu */
+         list_assignments();
+         break;
+
+      case 'D':
+         calculate_current_grade();
+         break;
+
+      case 'E':
+         /* Set the target grade for the class                             */
+         set_target_grade();
+         printf("Target grade is now set to %.2f%%\n", get_target_grade());
+         break;
+
+      case 'F':
+         /* Determine how many points are necessary to achieve the target  */
+         /* grade                                                          */
+         calculate_points_needed();
+         break; 
+
+      case 'G':
+         printf("\nThank you for using the program!");
+         break;
+         
+      default:
+         printf("\nInvalid input detected.");
+      }
+   }
+   while (menu_selection != 'G');
+}
+
+/******************************************************************************/
+/******************************************************************************/
 void list_assignments()
 {
    char list_selection; /* The list option from the user */

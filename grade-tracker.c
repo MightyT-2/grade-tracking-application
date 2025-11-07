@@ -26,36 +26,27 @@ int main()
       switch (menu_selection)
       {
       case 'A':
-         /* Prompt and receive assignment name and values */
-         save_file_assignment(get_assignment());
-         printf("\nYay! It saved!");
-         printf("\n\n");
+
          break;
 
       case 'B':
-         /* Edit an existing assignment */
-         edit_assignments();
+
          break;
 
       case 'C':
-         /* List assignments menu */
-         list_assignments();
+
          break;
 
       case 'D':
-         calculate_current_grade();
+
          break;
 
       case 'E':
-         /* Set the target grade for the class                             */
-         set_target_grade();
-         printf("Target grade is now set to %.2f%%\n", get_target_grade());
+
          break;
 
       case 'F':
-         /* Determine how many points are necessary to achieve the target  */
-         /* grade                                                          */
-         calculate_points_needed();
+
          break; 
 
       case 'G':
