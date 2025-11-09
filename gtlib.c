@@ -606,7 +606,7 @@ void calculate_points_needed(char *assignments_file)
                             /* Points to the list of assignments              */
    int        number_asgmts  = count_assignments(assignments_file);
                             /* Number of saved assignments                    */
-   float      target_grade   = get_target_grade(assignments_file) / 100.0f;
+   float      target_grade   = get_target_grade() / 100.0f;
                             /* Student's grade goal as a decimal              */
 
    /* Calculate the number of points possible and points achieved so far      */
