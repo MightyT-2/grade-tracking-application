@@ -960,6 +960,7 @@ void edit_assignments()
       printf("\n\n >> ");
       get_user_option(&user_choice);
       
+      char choice;
       printf("\n");
       switch (user_choice)
       {
@@ -1064,7 +1065,6 @@ void edit_assignments()
          break;
       
       case 'G':
-         char choice;
          do
          {
             printf("Are you sure you want to delete the assignment? (Y/N): ");
