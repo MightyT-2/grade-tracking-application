@@ -65,7 +65,7 @@ void       display_assignments(assignment *array_start, int number_elements);
 
 /******************************************************************************/
 /******************************************************************************/
-void manage_grades(course course);
+void manage_grades(/*course course*/);
    /* Manage grades for a course */
 
 /******************************************************************************/
