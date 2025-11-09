@@ -92,7 +92,7 @@ int count_courses();
    /* Get the number of courses in the save file                              */
 course *get_courses();
    /* Get the list of courses from the file                                   */
-void save_courses(course *p_courses);
+void save_courses(course *p_courses, int number_courses);
    /* Save the list of courses to the file                                    */
 
 /******************************************************************************/

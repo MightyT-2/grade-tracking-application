@@ -626,9 +626,32 @@ course *get_courses()
 }
 
 /* Save a list of courses to the file, overwriting what was there before      */
-void save_courses(course *p_courses)
+void save_courses(course *p_course_list, int number_courses)
 {
+   FILE *p_course_file; /* Points to the course save file                     */
+   int  number_courses = count_courses();
+                        /* Number of courses in the file                      */
+   int  course_index;   /* Index of every course in the list                  */
+   course *p_course; /* Points to every course in the list                    */
 
+   /* Open the courses file in write mode                                     */
+   p_course_file = fopen(COURSE_FILE_NAME, "wb");
+   if (p_course_file == NULL)
+   {
+      printf("\n\nERROR: File \"%s\" not found. Program aborting.", COURSE_FILE_NAME);
+      exit  (EXIT_FAILURE);
+   }
+
+   /* Save every assignment in the list to the file                           */
+   for (p_course = p_course_list; (p_course - p_course_list) < number_courses; 
+                                                                     p_course++)
+   {
+      fwrite(p_course, sizeof(course), 1, p_course_file);
+   }
+
+   /* Close the file and return                                               */
+   fclose(p_course_file);
+   return;
 }
 
 
