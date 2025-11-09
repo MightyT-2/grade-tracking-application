@@ -469,7 +469,7 @@ assignment *get_file_assignments()
    }
 
    /* Allocate memory for the list of assignments                             */
-   if ((p_assignments = (assignment*)malloc((number_assignments * sizeof(assignment)))) == NULL)
+   if ((p_assignments = (assignment*)malloc(number_assignments * sizeof(assignment))) == NULL)
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the assignment list.");
@@ -580,7 +580,7 @@ int count_courses()
 
    /* Close the file and return the number of courses                         */
    fclose(p_course_file);
-   if (course_file_size == 0)
+   if (sizeof(course) == 0)
    {
       number_courses == 0;
    }
@@ -594,7 +594,35 @@ int count_courses()
 /* Get the list of courses from the file                                      */
 course *get_courses()
 {
+   FILE   *p_course_file; /* Points to the course save file                   */
+   course *p_courses;     /* Points to the course list                        */
+   int    number_courses = count_courses();
+                          /* Number of courses in the file                    */
 
+   if (number_courses == 0)
+   {
+      return NULL;
+   }
+
+   /* Allocate memory for the list of courses                                 */
+   if ((p_courses = (course *)p_malloc(number_courses * sizeof(course))) == NULL)
+   {
+      printf("\n\nERROR: An error occurred in get_courses().");
+      printf(  "\n       Unable to allocate memory for the course list.");
+      printf(  "         Program is aborting.");
+      exit  (EXIT_FAILURE);
+   }
+
+   /* Load the course data from the file into the list                        */
+   p_course_file = fopen(COURSE_FILE_NAME, "rb");
+   if (p_course_file == NULL)
+   {
+      printf("\n\nERROR: File \"%s\" not found. Program aborting.", COURSE_FILE_NAME);
+      exit  (EXIT_FAILURE);
+   }
+   fread (p_courses, sizeof(course), number_courses, p_course_file);
+   fclose(p_course_file);
+   return p_courses;
 }
 
 /* Save a list of courses to the file, overwriting what was there before      */
