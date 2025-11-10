@@ -65,7 +65,7 @@ void       display_assignments(assignment *array_start, int number_elements);
 
 /******************************************************************************/
 /******************************************************************************/
-void manage_grades(course course);
+void manage_grades(/*course course*/);
    /* Manage grades for a course */
 
 /******************************************************************************/
@@ -84,6 +84,16 @@ assignment *get_file_assignments();
    /* Get a pointer to an array of assignments from the file                  */
 int delete_assignment(char *p_assignment_name);
    /* Delete the assignment with the given name from the file                 */
+
+/******************************************************************************/
+/* Course file management functions                                           */
+/******************************************************************************/
+int count_courses();
+   /* Get the number of courses in the save file                              */
+course *get_courses();
+   /* Get the list of courses from the file                                   */
+void save_courses(course *p_courses, int number_courses);
+   /* Save the list of courses to the file                                    */
 
 /******************************************************************************/
 /* Target grade management functions                                          */

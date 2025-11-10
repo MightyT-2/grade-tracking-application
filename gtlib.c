@@ -5,8 +5,9 @@
 #include <ctype.h>
 #include "gtlib.h"
 
-#define ASGMT_FILE_NAME     "save-files/assignments.bin"
+#define ASGMT_FILE_NAME     "save-files/assignments.bin" /* $ This one should be deleted eventually */
 #define TGT_GRADE_FILE_NAME "save-files/target-grade.bin"
+#define COURSE_FILE_NAME    "save-files/courses.bin"
 #define COLOR_RED     "\x1b[31m"
 #define COLOR_GREEN   "\x1b[32m"
 #define COLOR_ORANGE  "\x1b[33m"
@@ -225,7 +226,7 @@ void display_assignments(assignment *array_start, int number_elements)
 /******************************************************************************/
 /******************************************************************************/
 
-void manage_grades(course course)
+void manage_grades(/*course course*/)
 {
    char menu_selection;
    do
@@ -402,7 +403,7 @@ void list_assignments()
 }
 
 /******************************************************************************/
-/* File management functions                                                  */
+/* Assignment file management functions                                       */
 /******************************************************************************/
 /* Save a new assignment to the file. Returns whether the save was successful.*/
 int save_file_assignment(assignment new_assignment)
@@ -468,7 +469,7 @@ assignment *get_file_assignments()
    }
 
    /* Allocate memory for the list of assignments                             */
-   if ((p_assignments = (assignment*)malloc((number_assignments * sizeof(assignment)))) == NULL)
+   if ((p_assignments = (assignment*)malloc(number_assignments * sizeof(assignment))) == NULL)
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the assignment list.");
@@ -558,6 +559,102 @@ int delete_assignment(char *p_assignment_name)
 
 
 /******************************************************************************/
+/* Course file management function                                            */
+/******************************************************************************/
+/* Count the courses in the save file                                         */
+int count_courses()
+{
+   FILE *p_course_file;   /* Points to the courses save file                  */
+   long course_file_size; /* Length of the courses save file                  */
+   int  number_courses;   /* Number of courses in the save file               */
+
+   /* Open the courses file in read mode                                      */
+   if ((p_course_file = fopen(COURSE_FILE_NAME, "rb")) == NULL)
+   {
+      return 0;
+   }
+
+   /* Count the number of courses                                             */
+   fseek(p_course_file, 0, SEEK_END);
+   course_file_size = ftell(p_course_file);
+
+   /* Close the file and return the number of courses                         */
+   fclose(p_course_file);
+   if (sizeof(course) == 0)
+   {
+      number_courses = 0;
+   }
+   else
+   {
+      number_courses = (int)course_file_size / sizeof(course);
+   }
+   return number_courses;
+}
+
+/* Get the list of courses from the file                                      */
+course *get_courses()
+{
+   FILE   *p_course_file; /* Points to the course save file                   */
+   course *p_courses;     /* Points to the course list                        */
+   int    number_courses = count_courses();
+                          /* Number of courses in the file                    */
+
+   if (number_courses == 0)
+   {
+      return NULL;
+   }
+
+   /* Allocate memory for the list of courses                                 */
+   if ((p_courses = (course *)malloc(number_courses * sizeof(course))) == NULL)
+   {
+      printf("\n\nERROR: An error occurred in get_courses().");
+      printf(  "\n       Unable to allocate memory for the course list.");
+      printf(  "         Program is aborting.");
+      exit  (EXIT_FAILURE);
+   }
+
+   /* Load the course data from the file into the list                        */
+   p_course_file = fopen(COURSE_FILE_NAME, "rb");
+   if (p_course_file == NULL)
+   {
+      printf("\n\nERROR: File \"%s\" not found. Program aborting.",
+                                                              COURSE_FILE_NAME);
+      exit  (EXIT_FAILURE);
+   }
+   fread (p_courses, sizeof(course), number_courses, p_course_file);
+   fclose(p_course_file);
+   return p_courses;
+}
+
+/* Save a list of courses to the file, overwriting what was there before      */
+void save_courses(course *p_course_list, int number_courses)
+{
+   FILE   *p_course_file; /* Points to the course save file                   */
+   course *p_course; /* Points to every course in the list                    */
+
+   /* Open the courses file in write mode                                     */
+   p_course_file = fopen(COURSE_FILE_NAME, "wb");
+   if (p_course_file == NULL)
+   {
+      printf("\n\nERROR: File \"%s\" not found. Program aborting.", 
+                                                              COURSE_FILE_NAME);
+      exit  (EXIT_FAILURE);
+   }
+
+   /* Save every assignment in the list to the file                           */
+   for (p_course = p_course_list; (p_course - p_course_list) < number_courses; 
+                                                                     p_course++)
+   {
+      fwrite(p_course, sizeof(course), 1, p_course_file);
+   }
+
+   /* Close the file and return                                               */
+   fclose(p_course_file);
+   return;
+}
+
+
+/******************************************************************************/
 /* Target grade management functions                                          */
 /******************************************************************************/
 /* Get the user's target grade and save it into a file                        */
@@ -623,8 +720,8 @@ void calculate_points_needed()
    switch (menu_selection)
    {
    case 'A':
-      /* Calculate the points needed for one assignment                    */
-      /* Loop until the user gives a valid answer                          */
+      /* Calculate the points needed for one assignment                       */
+      /* Loop until the user gives a valid answer                             */
       do
       {
          printf("\nHave you already saved the assignment? (Y/N): ");
@@ -632,11 +729,11 @@ void calculate_points_needed()
          switch (menu_selection)
          {
          case 'Y':
-            /* Check that there are existing assignments                   */
+            /* Check that there are existing assignments                      */
             if (number_asgmts > 0)
             {
                display_assignments(p_assignments, number_asgmts);
-               /* Loop until the user gives a valid ID number              */
+               /* Loop until the user gives a valid ID number                 */
                do
                {
                   while (true)
@@ -659,7 +756,7 @@ void calculate_points_needed()
                }
                while (target_assignment.id < 0);
             }
-            /* If there are no existing assignments, say so                */
+            /* If there are no existing assignments, say so                   */
             else
             {
                printf("There are no existing assignments.");
@@ -668,7 +765,7 @@ void calculate_points_needed()
             break;
          
          case 'N':
-            /* Use an unsaved assignment                                   */
+            /* Use an unsaved assignment                                      */
             printf(  "Enter the number of points the assignment is worth.");
             printf("\n  >> ");
             get_float(&asgmt_point_value);
@@ -681,8 +778,8 @@ void calculate_points_needed()
       }
       while (strchr("YN", menu_selection) == NULL);
 
-      /* Calculate and print the number of points needed for this          */
-      /* assignment to achieve the target grade                            */
+      /* Calculate and print the number of points needed for this             */
+      /* assignment to achieve the target grade                               */
       points_needed = (target_grade * (current_possible + asgmt_point_value))
                                                                - current_total;
       printf("\nIn order to maintain your target grade of %.2f, you will need", 
@@ -692,7 +789,7 @@ void calculate_points_needed()
       break;
    
    case 'B':
-      /* Calculate the points needed for all remaining assignments         */
+      /* Calculate the points needed for all remaining assignments            */
       do
       {
          printf("\nHave you already entered all uncompleted assignments? (Y/N): ");
@@ -700,13 +797,13 @@ void calculate_points_needed()
          switch (menu_selection)
          {
          case 'Y':
-            /* Use all existing uncompleted assignments                    */
+            /* Use all existing uncompleted assignments                       */
             points_remaining = calculate_uncompleted_points(p_assignments, 
                                                             number_asgmts);
             break;
          
          case 'N':
-            /* Manually input the remaining point in the class             */
+            /* Manually input the remaining point in the class                */
             while (true)
             {
                printf("Enter the number of points remaining in the class: ");
@@ -723,8 +820,8 @@ void calculate_points_needed()
       }
       while (strchr("YN", menu_selection) == NULL);
 
-      /* Calculate and return the number of points needed for the rest of  */
-      /* the semester to achieve the target grade                          */
+      /* Calculate and return the number of points needed for the rest of     */
+      /* the semester to achieve the target grade                             */
       points_needed = (target_grade * (current_possible + points_remaining))
                                                                - current_total;
       printf("\nIn order to maintain your target grade of %.2f, you will need", 
