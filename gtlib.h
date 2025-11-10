@@ -7,6 +7,7 @@
 /* A course */
 typedef struct
 {
+   int  id;
    char course_name[20];
    char file_name[30];
    char instructor[20];
