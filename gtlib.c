@@ -13,7 +13,8 @@
 #define COLOR_BLUE    "\x1b[34m"
 #define COLOR_RESET   "\x1b[0m"
 
-#define true 1
+#define true  1
+#define false 0
 
 assignment create_assignment(int id, int month, int day, char *name, float earned_points, float total_points)
 {
@@ -73,7 +74,7 @@ assignment get_assignment()
       printf("    Total Points of the Assignment: ");
       if (get_float(&assignment.total_points))
       {
-         if (assignment.total_points > 0)
+         if (assignment.total_points > 0.0f)
             break;
          printf("    Total points must be greater than 0.\n");
          continue;
@@ -91,11 +92,9 @@ assignment get_assignment()
    }
 
    /* Mark whether the assignment was completed */
-   if (assignment.earned_points < 0.0f)
-   {
-      assignment.completed = 0;
+   assignment.completed = assignment.earned_points >= 0;
+   if (!assignment.completed)
       assignment.earned_points = 0.0f;
-   }
 
    /* Return the assignment to the calling function */
    return assignment;
@@ -181,22 +180,22 @@ void display_assignments(assignment *array_start, int number_elements)
       p_assignment->id = current_id++;
 
       /* Display yes or no based on completed flag */
-      if (p_assignment->completed == 0)
-         completed = "No";
-      else
+      if (p_assignment->completed == true)
          completed = "Yes";
+      else
+         completed = "No";
 
       /* Determine color of grade record */
-      if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 90.0) /* A */
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 90.0f) /* A */
          current_color = COLOR_GREEN;
       else
-      if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 80.0) /* B */
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 80.0f) /* B */
          current_color = COLOR_BLUE;
       else
-      if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 70.0) /* C */
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 70.0f) /* C */
          current_color = COLOR_RESET;
       else
-      if (((p_assignment->earned_points / p_assignment->total_points) * 100) >= 60.0) /* D */
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 60.0f) /* D */
          current_color = COLOR_ORANGE;
       else
          current_color = COLOR_RED;
@@ -205,10 +204,10 @@ void display_assignments(assignment *array_start, int number_elements)
       snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.month, p_assignment->completion_date.day);
 
       /* Avoid dividing by zero */
-      if (p_assignment->total_points <= 0.0)
-         current_grade = 0;
+      if (p_assignment->total_points <= 0.0f)
+         current_grade = 0.0f;
       else 
-         current_grade = (p_assignment->earned_points / p_assignment->total_points) * 100;
+         current_grade = (p_assignment->earned_points / p_assignment->total_points) * 100.0f;
 
       /* Print the assignment rows */
       printf("\n║ %s%2d%s ║ %s%5s%s ║ %s%-30s%s ║ %s%6.2f/%6.2f (%6.2f%%)%s ║ %s%-3s%s       ║",
@@ -668,7 +667,7 @@ int set_target_grade()
       printf("Enter your target class grade percentage: ");
       if (get_float(&target_grade))
       {
-         if (target_grade >= 0)
+         if (target_grade >= 0.0f)
             break;
          printf("Target grade percentage must be non-negative.");
          continue;
@@ -933,7 +932,6 @@ void edit_assignments(char *assignments_file)
 {
    char       user_choice;
    char       continue_str;
-   char       assignment_name[31];
    char       new_name[31];
    char       completion_status;
    float      new_earned_points;
@@ -941,35 +939,29 @@ void edit_assignments(char *assignments_file)
    date       new_completion_date;        
    assignment editing_assignment;
    assignment *assignment_array;
-   assignment *p_assignment;
    int        array_length;
+   int        id;
    
-   assignment_array   = get_file_assignments(assignments_file);
-   array_length       = count_assignments(assignments_file);
+   assignment_array = get_file_assignments(assignments_file);
+   array_length     = count_assignments(assignments_file);
+
+   display_assignments(assignment_array, array_length);
    
    while (true)
    {
-      printf("\nEnter the name of the assignment you want to edit (Enter \"cancel\" to cancel): ");
-      get_string(assignment_name, sizeof(assignment_name));
-      if (strcmp(assignment_name, "cancel") == 0)
-         return;
-      p_assignment = assignment_array;
-      while ((p_assignment - assignment_array) < array_length &&
-             strcmp(p_assignment->name, assignment_name) != 0)
+      printf("\nEnter the id of the assignment you want to edit (Enter 0 to cancel): ");
+      if (get_int(&id) && id >= 0 && id <= array_length)
       {
-         p_assignment++;
-      }
-      
-      if ((p_assignment - assignment_array) < array_length)
-      {
-         display_assignments(p_assignment, 1);
-         editing_assignment = *p_assignment;
+         if (id == 0) /* Cancel edit */
+         {
+            free(assignment_array);
+            return;
+         }
          break;
       }
-      
-      printf("That assignment does not exist.");
+      printf("Invalid id.");
    }
-   free(assignment_array);
+   editing_assignment = get_assignment_by_id(id, assignment_array, array_length);
 
    /* Jonathan's assignment tester function */
    while (true)
@@ -995,9 +987,8 @@ void edit_assignments(char *assignments_file)
          get_string(new_name, sizeof(new_name));
          if (strcmp(new_name, "cancel") != 0)
          {
-            delete_assignment(assignments_file, assignment_name);
+            delete_assignment(assignments_file, editing_assignment.name);
             edit_name(&editing_assignment, new_name);
-            strcpy(assignment_name, new_name);
             save_file_assignment(assignments_file, editing_assignment);
             printf("\nSuccess! The name was changed.");
          }
@@ -1048,6 +1039,8 @@ void edit_assignments(char *assignments_file)
          }
          /* editing_assignment = Jonathan's getter function */
          edit_earned_points(&editing_assignment, new_earned_points);
+         if (!editing_assignment.completed)
+            editing_assignment.completed = true;
          break;
       
       case 'D':
@@ -1056,7 +1049,7 @@ void edit_assignments(char *assignments_file)
             printf("Enter the new assignment total points: ");
             if (get_float(&new_total_points))
             {
-               if (new_total_points > 0)
+               if (new_total_points > 0.0f)
                   break;
                printf("Total points must be greater than 0.\n");
                continue;
@@ -1076,11 +1069,12 @@ void edit_assignments(char *assignments_file)
             switch (completion_status)
             {
             case 'Y':
-               editing_assignment.completed = 1;
+               editing_assignment.completed = true;
                break;
             
             case 'N':
-               editing_assignment.completed = 0;
+               editing_assignment.completed = false;
+               editing_assignment.earned_points = 0.0f;
                break;
             
             default:
@@ -1103,8 +1097,9 @@ void edit_assignments(char *assignments_file)
             switch (choice)
             {
             case 'Y':
-               delete_assignment(assignments_file, assignment_name);
+               delete_assignment(assignments_file, editing_assignment.name);
                printf("\nAssignment deleted successfully.\n");
+               free(assignment_array);
                return;
    
             case 'N':
@@ -1119,7 +1114,7 @@ void edit_assignments(char *assignments_file)
          break;
       
       case 'H':
-         return;
+         return; /* Exit assignment editing menu */
          
       default:
          printf("\nInvalid menu option.\n");
@@ -1127,7 +1122,7 @@ void edit_assignments(char *assignments_file)
       }
       if (strchr("AG", user_choice) == NULL) /* Renaming and deleting manage saving differently */
       {
-         delete_assignment(assignments_file, assignment_name);
+         delete_assignment(assignments_file, editing_assignment.name);
          save_file_assignment(assignments_file, editing_assignment);
       }
 
@@ -1151,6 +1146,7 @@ void edit_assignments(char *assignments_file)
             break;
          
          case 'B':
+            free(assignment_array);
             return; /* Exit assignment editing menu */
          
          default:
