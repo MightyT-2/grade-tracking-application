@@ -7,6 +7,7 @@
 /* A course */
 typedef struct
 {
+   int  id;
    char course_name[20];
    char file_name[30];
    char instructor[20];
@@ -65,24 +66,24 @@ void       display_assignments(assignment *array_start, int number_elements);
 
 /******************************************************************************/
 /******************************************************************************/
-void manage_grades(/*course course*/);
+void manage_grades(char *assignments_file);
    /* Manage grades for a course */
 
 /******************************************************************************/
 /******************************************************************************/
-void list_assignments();
+void list_assignments(char *assignments_file);
    /* Process filtering, sorting and printing assignments */
 
 /******************************************************************************/
 /* Save file management functions                                             */
 /******************************************************************************/
-int save_file_assignment (assignment new_assignment);
+int save_file_assignment (char *assignments_file, assignment new_assignment);
    /* Save a new assignment to the file                                       */
-int count_assignments();
+int count_assignments(char *assignments_file);
    /* Get the number of assignments saved in the file                         */
-assignment *get_file_assignments();
+assignment *get_file_assignments(char *assignments_file);
    /* Get a pointer to an array of assignments from the file                  */
-int delete_assignment(char *p_assignment_name);
+int delete_assignment(char *assignments_file, char *p_assignment_name);
    /* Delete the assignment with the given name from the file                 */
 
 /******************************************************************************/
@@ -102,7 +103,7 @@ int set_target_grade();
    /* Save the user's target class grade                                      */
 float get_target_grade();
    /* Get the user's target grade percentage                                  */
-void calculate_points_needed();
+void calculate_points_needed(char *assignments_file);
    /* Calculate how many points are needed to achieve the target grade        */
 assignment get_assignment_by_id(int id, assignment *p_assignments, int num_assignments);
    /* Finds the assignment with a given ID                                    */
@@ -114,7 +115,7 @@ float calculate_uncompleted_points(assignment *p_assignments, int num_assignment
    /* Get the number of points available in uncompleted assignments           */
 
 
-void edit_assignments();
+void edit_assignments(char *assignments_file);
 
 void edit_name(assignment *p_edit_assignment, char new_name[]);
 
@@ -152,7 +153,7 @@ int gradepcmp    (assignment *p_assignment1, assignment *p_assignment2);
 /******************************************************************************/
 /* Calculate current grade                                                    */
 /******************************************************************************/
-void calculate_current_grade();
+void calculate_current_grade(char *assignments_file);
 /* calculate the average of current grade */
 
 assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete, int *filtered_count);
