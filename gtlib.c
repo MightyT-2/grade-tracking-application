@@ -158,7 +158,7 @@ void get_string(char *in, int max_len)
 {
    char buffer[150];
    trim_spaces(fgets(buffer, sizeof(buffer), stdin))[max_len - 1] = '\0';
-   strcpy(in, buffer);
+   strncpy(in, buffer, max_len - 1);
 }
 
 void display_assignments(assignment *array_start, int number_elements)
@@ -1038,7 +1038,7 @@ void edit_assignments(char *assignments_file)
             printf("Invalid number.\n");
          }
          /* editing_assignment = Jonathan's getter function */
-         edit_earned_points(&editing_assignment, new_earned_points);
+         editing_assignment.earned_points = new_earned_points;
          if (!editing_assignment.completed)
             editing_assignment.completed = true;
          break;
