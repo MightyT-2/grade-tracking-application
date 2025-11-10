@@ -157,8 +157,7 @@ int get_float(float *in)
 void get_string(char *in, int max_len)
 {
    char buffer[150];
-   trim_spaces(fgets(buffer, sizeof(buffer), stdin))[max_len - 1] = '\0';
-   strncpy(in, buffer, max_len - 1);
+   strncpy(in, trim_spaces(fgets(buffer, sizeof(buffer), stdin)), max_len - 1);
 }
 
 void display_assignments(assignment *array_start, int number_elements)
