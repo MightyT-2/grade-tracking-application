@@ -7,14 +7,19 @@
 
 #define TGT_GRADE_FILE_NAME "save-files/target-grade.bin"
 #define COURSE_FILE_NAME    "save-files/courses.bin"
-#define COLOR_RED     "\x1b[31m"
-#define COLOR_GREEN   "\x1b[32m"
-#define COLOR_ORANGE  "\x1b[33m"
-#define COLOR_BLUE    "\x1b[34m"
-#define COLOR_RESET   "\x1b[0m"
+
+#define COLOR_RED    "\x1b[31m"
+#define COLOR_GREEN  "\x1b[32m"
+#define COLOR_ORANGE "\x1b[33m"
+#define COLOR_BLUE   "\x1b[34m"
+#define COLOR_RESET  "\x1b[0m"
 
 #define true  1
 #define false 0
+
+/******************************************************************************/
+/* Helper functions                                                           */
+/******************************************************************************/
 
 assignment create_assignment(int id, int month, int day, char *name, float earned_points, float total_points)
 {
@@ -23,7 +28,7 @@ assignment create_assignment(int id, int month, int day, char *name, float earne
    assignment.id                    = id;
    assignment.completion_date.month = month;
    assignment.completion_date.day   = day;
-   strcpy(assignment.name, name);
+   strncpy(assignment.name, name, sizeof(assignment.name));
    assignment.earned_points         = earned_points;
    assignment.total_points          = total_points;
 
@@ -100,63 +105,75 @@ assignment get_assignment()
    return assignment;
 }
 
-/* Remove leading and trailing spaces from a string                           */
+/* Remove leading and trailing spaces from a string. */
+/* Returns the pointer passed in. */
 char *trim_spaces(char *p_name) {
    char *start = p_name;
    char *end;
 
-   /* Skip leading spaces                                                     */
+   /* Skip leading spaces */
    while (isspace((unsigned char)*start))
    {
       start++;
    }
 
-   /* If all characters are spaces, make it an empty string                   */
+   /* If all characters are spaces, make it an empty string */
    if (*start == '\0') 
    {
       *p_name = '\0';
    }
    else
    {
-      /* Find the end of the string                                              */
+      /* Find the end of the string */
       end = start + strlen(start) - 1;
       while (end > start && isspace((unsigned char)*end))
       {
          end--;
       }
    
-      /* Create a new null terminator                                            */
+      /* Create a new null terminator */
       *(end + 1) = '\0';
    
-      /* Move nonspaces to the beginning of the string                           */
+      /* Move nonspaces to the beginning of the string */
       memmove(p_name, start, end - start + 2);
    }
 
    return p_name;
 }
 
+/******************************************************************************/
+/* Input functions                                                            */
+/******************************************************************************/
+/* Get char user option */
 void get_user_option(char *in)
 {
    char buffer[10];
+
    sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", in);
    *in = toupper(*in);
 }
 
+/* Get int from user. Returns whether an int was successfully read. */
 int get_int(int *in)
 {
-   char buffer[20];
+   char buffer[20]; /* Input buffer */
+
    return sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", in);
 }
 
+/* Get float from user. Returns whether a float was successfully read. */
 int get_float(float *in)
 {
-   char buffer[20];
+   char buffer[20]; /* Input buffer */
+
    return sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", in);
 }
 
+/* Get string from user */
 void get_string(char *in, int max_len)
 {
-   char buffer[150];
+   char buffer[150]; /* Input buffer */
+
    strncpy(in, trim_spaces(fgets(buffer, sizeof(buffer), stdin)), max_len - 1);
 }
 
@@ -222,9 +239,10 @@ void display_assignments(assignment *array_start, int number_elements)
 }
 
 /******************************************************************************/
+/* Menus                                                                      */
 /******************************************************************************/
-
-void manage_grades(char *assignments_file)
+/* Manage grades for a course */
+void manage_grades(const char *assignments_file)
 {
    char menu_selection;
    while (true)
@@ -284,9 +302,8 @@ void manage_grades(char *assignments_file)
    }
 }
 
-/******************************************************************************/
-/******************************************************************************/
-void list_assignments(char *assignments_file)
+/* Process filtering, sorting and printing assignments */
+void list_assignments(const char *assignments_file)
 {
    char list_selection; /* The list option from the user */
    char selected[] = {'\0', '\0', '\0', '\0'};
@@ -398,11 +415,242 @@ void list_assignments(char *assignments_file)
    free(p_filtered_assignments);
 }
 
+/* Edit an assignment */
+void edit_assignments(const char *assignments_file)
+{
+   char       user_choice;
+   char       continue_str;
+   char       new_name[31];
+   char       completion_status;
+   float      new_earned_points;
+   float      new_total_points;
+   date       new_completion_date;        
+   assignment editing_assignment;
+   assignment *assignment_array;
+   int        array_length;
+   int        id;
+   
+   assignment_array = get_file_assignments(assignments_file);
+   array_length     = count_assignments(assignments_file);
+
+   display_assignments(assignment_array, array_length);
+   
+   while (true)
+   {
+      printf("\nEnter the id of the assignment you want to edit (Enter 0 to cancel): ");
+      if (get_int(&id) && id >= 0 && id <= array_length)
+      {
+         if (id == 0) /* Cancel edit */
+         {
+            free(assignment_array);
+            return;
+         }
+         break;
+      }
+      printf("Invalid id.");
+   }
+   editing_assignment = get_assignment_by_id(id, assignment_array, array_length);
+
+   /* Jonathan's assignment tester function */
+   while (true)
+   {
+      printf(  "\nHow would you like to edit the assignment?");
+      printf("\n\n  A - Change the name");
+      printf(  "\n  B - Change the completion date");
+      printf(  "\n  C - Change the earned points");
+      printf(  "\n  D - Change the total points");
+      printf(  "\n  E - Change the completed status");
+      printf(  "\n  F - Display assignment");
+      printf(  "\n  G - Delete assignment");
+      printf(  "\n  H - Stop Editing");
+      printf("\n\n >> ");
+      get_user_option(&user_choice);
+      
+      char choice;
+      printf("\n");
+      switch (user_choice)
+      {
+      case 'A':
+         printf("Enter the new assignment name (Enter \"cancel\" to cancel): ");
+         get_string(new_name, sizeof(new_name));
+         if (strcmp(new_name, "cancel") != 0)
+         {
+            delete_assignment(assignments_file, editing_assignment.name);
+            edit_name(&editing_assignment, new_name);
+            save_file_assignment(assignments_file, editing_assignment);
+            printf("\nSuccess! The name was changed.");
+         }
+         break;
+      
+      case 'B':
+         printf("Enter the new assignment completion date: ");
+         while (true)
+         {
+            printf("    Enter the new month: ");
+            if (get_int(&new_completion_date.month))
+            {
+               if (new_completion_date.month > 0 && new_completion_date.month <= 12)
+                  break;
+               printf("    Invalid month: Expected between 1 and 12.\n");
+               continue;
+            }
+            printf("    Invalid number.\n");
+         }
+         int max_day = new_completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", new_completion_date.month) != NULL ? 30 : 31;
+         while (true)
+         {
+            printf("    Enter the new day: ");
+            if (get_int(&new_completion_date.day))
+            {
+               if (new_completion_date.day > 0 && new_completion_date.day <= max_day)
+                  break;
+               printf("    Invalid day: Expected between 1 and %d.\n", max_day);
+               continue;
+            }
+            printf("    Invalid number.\n");
+         }
+         edit_completion_date(&editing_assignment, new_completion_date);
+         break;
+      
+      case 'C':
+         while (true)
+         {
+            printf("Enter the new assignment earned points: ");
+            if (get_float(&new_earned_points))
+            {
+               if (new_earned_points >= 0)
+                  break;
+               printf("Earned points must be non-negative.\n");
+               continue;
+            }
+            printf("Invalid number.\n");
+         }
+         /* editing_assignment = Jonathan's getter function */
+         editing_assignment.earned_points = new_earned_points;
+         if (!editing_assignment.completed)
+            editing_assignment.completed = true;
+         break;
+      
+      case 'D':
+         while (true)
+         {
+            printf("Enter the new assignment total points: ");
+            if (get_float(&new_total_points))
+            {
+               if (new_total_points > 0.0f)
+                  break;
+               printf("Total points must be greater than 0.\n");
+               continue;
+            }
+            printf("    Invalid number.\n");
+         }
+         /* editing_assignment = Jonathan's getter function */
+         edit_total_points(&editing_assignment, new_total_points);
+         break;
+      
+      case 'E':
+         do
+         {
+            printf("Has this assignment been completed? (Y/N): ");
+            get_user_option(&completion_status);
+            
+            switch (completion_status)
+            {
+            case 'Y':
+               editing_assignment.completed = true;
+               break;
+            
+            case 'N':
+               editing_assignment.completed = false;
+               editing_assignment.earned_points = 0.0f;
+               break;
+            
+            default:
+               printf("Invalid: Please enter either \"Y\" or \"N\".");
+            }
+         }
+         while(strchr("YN", completion_status) == NULL);
+         break;
+      
+      case 'F':
+         display_assignments(&editing_assignment, 1);
+         break;
+      
+      case 'G':
+         do
+         {
+            printf("Are you sure you want to delete the assignment? (Y/N): ");
+            get_user_option(&choice);
+
+            switch (choice)
+            {
+            case 'Y':
+               delete_assignment(assignments_file, editing_assignment.name);
+               printf("\nAssignment deleted successfully.\n");
+               free(assignment_array);
+               return;
+   
+            case 'N':
+               printf("\nDeletion canceled\n");
+               break;
+            
+            default:
+               printf("Invalid: Please enter either \"Y\" or \"N\".");
+            }
+         }
+         while (strchr("YN", choice) == NULL);
+         break;
+      
+      case 'H':
+         return; /* Exit assignment editing menu */
+         
+      default:
+         printf("\nInvalid menu option.\n");
+         continue;
+      }
+      if (strchr("AG", user_choice) == NULL) /* Renaming and deleting manage saving differently */
+      {
+         delete_assignment(assignments_file, editing_assignment.name);
+         save_file_assignment(assignments_file, editing_assignment);
+      }
+
+      if (user_choice != 'F') /* Don't redisplay assignment after it was displayed */
+      {
+         /* Display the edited assignment for the user to see changes */
+         printf("\n");
+         display_assignments(&editing_assignment, 1);
+      }
+
+      do
+      {
+         printf(  "\nDo you want to continue editing or return to manage grades?");
+         printf("\n\n  A - Continue editing");
+         printf(  "\n  B - Return to manage grades");
+         printf("\n\n >> ");
+         get_user_option(&continue_str);
+         switch (continue_str)
+         {
+         case 'A':
+            break;
+         
+         case 'B':
+            free(assignment_array);
+            return; /* Exit assignment editing menu */
+         
+         default:
+            printf("\nInvalid menu option.\n");
+         }
+      }
+      while (continue_str != 'A');
+   }
+}
+
 /******************************************************************************/
 /* Assignment file management functions                                       */
 /******************************************************************************/
 /* Save a new assignment to the file. Returns whether the save was successful.*/
-int save_file_assignment(char *assignments_file, assignment new_assignment)
+int save_file_assignment(const const char *assignments_file,
+                               assignment new_assignment)
 {
    FILE *asgmt_file;  /* Points to assignments save file                      */
    int  save_success; /* Tells if the data was successfully added to the file */
@@ -424,7 +672,7 @@ int save_file_assignment(char *assignments_file, assignment new_assignment)
 }
 
 /* Get the number of assignments being stored in the file                     */
-int count_assignments(char *assignments_file)
+int count_assignments(const char *assignments_file)
 {
    FILE *asgmt_file;        /* Points to assignments save file                */
    long file_size;          /* Length of the save file                        */
@@ -451,7 +699,7 @@ int count_assignments(char *assignments_file)
 }
 
 /* Returns a pointer to a new array containing all assignments from the file  */
-assignment *get_file_assignments(char *assignments_file)
+assignment *get_file_assignments(const char *assignments_file)
 {
    FILE       *asgmt_file;        /* Points to assignments save file          */
    int        number_assignments; /* Number of assignments in the file        */
@@ -487,7 +735,7 @@ assignment *get_file_assignments(char *assignments_file)
 
 /* Delete an assignment of a given name from the file. Returns whether the    */
 /* deletion was successful.                                                   */
-int delete_assignment(char *assignments_file, char *p_assignment_name)
+int delete_assignment(const char *assignments_file, const char *p_assignment_name)
 {
    FILE       *asgmt_file;        /* Points to assignments save file          */
    FILE       *temp_asgmt_file;   /* Temporary assignment file                */
@@ -696,7 +944,7 @@ float get_target_grade()
 }
 
 /* Calculate the number of points needed to achieve the target grade          */
-void calculate_points_needed(char *assignments_file)
+void calculate_points_needed(const char *assignments_file)
 {
    char  menu_selection;    /* Any of the user's menu selections              */
    int   asgmt_id;          /* ID of the assignment in question               */
@@ -926,237 +1174,11 @@ float calculate_uncompleted_points(assignment *p_assignments, int num_assignment
    return uncompleted_points;
 }
 
+/******************************************************************************/
+/* Assignment editing functions                                               */
+/******************************************************************************/
 
-void edit_assignments(char *assignments_file)
-{
-   char       user_choice;
-   char       continue_str;
-   char       new_name[31];
-   char       completion_status;
-   float      new_earned_points;
-   float      new_total_points;
-   date       new_completion_date;        
-   assignment editing_assignment;
-   assignment *assignment_array;
-   int        array_length;
-   int        id;
-   
-   assignment_array = get_file_assignments(assignments_file);
-   array_length     = count_assignments(assignments_file);
-
-   display_assignments(assignment_array, array_length);
-   
-   while (true)
-   {
-      printf("\nEnter the id of the assignment you want to edit (Enter 0 to cancel): ");
-      if (get_int(&id) && id >= 0 && id <= array_length)
-      {
-         if (id == 0) /* Cancel edit */
-         {
-            free(assignment_array);
-            return;
-         }
-         break;
-      }
-      printf("Invalid id.");
-   }
-   editing_assignment = get_assignment_by_id(id, assignment_array, array_length);
-
-   /* Jonathan's assignment tester function */
-   while (true)
-   {
-      printf(  "\nHow would you like to edit the assignment?");
-      printf("\n\n  A - Change the name");
-      printf(  "\n  B - Change the completion date");
-      printf(  "\n  C - Change the earned points");
-      printf(  "\n  D - Change the total points");
-      printf(  "\n  E - Change the completed status");
-      printf(  "\n  F - Display assignment");
-      printf(  "\n  G - Delete assignment");
-      printf(  "\n  H - Stop Editing");
-      printf("\n\n >> ");
-      get_user_option(&user_choice);
-      
-      char choice;
-      printf("\n");
-      switch (user_choice)
-      {
-      case 'A':
-         printf("Enter the new assignment name (Enter \"cancel\" to cancel): ");
-         get_string(new_name, sizeof(new_name));
-         if (strcmp(new_name, "cancel") != 0)
-         {
-            delete_assignment(assignments_file, editing_assignment.name);
-            edit_name(&editing_assignment, new_name);
-            save_file_assignment(assignments_file, editing_assignment);
-            printf("\nSuccess! The name was changed.");
-         }
-         break;
-      
-      case 'B':
-         printf("Enter the new assignment completion date: ");
-         while (true)
-         {
-            printf("    Enter the new month: ");
-            if (get_int(&new_completion_date.month))
-            {
-               if (new_completion_date.month > 0 && new_completion_date.month <= 12)
-                  break;
-               printf("    Invalid month: Expected between 1 and 12.\n");
-               continue;
-            }
-            printf("    Invalid number.\n");
-         }
-         int max_day = new_completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", new_completion_date.month) != NULL ? 30 : 31;
-         while (true)
-         {
-            printf("    Enter the new day: ");
-            if (get_int(&new_completion_date.day))
-            {
-               if (new_completion_date.day > 0 && new_completion_date.day <= max_day)
-                  break;
-               printf("    Invalid day: Expected between 1 and %d.\n", max_day);
-               continue;
-            }
-            printf("    Invalid number.\n");
-         }
-         edit_completion_date(&editing_assignment, new_completion_date);
-         break;
-      
-      case 'C':
-         while (true)
-         {
-            printf("Enter the new assignment earned points: ");
-            if (get_float(&new_earned_points))
-            {
-               if (new_earned_points >= 0)
-                  break;
-               printf("Earned points must be non-negative.\n");
-               continue;
-            }
-            printf("Invalid number.\n");
-         }
-         /* editing_assignment = Jonathan's getter function */
-         editing_assignment.earned_points = new_earned_points;
-         if (!editing_assignment.completed)
-            editing_assignment.completed = true;
-         break;
-      
-      case 'D':
-         while (true)
-         {
-            printf("Enter the new assignment total points: ");
-            if (get_float(&new_total_points))
-            {
-               if (new_total_points > 0.0f)
-                  break;
-               printf("Total points must be greater than 0.\n");
-               continue;
-            }
-            printf("    Invalid number.\n");
-         }
-         /* editing_assignment = Jonathan's getter function */
-         edit_total_points(&editing_assignment, new_total_points);
-         break;
-      
-      case 'E':
-         do
-         {
-            printf("Has this assignment been completed? (Y/N): ");
-            get_user_option(&completion_status);
-            
-            switch (completion_status)
-            {
-            case 'Y':
-               editing_assignment.completed = true;
-               break;
-            
-            case 'N':
-               editing_assignment.completed = false;
-               editing_assignment.earned_points = 0.0f;
-               break;
-            
-            default:
-               printf("Invalid: Please enter either \"Y\" or \"N\".");
-            }
-         }
-         while(strchr("YN", completion_status) == NULL);
-         break;
-      
-      case 'F':
-         display_assignments(&editing_assignment, 1);
-         break;
-      
-      case 'G':
-         do
-         {
-            printf("Are you sure you want to delete the assignment? (Y/N): ");
-            get_user_option(&choice);
-
-            switch (choice)
-            {
-            case 'Y':
-               delete_assignment(assignments_file, editing_assignment.name);
-               printf("\nAssignment deleted successfully.\n");
-               free(assignment_array);
-               return;
-   
-            case 'N':
-               printf("\nDeletion canceled\n");
-               break;
-            
-            default:
-               printf("Invalid: Please enter either \"Y\" or \"N\".");
-            }
-         }
-         while (strchr("YN", choice) == NULL);
-         break;
-      
-      case 'H':
-         return; /* Exit assignment editing menu */
-         
-      default:
-         printf("\nInvalid menu option.\n");
-         continue;
-      }
-      if (strchr("AG", user_choice) == NULL) /* Renaming and deleting manage saving differently */
-      {
-         delete_assignment(assignments_file, editing_assignment.name);
-         save_file_assignment(assignments_file, editing_assignment);
-      }
-
-      if (user_choice != 'F') /* Don't redisplay assignment after it was displayed */
-      {
-         /* Display the edited assignment for the user to see changes */
-         printf("\n");
-         display_assignments(&editing_assignment, 1);
-      }
-
-      do
-      {
-         printf(  "\nDo you want to continue editing or return to manage grades?");
-         printf("\n\n  A - Continue editing");
-         printf(  "\n  B - Return to manage grades");
-         printf("\n\n >> ");
-         get_user_option(&continue_str);
-         switch (continue_str)
-         {
-         case 'A':
-            break;
-         
-         case 'B':
-            free(assignment_array);
-            return; /* Exit assignment editing menu */
-         
-         default:
-            printf("\nInvalid menu option.\n");
-         }
-      }
-      while (continue_str != 'A');
-   }
-}
-
-void edit_name(assignment *p_edit_assignment, char new_name[])
+void edit_name(assignment *p_edit_assignment, const char *new_name)
 {
    /* Change the assigment's name. */
    strncpy(p_edit_assignment->name, new_name, sizeof(p_edit_assignment->name) - 1);
@@ -1186,12 +1208,12 @@ void edit_total_points(assignment *p_edit_assignment, float new_total_points)
    return;
 }
 
-void delete_assignments(assignment *p_edit_assignment)
+void delete_assignments(assignment *p_edit_assignment, int length)
 {
    /* Call Jonathan's remove function without returning the assignment. */
    if (p_edit_assignment == NULL)
       return;
-   memset(p_edit_assignment, 0, sizeof(*p_edit_assignment));
+   memset(p_edit_assignment, 0, length);
 }
 
 /******************************************************************************/
@@ -1360,7 +1382,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
    return p_filtered_assignment_array;
 }
 
-void calculate_current_grade(char *assignments_file)
+void calculate_current_grade(const char *assignments_file)
 {
    int number_assignments;
    assignment *assignment_array;

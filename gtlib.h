@@ -41,91 +41,105 @@ typedef int (*compare_function)(assignment*, assignment*);
 /******************************************************************************/
 /* Helper functions                                                           */
 /******************************************************************************/
-assignment create_assignment(int id, int month, int day, char *name, float earned_points, float total_points);
+assignment create_assignment(  int id,
+                               int month,
+                               int day,
+                              char *name,
+                             float earned_points,
+                             float total_points);
    /* Create an assignment */
-char       *trim_spaces     (char *p_name);
+char       *trim_spaces     ( char *p_name);
    /* Trim leading and trailing spaces from a string                          */
 
 /******************************************************************************/
 /* Input functions                                                            */
 /******************************************************************************/
-void get_user_option(char *in);
+void get_user_option( char *in);
    /* Get char user option */
-int get_int(int *in);
+int  get_int        (  int *in);
    /* Get int from user */
-int get_float(float *in);
+int  get_float      (float *in);
    /* Get float from user */
-void get_string(char *in, int max_len);
+void get_string     ( char *in, int max_len);
    /* Get string from user */
 
 /******************************************************************************/
 /******************************************************************************/
 assignment get_assignment     ();
-
+   /* Get assignment from user */
 void       display_assignments(assignment *array_start, int number_elements);
+   /* Display a table of the assignemnts */
 
 /******************************************************************************/
+/* Menus                                                                      */
 /******************************************************************************/
-void manage_grades(char *assignments_file);
+void manage_grades   (const char *assignments_file);
    /* Manage grades for a course */
-
-/******************************************************************************/
-/******************************************************************************/
-void list_assignments(char *assignments_file);
+void list_assignments(const char *assignments_file);
    /* Process filtering, sorting and printing assignments */
+void edit_assignments(const char *assignments_file);
+   /* Edit an assignment */
 
 /******************************************************************************/
 /* Save file management functions                                             */
 /******************************************************************************/
-int save_file_assignment (char *assignments_file, assignment new_assignment);
-   /* Save a new assignment to the file                                       */
-int count_assignments(char *assignments_file);
-   /* Get the number of assignments saved in the file                         */
-assignment *get_file_assignments(char *assignments_file);
-   /* Get a pointer to an array of assignments from the file                  */
-int delete_assignment(char *assignments_file, char *p_assignment_name);
-   /* Delete the assignment with the given name from the file                 */
+int        save_file_assignment (const char *assignments_file,
+                                 assignment new_assignment);
+   /* Save a new assignment to the file */
+int        count_assignments    (const char *assignments_file);
+   /* Get the number of assignments saved in the file */
+assignment *get_file_assignments(const char *assignments_file);
+   /* Get a pointer to an array of assignments from the file */
+int        delete_assignment    (const char *assignments_file,
+                                 const char *p_assignment_name);
+   /* Delete the assignment with the given name from the file */
 
 /******************************************************************************/
 /* Course file management functions                                           */
 /******************************************************************************/
-int count_courses();
-   /* Get the number of courses in the save file                              */
-course *get_courses();
-   /* Get the list of courses from the file                                   */
-void save_courses(course *p_courses, int number_courses);
-   /* Save the list of courses to the file                                    */
+int    count_courses();
+   /* Get the number of courses in the save file */
+course *get_courses ();
+   /* Get the list of courses from the file */
+void   save_courses (course *p_courses, int number_courses);
+   /* Save the list of courses to the file */
 
 /******************************************************************************/
 /* Target grade management functions                                          */
 /******************************************************************************/
-int set_target_grade();
-   /* Save the user's target class grade                                      */
-float get_target_grade();
-   /* Get the user's target grade percentage                                  */
-void calculate_points_needed(char *assignments_file);
-   /* Calculate how many points are needed to achieve the target grade        */
-assignment get_assignment_by_id(int id, assignment *p_assignments, int num_assignments);
-   /* Finds the assignment with a given ID                                    */
-float get_all_points_received(assignment *p_assignments, int num_assignments);
-   /* Get the total number of points received so far in the class             */
-float get_all_points_possible(assignment *p_assignments, int num_assignments);
-   /* Get the total number of points possible so far in the class             */
-float calculate_uncompleted_points(assignment *p_assignments, int num_assignments);
-   /* Get the number of points available in uncompleted assignments           */
+int        set_target_grade            ();
+   /* Save the user's target class grade */
+float      get_target_grade            ();
+   /* Get the user's target grade percentage */
+void       calculate_points_needed     (const char *assignments_file);
+   /* Calculate how many points are needed to achieve the target grade */
+assignment get_assignment_by_id        (       int id,
+                                        assignment *p_assignments, 
+                                               int num_assignments);
+   /* Finds the assignment with a given ID */
+float      get_all_points_received     (assignment *p_assignments,
+                                               int num_assignments);
+   /* Get the total number of points received so far in the class */
+float      get_all_points_possible     (assignment *p_assignments,
+                                               int num_assignments);
+   /* Get the total number of points possible so far in the class */
+float      calculate_uncompleted_points(assignment *p_assignments,
+                                               int num_assignments);
+   /* Get the number of points available in uncompleted assignments */
 
-
-void edit_assignments(char *assignments_file);
-
-void edit_name(assignment *p_edit_assignment, char new_name[]);
-
+/******************************************************************************/
+/* Assignment editing functions                                               */
+/******************************************************************************/
+void edit_name           (assignment *p_edit_assignment, const char *new_name);
+   /* Edit assignment name */
 void edit_completion_date(assignment *p_edit_assignment, date new_date);
-
-void edit_earned_points(assignment *p_edit_assignment, float new_earned_points);
-
-void edit_total_points(assignment *p_edit_assignment, float new_total_points);
-
-void delete_assignments(assignment *p_edit_assignment);
+   /* Edit assignment completion date */
+void edit_earned_points  (assignment *p_edit_assignment, float new_earned_points);
+   /* Edit assignment earned points */
+void edit_total_points   (assignment *p_edit_assignment, float new_total_points);
+   /* Edit assignment total points */
+void delete_assignments  (assignment *p_edit_assignment, int length);
+   /* Delete assignments in array */
 
 /******************************************************************************/
 /* Sorting functions                                                          */
@@ -153,8 +167,8 @@ int gradepcmp    (assignment *p_assignment1, assignment *p_assignment2);
 /******************************************************************************/
 /* Calculate current grade                                                    */
 /******************************************************************************/
-void calculate_current_grade(char *assignments_file);
-/* calculate the average of current grade */
+void calculate_current_grade(const char *assignments_file);
+   /* calculate the average of current grade */
 
 assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete, int *filtered_count);
    /* Filter based on grade completion */
