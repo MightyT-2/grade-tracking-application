@@ -26,7 +26,7 @@ int main()
       switch (menu_selection)
       {
       case 'A':
-
+         create_course();
          break;
 
       case 'B':
