@@ -1411,3 +1411,60 @@ void calculate_current_grade(char *assignments_file)
 
    return;
 }
+
+void create_course()
+{
+   course new_course;
+   course *p_courses;
+   char   confirm_save;
+   int    input_valid = 0;
+   int    course_count;
+
+   printf("\n\nPlease enter the following information:");
+
+   printf("\n  Course Name: ");
+   get_string(new_course.course_name, sizeof(new_course.course_name));
+
+   printf("  Instructor: ");
+   get_string(new_course.instructor, sizeof(new_course.instructor));
+
+   printf("  Course Number: ");
+   get_string(new_course.course_number, sizeof(new_course.course_number));
+
+      /* Print Assignment Here */
+
+   /* Get save or discard choice */
+   while (input_valid == 0)
+   {
+      printf("\nDo you want to save this course to your courses list? (Y/N): ");
+      get_user_option(&confirm_save);
+
+      if (strchr("YN", confirm_save) != NULL)
+      {
+         input_valid = 1;
+      }
+      else
+      {
+         printf("Invalid: Please enter either \"Y\" or \"N\".\n");
+      }
+   }
+
+   /* Save or discard depending on user selection */
+   if (confirm_save == 'Y')
+   {
+      p_courses    = get_courses();
+      course_count = count_courses();
+      p_courses    = realloc(p_courses, (course_count + 1) * sizeof(course));
+
+      p_courses[course_count] = new_course;
+      course_count++;
+
+      save_courses(p_courses, course_count);
+
+      printf("\nCourse saved!");
+   }
+   else
+   {
+      printf("\nNew course has been discarded.");
+   }
+}

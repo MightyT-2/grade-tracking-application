@@ -159,4 +159,7 @@ void calculate_current_grade(char *assignments_file);
 assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete, int *filtered_count);
    /* Filter based on grade completion */
    
+
+void create_course();
+   /* Uses promts to create a new course and produces the finished course */
 #endif
