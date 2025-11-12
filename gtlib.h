@@ -95,6 +95,8 @@ course *get_courses();
    /* Get the list of courses from the file                                   */
 void save_courses(course *p_courses, int number_courses);
    /* Save the list of courses to the file                                    */
+course *get_course_by_id(course *p_course_list, int num_courses, int id);
+   /* Get a pointer to the course of a given id in a list of courses          */
 
 /******************************************************************************/
 /* Target grade management functions                                          */

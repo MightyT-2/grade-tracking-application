@@ -649,6 +649,22 @@ void save_courses(course *p_course_list, int number_courses)
    return;
 }
 
+/* Get a pointer to the course with a given id in a list with the given id    */
+course *get_course_by_id(course *p_course_list, int num_courses, int target_id)
+{
+   course *p_course; /* Points to each course in the course list              */
+
+   for (p_course = p_course_list; (p_course - p_course_list) < num_courses; 
+                                                                     p_course++)
+   {
+      if (p_course->id == target_id)
+      {
+         return p_course;
+      }
+   }
+   return NULL;
+}
+
 
 /******************************************************************************/
 /* Target grade management functions                                          */
