@@ -35,76 +35,6 @@ assignment create_assignment(int id, int month, int day, char *name, float earne
    return assignment;
 }
 
-assignment get_assignment()
-{
-   assignment assignment; /* Local assignment variable */
-
-   /* Prompt the user for the assignment name */
-   printf("\nPlease enter the following information:\n");
-   printf("    Assignment Name: ");
-   get_string(assignment.name, sizeof(assignment.name));
-
-   /* Prompt and receive the completion month number */
-   while (true)
-   {
-      printf("    Month of Completion Date (number, not name): ");
-      if (get_int(&assignment.completion_date.month))
-      {
-         if (assignment.completion_date.month > 0 && assignment.completion_date.month <= 12)
-            break;
-         printf("    Invalid month: Expected between 1 and 12.\n");
-         continue;
-      }
-      printf("    Invalid number.\n");
-   }
-
-   /* Prompt and receive the completion day number */
-   int max_day = assignment.completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", assignment.completion_date.month) != NULL ? 30 : 31;
-   while (true)
-   {
-      printf("    Day of Completion Date: ");
-      if (get_int(&assignment.completion_date.day))
-      {
-         if (assignment.completion_date.day > 0 && assignment.completion_date.day <= max_day)
-            break;
-         printf("    Invalid day: Expected between 1 and %d.\n", max_day);
-         continue;
-      }
-      printf("    Invalid number.\n");
-   }
-
-   /* Prompt and receive the assignment value in points */
-   while (true)
-   {
-      printf("    Total Points of the Assignment: ");
-      if (get_float(&assignment.total_points))
-      {
-         if (assignment.total_points > 0.0f)
-            break;
-         printf("    Total points must be greater than 0.\n");
-         continue;
-      }
-      printf("    Invalid number.\n");
-   }
-
-   /* Prompt and receive the points earned on the assignment */
-   while (true)
-   {
-      printf("    Points Earned on the Assignment (negative if uncompleted): ");
-      if (get_float(&assignment.earned_points))
-         break;
-      printf("    Invalid number.\n");
-   }
-
-   /* Mark whether the assignment was completed */
-   assignment.completed = assignment.earned_points >= 0;
-   if (!assignment.completed)
-      assignment.earned_points = 0.0f;
-
-   /* Return the assignment to the calling function */
-   return assignment;
-}
-
 /* Remove leading and trailing spaces from a string. */
 /* Returns the pointer passed in. */
 char *trim_spaces(char *p_name) {
@@ -175,6 +105,80 @@ char *get_string(char *in, int max_len)
    char buffer[150]; /* Input buffer */
 
    return strncpy(in, trim_spaces(fgets(buffer, sizeof(buffer), stdin)), max_len - 1);
+}
+
+/******************************************************************************/
+/* Data retrieval and display                                                 */
+/******************************************************************************/
+
+assignment get_assignment()
+{
+   assignment assignment; /* Local assignment variable */
+
+   /* Prompt the user for the assignment name */
+   printf("\nPlease enter the following information:\n");
+   printf("    Assignment Name: ");
+   get_string(assignment.name, sizeof(assignment.name));
+
+   /* Prompt and receive the completion month number */
+   while (true)
+   {
+      printf("    Month of Completion Date (number, not name): ");
+      if (get_int(&assignment.completion_date.month))
+      {
+         if (assignment.completion_date.month > 0 && assignment.completion_date.month <= 12)
+            break;
+         printf("    Invalid month: Expected between 1 and 12.\n");
+         continue;
+      }
+      printf("    Invalid number.\n");
+   }
+
+   /* Prompt and receive the completion day number */
+   int max_day = assignment.completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", assignment.completion_date.month) != NULL ? 30 : 31;
+   while (true)
+   {
+      printf("    Day of Completion Date: ");
+      if (get_int(&assignment.completion_date.day))
+      {
+         if (assignment.completion_date.day > 0 && assignment.completion_date.day <= max_day)
+            break;
+         printf("    Invalid day: Expected between 1 and %d.\n", max_day);
+         continue;
+      }
+      printf("    Invalid number.\n");
+   }
+
+   /* Prompt and receive the assignment value in points */
+   while (true)
+   {
+      printf("    Total Points of the Assignment: ");
+      if (get_float(&assignment.total_points))
+      {
+         if (assignment.total_points > 0.0f)
+            break;
+         printf("    Total points must be greater than 0.\n");
+         continue;
+      }
+      printf("    Invalid number.\n");
+   }
+
+   /* Prompt and receive the points earned on the assignment */
+   while (true)
+   {
+      printf("    Points Earned on the Assignment (negative if uncompleted): ");
+      if (get_float(&assignment.earned_points))
+         break;
+      printf("    Invalid number.\n");
+   }
+
+   /* Mark whether the assignment was completed */
+   assignment.completed = assignment.earned_points >= 0;
+   if (!assignment.completed)
+      assignment.earned_points = 0.0f;
+
+   /* Return the assignment to the calling function */
+   return assignment;
 }
 
 void display_assignments(assignment *p_assignments, int number_elements)
@@ -1388,6 +1392,10 @@ int gradepcmp(assignment *p_assignment1, assignment *p_assignment2)
    /* Compare grade percent */
    return grade1 < grade2 ? -1 : grade1 > grade2 ? 1 : 0;
 }
+
+/******************************************************************************/
+/* Calculate current grade                                                    */
+/******************************************************************************/
 
 void calculate_current_grade(const char *p_assignments_filename)
 {

@@ -45,7 +45,7 @@ assignment create_assignment( int id,      int month,          int day,
                              char *name, float earned_points,float total_points);
    /* Create an assignment */
 char       *trim_spaces     (char *p_name);
-   /* Trim leading and trailing spaces from a string                          */
+   /* Trim leading and trailing spaces from a string */
 
 /******************************************************************************/
 /* Input functions                                                            */
@@ -172,7 +172,7 @@ int pointvaluecmp(assignment *p_assignment1, assignment *p_assignment2);
    /* Compare assignments by total point value */
 int gradepcmp    (assignment *p_assignment1, assignment *p_assignment2);
    /* Compare assignments by grade percent */
-   
+
 /******************************************************************************/
 /* Calculate current grade                                                    */
 /******************************************************************************/
