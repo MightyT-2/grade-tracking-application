@@ -169,15 +169,15 @@ int get_float(float *in)
    return sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", in);
 }
 
-/* Get string from user */
-void get_string(char *in, int max_len)
+/* Get string from user. Returns the passed in string. */
+char *get_string(char *in, int max_len)
 {
    char buffer[150]; /* Input buffer */
 
-   strncpy(in, trim_spaces(fgets(buffer, sizeof(buffer), stdin)), max_len - 1);
+   return strncpy(in, trim_spaces(fgets(buffer, sizeof(buffer), stdin)), max_len - 1);
 }
 
-void display_assignments(assignment *array_start, int number_elements)
+void display_assignments(assignment *p_array_start, int number_elements)
 {
    assignment *p_assignment;   /* Assignment being printed */
    char        *completed;     /* String indicating completion status */
@@ -190,7 +190,7 @@ void display_assignments(assignment *array_start, int number_elements)
    printf("\n║ ID ║ Date  ║ Name                           ║ Grade                   ║ Completed ║");
    printf("\n╠════╬═══════╬════════════════════════════════╬═════════════════════════╬═══════════╣");
 
-   for (p_assignment = array_start; p_assignment - array_start < number_elements; p_assignment++)
+   for (p_assignment = p_array_start; p_assignment - p_array_start < number_elements; p_assignment++)
    {
       /* Assign IDs before displaying */
       p_assignment->id = current_id++;
@@ -242,7 +242,7 @@ void display_assignments(assignment *array_start, int number_elements)
 /* Menus                                                                      */
 /******************************************************************************/
 /* Manage grades for a course */
-void manage_grades(const char *assignments_file)
+void manage_grades(const char *p_assignments_filename)
 {
    char menu_selection;
    while (true)
@@ -262,35 +262,34 @@ void manage_grades(const char *assignments_file)
       {
       case 'A':
          /* Prompt and receive assignment name and values */
-         save_file_assignment(assignments_file, get_assignment());
+         save_file_assignment(p_assignments_filename, get_assignment());
          printf("\nYay! It saved!");
          printf("\n\n");
          break;
 
       case 'B':
          /* Edit an existing assignment */
-         edit_assignments(assignments_file);
+         edit_assignments(p_assignments_filename);
          break;
 
       case 'C':
          /* List assignments menu */
-         list_assignments(assignments_file);
+         list_assignments(p_assignments_filename);
          break;
 
       case 'D':
-         calculate_current_grade(assignments_file);
+         calculate_current_grade(p_assignments_filename);
          break;
 
       case 'E':
-         /* Set the target grade for the class                             */
+         /* Set the target grade for the class */
          set_target_grade();
          printf("Target grade is now set to %.2f%%\n", get_target_grade());
          break;
 
       case 'F':
-         /* Determine how many points are necessary to achieve the target  */
-         /* grade                                                          */
-         calculate_points_needed(assignments_file);
+         /* Determine how many points are necessary to achieve the target grade */
+         calculate_points_needed(p_assignments_filename);
          break; 
 
       case 'G':
@@ -303,7 +302,7 @@ void manage_grades(const char *assignments_file)
 }
 
 /* Process filtering, sorting and printing assignments */
-void list_assignments(const char *assignments_file)
+void list_assignments(const char *p_assignments_filename)
 {
    char list_selection; /* The list option from the user */
    char selected[] = {'\0', '\0', '\0', '\0'};
@@ -314,14 +313,14 @@ void list_assignments(const char *assignments_file)
    int num_assignments;
    int num_filtered_assignments = 0;
 
-   if (count_assignments(assignments_file) < 1)
+   if (count_assignments(p_assignments_filename) < 1)
    {
       printf("\nYou have no saved assignments.\n");
       return;
    }
    
-   p_assignments = get_file_assignments(assignments_file);
-   num_assignments = count_assignments(assignments_file);
+   p_assignments = get_file_assignments(p_assignments_filename);
+   num_assignments = count_assignments(p_assignments_filename);
    do
    {
       printf("\n\nHow would you like to filter the assignments?");
@@ -416,7 +415,7 @@ void list_assignments(const char *assignments_file)
 }
 
 /* Edit an assignment */
-void edit_assignments(const char *assignments_file)
+void edit_assignments(const char *p_assignments_filename)
 {
    char       user_choice;
    char       continue_str;
@@ -430,8 +429,8 @@ void edit_assignments(const char *assignments_file)
    int        array_length;
    int        id;
    
-   assignment_array = get_file_assignments(assignments_file);
-   array_length     = count_assignments(assignments_file);
+   assignment_array = get_file_assignments(p_assignments_filename);
+   array_length     = count_assignments(p_assignments_filename);
 
    display_assignments(assignment_array, array_length);
    
@@ -475,9 +474,9 @@ void edit_assignments(const char *assignments_file)
          get_string(new_name, sizeof(new_name));
          if (strcmp(new_name, "cancel") != 0)
          {
-            delete_assignment(assignments_file, editing_assignment.name);
+            delete_assignment(p_assignments_filename, editing_assignment.name);
             edit_name(&editing_assignment, new_name);
-            save_file_assignment(assignments_file, editing_assignment);
+            save_file_assignment(p_assignments_filename, editing_assignment);
             printf("\nSuccess! The name was changed.");
          }
          break;
@@ -585,7 +584,7 @@ void edit_assignments(const char *assignments_file)
             switch (choice)
             {
             case 'Y':
-               delete_assignment(assignments_file, editing_assignment.name);
+               delete_assignment(p_assignments_filename, editing_assignment.name);
                printf("\nAssignment deleted successfully.\n");
                free(assignment_array);
                return;
@@ -610,8 +609,8 @@ void edit_assignments(const char *assignments_file)
       }
       if (strchr("AG", user_choice) == NULL) /* Renaming and deleting manage saving differently */
       {
-         delete_assignment(assignments_file, editing_assignment.name);
-         save_file_assignment(assignments_file, editing_assignment);
+         delete_assignment(p_assignments_filename, editing_assignment.name);
+         save_file_assignment(p_assignments_filename, editing_assignment);
       }
 
       if (user_choice != 'F') /* Don't redisplay assignment after it was displayed */
@@ -621,14 +620,14 @@ void edit_assignments(const char *assignments_file)
          display_assignments(&editing_assignment, 1);
       }
 
-      do
+      while (true)
       {
          printf(  "\nDo you want to continue editing or return to manage grades?");
          printf("\n\n  A - Continue editing");
          printf(  "\n  B - Return to manage grades");
          printf("\n\n >> ");
-         get_user_option(&continue_str);
-         switch (continue_str)
+         get_user_option(&user_choice);
+         switch (user_choice)
          {
          case 'A':
             break;
@@ -639,9 +638,10 @@ void edit_assignments(const char *assignments_file)
          
          default:
             printf("\nInvalid menu option.\n");
+            continue;
          }
+         break;
       }
-      while (continue_str != 'A');
    }
 }
 
@@ -649,17 +649,17 @@ void edit_assignments(const char *assignments_file)
 /* Assignment file management functions                                       */
 /******************************************************************************/
 /* Save a new assignment to the file. Returns whether the save was successful.*/
-int save_file_assignment(const const char *assignments_file,
+int save_file_assignment(const const char *p_assignments_filename,
                                assignment new_assignment)
 {
    FILE *asgmt_file;  /* Points to assignments save file                      */
    int  save_success; /* Tells if the data was successfully added to the file */
    
    /* Open the assignments save file in append mode */
-   asgmt_file = fopen(assignments_file, "ab");
+   asgmt_file = fopen(p_assignments_filename, "ab");
    if (asgmt_file == NULL)
    {
-      printf("\n\nERROR: Error writing to %s. Program aborting.", assignments_file);
+      printf("\n\nERROR: Error writing to %s. Program aborting.", p_assignments_filename);
       exit  (EXIT_FAILURE);
    }
 
@@ -672,14 +672,14 @@ int save_file_assignment(const const char *assignments_file,
 }
 
 /* Get the number of assignments being stored in the file                     */
-int count_assignments(const char *assignments_file)
+int count_assignments(const char *p_assignments_filename)
 {
    FILE *asgmt_file;        /* Points to assignments save file                */
    long file_size;          /* Length of the save file                        */
    int  number_assignments; /* Number of assignments in the file              */
 
    /* Open the assignments save file in read mode */
-   if ((asgmt_file = fopen(assignments_file, "rb")) == NULL)
+   if ((asgmt_file = fopen(p_assignments_filename, "rb")) == NULL)
       return 0;
 
    /* Count the number of assignments */
@@ -699,13 +699,13 @@ int count_assignments(const char *assignments_file)
 }
 
 /* Returns a pointer to a new array containing all assignments from the file  */
-assignment *get_file_assignments(const char *assignments_file)
+assignment *get_file_assignments(const char *p_assignments_filename)
 {
    FILE       *asgmt_file;        /* Points to assignments save file          */
    int        number_assignments; /* Number of assignments in the file        */
    assignment *p_assignments;     /* Points to the list of assignments        */
 
-   number_assignments = count_assignments(assignments_file);
+   number_assignments = count_assignments(p_assignments_filename);
 
    if (number_assignments == 0)
    {
@@ -722,10 +722,10 @@ assignment *get_file_assignments(const char *assignments_file)
    }
 
    /* Load the data from the file into the assignments list                   */
-   asgmt_file = fopen(assignments_file, "rb");
+   asgmt_file = fopen(p_assignments_filename, "rb");
    if (asgmt_file == NULL)
    {
-      printf("\n\nERROR: File \"%s\" not found. Program aborting.", assignments_file);
+      printf("\n\nERROR: File \"%s\" not found. Program aborting.", p_assignments_filename);
       exit  (EXIT_FAILURE);
    }
    fread (p_assignments, sizeof(assignment), number_assignments, asgmt_file);
@@ -735,7 +735,7 @@ assignment *get_file_assignments(const char *assignments_file)
 
 /* Delete an assignment of a given name from the file. Returns whether the    */
 /* deletion was successful.                                                   */
-int delete_assignment(const char *assignments_file, const char *p_assignment_name)
+int delete_assignment(const char *p_assignments_filename, const char *p_assignment_name)
 {
    FILE       *asgmt_file;        /* Points to assignments save file          */
    FILE       *temp_asgmt_file;   /* Temporary assignment file                */
@@ -747,10 +747,10 @@ int delete_assignment(const char *assignments_file, const char *p_assignment_nam
 
    /* Open the assignment save file in read mode and the temporary file in    */
    /* write mode                                                              */
-   asgmt_file      = fopen(assignments_file, "rb");
+   asgmt_file      = fopen(p_assignments_filename, "rb");
    if (asgmt_file == NULL)
    {
-      printf("\n\nERROR: File \"%s\" not found. Program aborting.", assignments_file);
+      printf("\n\nERROR: File \"%s\" not found. Program aborting.", p_assignments_filename);
       exit  (EXIT_FAILURE);
    }
    temp_asgmt_file = fopen(temp_file_name, "wb");
@@ -785,13 +785,13 @@ int delete_assignment(const char *assignments_file, const char *p_assignment_nam
    fclose(temp_asgmt_file);
 
    /* Delete the temporary file */
-   if (remove(assignments_file) != 0)
+   if (remove(p_assignments_filename) != 0)
    {
-      printf("\n\nERROR: Unable to delete %s file", assignments_file);
+      printf("\n\nERROR: Unable to delete %s file", p_assignments_filename);
    }
 
    /* Rename the temporary file */
-   if (rename(temp_file_name, assignments_file))
+   if (rename(temp_file_name, p_assignments_filename))
    {
       printf("\n\nERROR: Unable to rename file %s.", temp_file_name);
       printf(  "\n       Program aborting.");
@@ -944,7 +944,7 @@ float get_target_grade()
 }
 
 /* Calculate the number of points needed to achieve the target grade          */
-void calculate_points_needed(const char *assignments_file)
+void calculate_points_needed(const char *p_assignments_filename)
 {
    char  menu_selection;    /* Any of the user's menu selections              */
    int   asgmt_id;          /* ID of the assignment in question               */
@@ -955,9 +955,9 @@ void calculate_points_needed(const char *assignments_file)
    float current_possible;  /* Number of possible points in the class so far  */
 
    assignment target_assignment;
-   assignment *p_assignments = get_file_assignments(assignments_file); 
+   assignment *p_assignments = get_file_assignments(p_assignments_filename); 
                             /* Points to the list of assignments              */
-   int        number_asgmts  = count_assignments(assignments_file);
+   int        number_asgmts  = count_assignments(p_assignments_filename);
                             /* Number of saved assignments                    */
    float      target_grade   = get_target_grade() / 100.0f;
                             /* Student's grade goal as a decimal              */
@@ -1323,7 +1323,7 @@ int gradepcmp(assignment *p_assignment1, assignment *p_assignment2)
    return grade1 < grade2 ? -1 : grade1 > grade2 ? 1 : 0;
 }
 
-assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete, int *filtered_count)
+assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete, int *p_filtered_count)
 {
    assignment *p_current_assignment;
    assignment *p_filtered_assignment_array;
@@ -1348,11 +1348,11 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
    {
       *p_current_filter = p_current_assignment->completed == is_complete;
       if ((p_current_assignment->completed == 0) == (is_complete == 0))
-         (*filtered_count)++;
+         (*p_filtered_count)++;
    }
    
    /* Allocate memory for the list of assignments                             */
-   if ((p_filtered_assignment_array = (assignment *)malloc(((*filtered_count) * sizeof(assignment)))) == NULL)
+   if ((p_filtered_assignment_array = (assignment *)malloc(((*p_filtered_count) * sizeof(assignment)))) == NULL)
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the filtered assignments.");
@@ -1382,7 +1382,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
    return p_filtered_assignment_array;
 }
 
-void calculate_current_grade(const char *assignments_file)
+void calculate_current_grade(const char *p_assignments_filename)
 {
    int number_assignments;
    assignment *assignment_array;
@@ -1390,7 +1390,7 @@ void calculate_current_grade(const char *assignments_file)
    float total_possible = 0.0f;
    float percentage;
 
-   number_assignments = count_assignments(assignments_file);
+   number_assignments = count_assignments(p_assignments_filename);
 
    if (number_assignments == 0)
    {
@@ -1398,7 +1398,7 @@ void calculate_current_grade(const char *assignments_file)
       return;
    }
 
-   assignment_array = get_file_assignments(assignments_file);
+   assignment_array = get_file_assignments(p_assignments_filename);
    if (assignment_array == NULL)
    {
       printf("\nAn Error has occured.\n");
