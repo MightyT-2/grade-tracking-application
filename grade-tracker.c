@@ -7,57 +7,45 @@
 
 int main()
 {
-   char menu_selection; /* The menu option from the user */
-   
+   char menu_selection[2];   /* The menu option from the user */
+
+
    printf(  "\nWelcome to the grade tracker program.");
-   do
-   {
+   do {
       printf("\n\nPlease make a selection from the menu below:");
-      printf("\n\n  A - Create an Assignment");
-      printf(  "\n  B - Edit an Assignment");
-      printf(  "\n  C - List Assignments");
-      printf(  "\n  D - Calculate current grade");
-      printf(  "\n  E - Set grade target");
-      printf(  "\n  F - Determine points needed for target grade");
-      printf(  "\n  G - Quit");
+      printf("\n\n  A - View classes and grades");
+      printf(  "\n  B - Add class");
+      printf(  "\n  C - Edit class");
+      printf(  "\n  D - Manage class grades");
+      printf(  "\n  E - Quit");
       printf("\n\n >> ");
-      get_user_option(&menu_selection);
+      scanf ("%1s", menu_selection);
 
-      switch (menu_selection)
+      switch (tolower(menu_selection[0]))
       {
-      case 'A':
-         create_course();
-         break;
+         case 'a':
+            /* Prompt and receive assignment name and values */
+            break;
 
-      case 'B':
+         case 'b':
+            /* Edit an existing assignment */
+            break;
 
-         break;
+         case 'c':
+            break;
 
-      case 'C':
+         case 'd':
+            break;
 
-         break;
-
-      case 'D':
-
-         break;
-
-      case 'E':
-
-         break;
-
-      case 'F':
-
-         break; 
-
-      case 'G':
-         printf("\nThank you for using the program!");
-         break;
-         
-      default:
-         printf("\nInvalid input detected.");
+         case 'e':
+            printf("\nThank you for using the program!");
+            break;
+            
+         default:
+            printf("\nInvalid input detected.");
+            printf("\n");
       }
-   }
-   while (menu_selection != 'G');
+   } while (toupper(menu_selection[0]) != 'E');
 
    return 0;
 }
