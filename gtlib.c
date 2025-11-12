@@ -177,7 +177,7 @@ char *get_string(char *in, int max_len)
    return strncpy(in, trim_spaces(fgets(buffer, sizeof(buffer), stdin)), max_len - 1);
 }
 
-void display_assignments(assignment *p_array_start, int number_elements)
+void display_assignments(assignment *p_assignments, int number_elements)
 {
    assignment *p_assignment;   /* Assignment being printed */
    char        *completed;     /* String indicating completion status */
@@ -190,7 +190,7 @@ void display_assignments(assignment *p_array_start, int number_elements)
    printf("\n║ ID ║ Date  ║ Name                           ║ Grade                   ║ Completed ║");
    printf("\n╠════╬═══════╬════════════════════════════════╬═════════════════════════╬═══════════╣");
 
-   for (p_assignment = p_array_start; p_assignment - p_array_start < number_elements; p_assignment++)
+   for (p_assignment = p_assignments; p_assignment - p_assignments < number_elements; p_assignment++)
    {
       /* Assign IDs before displaying */
       p_assignment->id = current_id++;
@@ -1217,18 +1217,84 @@ void delete_assignments(assignment *p_edit_assignment, int length)
 }
 
 /******************************************************************************/
-/* Sort                                                                       */
+/* Data manipulation functions                                                */
 /******************************************************************************/
 
-void       quicksort (assignment *p_low,         assignment *p_high,        compare_function *p_compars, int cmplen);
-assignment *partition(assignment *p_low,         assignment *p_high,        compare_function *p_compars, int cmplen);
-void       swap      (assignment *p_assignment1, assignment *p_assignment2);
-int        compare   (assignment *p_assignment1, assignment *p_assignment2, compare_function *p_compars, int cmplen);
+/********************************* Filter *************************************/
 
-void sort(assignment *p_array, int number_elements, compare_function *p_compars, int cmplen)
+assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete, int *p_filtered_count)
+{
+   assignment *p_current_assignment;
+   assignment *p_filtered_assignment_array;
+   assignment *p_current_filtered_assignment;
+   int        *p_filter_array;
+   int        *p_current_filter;
+
+   /* Allocate memory for the list of assignments */
+   if ((p_filter_array = (int *)malloc((array_length * sizeof(int)))) == NULL)
+   {
+      printf("\n\nERROR: An error occurred in get_file_assignments().");
+      printf(  "\n       Unable to allocate memory for the assignment filter.");
+      printf(  "         Program is aborting.");
+      exit  (EXIT_FAILURE);
+   }
+   
+   /* Get the filtered assignments */
+   p_current_filter = p_filter_array;
+   for (p_current_assignment = p_assignment_array;
+        p_current_assignment - p_assignment_array < array_length;
+        p_current_assignment++, p_current_filter++)
+   {
+      *p_current_filter = p_current_assignment->completed == is_complete;
+      if ((p_current_assignment->completed == 0) == (is_complete == 0))
+         (*p_filtered_count)++;
+   }
+   
+   /* Allocate memory for the list of assignments */
+   if ((p_filtered_assignment_array = (assignment *)malloc(((*p_filtered_count) * sizeof(assignment)))) == NULL)
+   {
+      printf("\n\nERROR: An error occurred in get_file_assignments().");
+      printf(  "\n       Unable to allocate memory for the filtered assignments.");
+      printf(  "         Program is aborting.");
+      exit  (EXIT_FAILURE);
+   }
+   
+   p_current_filtered_assignment = p_filtered_assignment_array;
+   
+   /* Get the filtered assignments */
+   for (p_current_assignment = p_assignment_array, p_current_filter = p_filter_array;
+        p_current_assignment - p_assignment_array < array_length;
+        p_current_assignment++, p_current_filter++)
+   {
+      {
+      if (*p_current_filter)
+      {
+         *p_current_filtered_assignment = *p_current_assignment;
+         p_current_filtered_assignment++;
+      }
+      }
+   }
+
+   free(p_filter_array);
+
+   /* Return filtered assignment list */
+   return p_filtered_assignment_array;
+}
+
+/********************************** Sort **************************************/
+
+void       quicksort (      assignment *p_low,         assignment *p_high,
+                      compare_function *p_compars,            int cmplen);
+assignment *partition(      assignment *p_low,         assignment *p_high,
+                      compare_function *p_compars,            int cmplen);
+void       swap      (      assignment *p_assignment1, assignment *p_assignment2);
+int        compare   (      assignment *p_assignment1, assignment *p_assignment2,
+                      compare_function *p_compars,            int cmplen);
+
+void sort(assignment *p_assignment_array, int number_elements, compare_function *p_compars, int cmplen)
 {
    /* Quicksort the array */
-   quicksort(p_array, p_array + number_elements - 1, p_compars, cmplen);
+   quicksort(p_assignment_array, p_assignment_array + number_elements - 1, p_compars, cmplen);
 }
 
 void quicksort(assignment *p_low, assignment *p_high, compare_function *p_compars, int cmplen)
@@ -1278,7 +1344,7 @@ int compare(assignment *p_assignment1, assignment *p_assignment2, compare_functi
 }
 
 /******************************************************************************/
-/* Compare functions                                                          */
+/* Comparison functions                                                       */
 /******************************************************************************/
 
 int idcmp(assignment *p_assignment1, assignment *p_assignment2)
@@ -1321,65 +1387,6 @@ int gradepcmp(assignment *p_assignment1, assignment *p_assignment2)
 
    /* Compare grade percent */
    return grade1 < grade2 ? -1 : grade1 > grade2 ? 1 : 0;
-}
-
-assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete, int *p_filtered_count)
-{
-   assignment *p_current_assignment;
-   assignment *p_filtered_assignment_array;
-   assignment *p_current_filtered_assignment;
-   int        *p_filter_array;
-   int        *p_current_filter;
-
-   /* Allocate memory for the list of assignments                             */
-   if ((p_filter_array = (int *)malloc((array_length * sizeof(int)))) == NULL)
-   {
-      printf("\n\nERROR: An error occurred in get_file_assignments().");
-      printf(  "\n       Unable to allocate memory for the assignment filter.");
-      printf(  "         Program is aborting.");
-      exit  (EXIT_FAILURE);
-   }
-   
-   /* Get the filtered assignments                                            */
-   p_current_filter = p_filter_array;
-   for (p_current_assignment = p_assignment_array;
-        p_current_assignment - p_assignment_array < array_length;
-        p_current_assignment++, p_current_filter++)
-   {
-      *p_current_filter = p_current_assignment->completed == is_complete;
-      if ((p_current_assignment->completed == 0) == (is_complete == 0))
-         (*p_filtered_count)++;
-   }
-   
-   /* Allocate memory for the list of assignments                             */
-   if ((p_filtered_assignment_array = (assignment *)malloc(((*p_filtered_count) * sizeof(assignment)))) == NULL)
-   {
-      printf("\n\nERROR: An error occurred in get_file_assignments().");
-      printf(  "\n       Unable to allocate memory for the filtered assignments.");
-      printf(  "         Program is aborting.");
-      exit  (EXIT_FAILURE);
-   }
-   
-   p_current_filtered_assignment = p_filtered_assignment_array;
-   
-   /* Get the filtered assignments                                            */
-   for (p_current_assignment = p_assignment_array, p_current_filter = p_filter_array;
-        p_current_assignment - p_assignment_array < array_length;
-        p_current_assignment++, p_current_filter++)
-   {
-      {
-      if (*p_current_filter)
-      {
-         *p_current_filtered_assignment = *p_current_assignment;
-         p_current_filtered_assignment++;
-      }
-      }
-   }
-
-   free(p_filter_array);
-
-   /* Return filtered assignment list                                         */
-   return p_filtered_assignment_array;
 }
 
 void calculate_current_grade(const char *p_assignments_filename)

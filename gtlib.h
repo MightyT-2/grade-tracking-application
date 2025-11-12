@@ -44,7 +44,7 @@ typedef int (*compare_function)(assignment*, assignment*);
 assignment create_assignment( int id,      int month,          int day,
                              char *name, float earned_points,float total_points);
    /* Create an assignment */
-char       *trim_spaces     ( char *p_name);
+char       *trim_spaces     (char *p_name);
    /* Trim leading and trailing spaces from a string                          */
 
 /******************************************************************************/
@@ -63,7 +63,7 @@ char *get_string    ( char *in, int max_len);
 /******************************************************************************/
 assignment get_assignment     ();
    /* Get assignment from user */
-void       display_assignments(assignment *p_array_start, int number_elements);
+void       display_assignments(assignment *p_assignments, int number_elements);
    /* Display a table of the assignemnts */
 
 /******************************************************************************/
@@ -143,10 +143,17 @@ void delete_assignments  (assignment *p_edit_assignment,
    /* Delete assignments in array */
 
 /******************************************************************************/
-/* Sorting functions                                                          */
+/* Data manipulation functions                                                */
 /******************************************************************************/
-void sort(      assignment *p_array,   int number_elements,
-          compare_function *p_compars, int cmplen);
+assignment *assignment_filter(      assignment *p_assignment_array,
+                                           int array_length,
+                                           int is_complete,
+                                           int *p_filtered_count);
+   /* Filter based on grade completion */
+void       sort              (      assignment *p_assignment_array,
+                                           int number_elements,
+                              compare_function *p_compars,
+                                           int cmplen);
    /* Sort array of assignments by an array of comparison functions */
 
 /******************************************************************************/
@@ -165,17 +172,10 @@ int pointvaluecmp(assignment *p_assignment1, assignment *p_assignment2);
 int gradepcmp    (assignment *p_assignment1, assignment *p_assignment2);
    /* Compare assignments by grade percent */
    
-   
 /******************************************************************************/
 /* Calculate current grade                                                    */
 /******************************************************************************/
 void calculate_current_grade(const char *p_assignments_filename);
-   /* calculate the average of current grade */
-
-assignment *assignment_filter(assignment *p_assignment_array,
-                                     int array_length,
-                                     int is_complete,
-                                     int *p_filtered_count);
-   /* Filter based on grade completion */
+   /* Calculate the average of current grade */
    
 #endif
