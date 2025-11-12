@@ -60,6 +60,7 @@ char *get_string    ( char *in, int max_len);
    /* Get string from user */
 
 /******************************************************************************/
+/* Data retrieval and display                                                 */
 /******************************************************************************/
 assignment get_assignment     ();
    /* Get assignment from user */
