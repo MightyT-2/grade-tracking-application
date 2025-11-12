@@ -47,10 +47,5 @@ int main()
       }
    } while (toupper(menu_selection[0]) != 'E');
 
-   /*TODO*/
-   /* Add Loop */
-   /* Add view assignments */
-   /* Test each menu option */
-
    return 0;
 }
