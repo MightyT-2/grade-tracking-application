@@ -1490,23 +1490,83 @@ void display_courses(course *p_courses, int number_of_elements)
    int    current_id = 1;
    course *p_current_course;
 
-   printf("\n----------------------------------------------------------------------------------");
-   printf("\n| ID | Name                 | Instructor           | Number     | Grade Size TBD |");
-   printf("\n|--------------------------------------------------------------------------------|");
-
-   for (p_current_course = p_courses; p_current_course - p_courses < number_of_elements; p_current_course++)
+   if(number_of_elements > 0)
    {
-      /* Assign IDs */
-      p_current_course->id = current_id++;
+      printf("\n----------------------------------------------------------------------------------");
+      printf("\n| ID | Name                 | Instructor           | Number     | Grade Size TBD |");
+      printf("\n|--------------------------------------------------------------------------------|");
 
-      /* Print */
-      printf("\n| %2d | %-20s | %-20s | %-10s | TBD |",
-         p_current_course->id,
-         p_current_course->course_name,
-         p_current_course->instructor,
-         p_current_course->course_number
-      );
+      for (p_current_course = p_courses; p_current_course - p_courses < number_of_elements; p_current_course++)
+      {
+         /* Assign IDs */
+         p_current_course->id = current_id++;
+
+         /* Print */
+         printf("\n| %2d | %-20s | %-20s | %-10s | TBD |",
+            p_current_course->id,
+            p_current_course->course_name,
+            p_current_course->instructor,
+            p_current_course->course_number
+         );
+      }
+
+      printf("\n----------------------------------------------------------------------------------");
+   }
+   else
+   {
+      printf("\nThere are no courses to display.");
+   }
+}
+
+void delete_course()
+{
+   int target_id     = -1;
+   int courses_count = count_courses();
+   int found_index;
+   int current_index;
+   course *p_courses = get_courses  ();
+
+   if (courses_count <= 0)
+   {
+      printf("\n\nThere are no courses to delete.");
+   }
+   else
+   {
+      /* Display for Selecting */
+      display_courses(p_courses, courses_count);
+      
+      printf("\n\nEnter the ID of the course you want to delete: ");
+      get_int(&target_id);
+
+      /* Get the course to delete */
+      for (current_index = 0; current_index < courses_count; current_index++)
+      {
+         if(p_courses[current_index].id == target_id)
+         {
+            found_index = current_index;
+            break;
+         }
+      }
+
+      if (target_id == -1)
+      {
+         printf("\nThere is no course with that ID.");
+      }
+      else
+      {
+         /* Delete the course */
+         for (current_index = found_index; current_index < courses_count - 1; current_index++)
+         {
+            p_courses[current_index] = p_courses[current_index + 1];
+         }
+
+         courses_count--;
+
+         printf("\nCourse \"%d\"deleted.", target_id);
+
+         save_courses(p_courses, courses_count);
+      }
    }
 
-   printf("\n----------------------------------------------------------------------------------");
+   return;
 }

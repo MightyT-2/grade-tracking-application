@@ -166,4 +166,6 @@ void create_course();
    /* Uses promts to create a new course and produces the finished course */
 void display_courses(course *p_courses, int number_of_elements);
    /* Displays the list of courses in a table format */
+void delete_course();
+   /* Prompts for and deletes a course */
 #endif
