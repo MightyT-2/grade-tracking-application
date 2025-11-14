@@ -164,4 +164,6 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
 
 void create_course();
    /* Uses promts to create a new course and produces the finished course */
+void display_courses(course *p_courses, int number_of_elements);
+   /* Displays the list of courses in a table format */
 #endif
