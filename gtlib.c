@@ -1468,3 +1468,29 @@ void create_course()
       printf("\nNew course has been discarded.");
    }
 }
+
+void display_courses(course *p_courses, int number_of_elements)
+{
+   int    current_id = 1;
+   course *p_current_course;
+
+   printf("\n----------------------------------------------------------------------------------");
+   printf("\n| ID | Name                 | Instructor           | Number     | Grade Size TBD |");
+   printf("\n|--------------------------------------------------------------------------------|");
+
+   for (p_current_course = p_courses; p_current_course - p_courses < number_of_elements; p_current_course++)
+   {
+      /* Assign IDs */
+      p_current_course->id = current_id++;
+
+      /* Print */
+      printf("\n| %2d | %-20s | %-20s | %-10s | TBD |",
+         p_current_course->id,
+         p_current_course->course_name,
+         p_current_course->instructor,
+         p_current_course->course_number
+      );
+   }
+
+   printf("\n----------------------------------------------------------------------------------");
+}
