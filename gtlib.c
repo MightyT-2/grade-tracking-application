@@ -191,9 +191,9 @@ void display_assignments(assignment *p_assignments, int number_elements)
    int        current_id = 1; /* Id for each assignment line         */
    float      current_grade;  /* Percent grade for assignment        */
    
-   printf("\n╔════╦═══════╦════════════════════════════════╦═════════════════════════╦═══════════╗");
-   printf("\n║ ID ║ Date  ║ Name                           ║ Grade                   ║ Completed ║");
-   printf("\n╠════╬═══════╬════════════════════════════════╬═════════════════════════╬═══════════╣");
+   printf("\n+----+-------+--------------------------------+-------------------------+-----------+");
+   printf("\n| ID | Date  | Name                           | Grade                   | Completed |");
+   printf("\n+----+-------+--------------------------------+-------------------------+-----------+");
 
    for (p_assignment = p_assignments; p_assignment - p_assignments < number_elements; p_assignment++)
    {
@@ -231,7 +231,7 @@ void display_assignments(assignment *p_assignments, int number_elements)
          current_grade = (p_assignment->earned_points / p_assignment->total_points) * 100.0f;
 
       /* Print the assignment rows */
-      printf("\n║ %s%2d%s ║ %s%5s%s ║ %s%-30s%s ║ %s%6.2f/%6.2f (%6.2f%%)%s ║ %s%-3s%s       ║",
+      printf("\n| %s%2d%s | %s%5s%s | %s%-30s%s | %s%6.2f/%6.2f (%6.2f%%)%s | %s%-3s%s       |",
        current_color, p_assignment->id,   COLOR_RESET,  /* ID */
        current_color, date_str,           COLOR_RESET,  /* Date */
        current_color, p_assignment->name, COLOR_RESET,  /* Name */
@@ -240,7 +240,7 @@ void display_assignments(assignment *p_assignments, int number_elements)
        current_color, completed,          COLOR_RESET); /* Completed */
    }
 
-   printf("\n╚════╩═══════╩════════════════════════════════╩═════════════════════════╩═══════════╝\n\n");
+   printf("\n+----+-------+--------------------------------+-------------------------+-----------+\n\n");
 }
 
 /******************************************************************************/
