@@ -16,9 +16,8 @@ int main()
       printf("\n\n  A - View classes and grades");
       printf(  "\n  B - Add class");
       printf(  "\n  C - Edit class");
-      printf(  "\n  D - Delete class");
-      printf(  "\n  E - Manage class grades");
-      printf(  "\n  F - Quit");
+      printf(  "\n  D - Manage class grades");
+      printf(  "\n  E - Quit");
       printf("\n\n >> ");
       get_user_option(&menu_selection);
 

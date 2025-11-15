@@ -1518,59 +1518,6 @@ void display_courses(course *p_courses, int number_of_elements)
    }
 }
 
-void delete_course()
-{
-   int target_id     = -1;
-   int courses_count = count_courses();
-   int found_index;
-   int current_index;
-   course *p_courses = get_courses  ();
-
-   if (courses_count <= 0)
-   {
-      printf("\n\nThere are no courses to delete.");
-   }
-   else
-   {
-      /* Display for Selecting */
-      display_courses(p_courses, courses_count);
-      
-      printf("\n\nEnter the ID of the course you want to delete: ");
-      get_int(&target_id);
-
-      /* Get the course to delete */
-      for (current_index = 0; current_index < courses_count; current_index++)
-      {
-         if(p_courses[current_index].id == target_id)
-         {
-            found_index = current_index;
-            break;
-         }
-      }
-
-      if (target_id == -1)
-      {
-         printf("\nThere is no course with that ID.");
-      }
-      else
-      {
-         /* Delete the course */
-         for (current_index = found_index; current_index < courses_count - 1; current_index++)
-         {
-            p_courses[current_index] = p_courses[current_index + 1];
-         }
-
-         courses_count--;
-
-         printf("\nCourse \"%d\"deleted.", target_id);
-
-         save_courses(p_courses, courses_count);
-      }
-   }
-
-   return;
-}
-
 /* Make any changes to the courses                                            */
 void edit_courses()
 {
@@ -1580,8 +1527,7 @@ void edit_courses()
           user_choice;    
    course *p_courses,
           *p_editing_course;
-   int    array_length,
-          id,
+   int    id,
           number_courses;
    
    p_courses  = get_courses();
@@ -1590,27 +1536,49 @@ void edit_courses()
    display_courses(p_courses, number_courses);
    
    /* Get a valid course id to edit */
+   // do
+   // {
+   //    printf("\nEnter the id of the course you want to edit (Enter 0 to cancel): ");
+   //    scanf ("%d", &id);
+   //    if (id == 0)
+   //    {
+   //       /* Return if the user wants to cancel                                */
+   //       free(p_courses);
+   //       return;
+   //    }
+   //    p_editing_course = get_course_by_id(p_courses, number_courses, id);
+   //    if (p_editing_course == NULL)
+   //    {
+   //       printf("That id does not match any existing course.");
+   //    }
+   // } while (p_editing_course == NULL);
+
    do
    {
       printf("\nEnter the id of the course you want to edit (Enter 0 to cancel): ");
-      if (get_int(&id) && id >= 0 && id <= array_length)
+      if (get_int(&id))
       {
          if (id == 0)
          {
             free(p_courses);
             return;
          }
+         p_editing_course = get_course_by_id(p_courses, number_courses, id);
+         if (p_editing_course == NULL)
+         {
+            printf("Invalid id");
+         }
       }
-      printf("Invalid id.");
-   } while (id < 0);
-
-   /* Set the course to edit */
-   p_editing_course = get_course_by_id(p_courses, number_courses, id);
+      else
+         printf("Invalid number");
+   }
+   while (p_editing_course == NULL);
+   
 
    /* Loop editing courses until stop editing is selected */
    do
    {
-      display_courses(p_courses, number_courses);
+      display_courses(p_courses, 1);
 
       printf(  "\nHow would you like to edit the course?");
       printf("\n\n  A - Change the Course Name");
@@ -1698,6 +1666,8 @@ void edit_courses()
       }
       while (continue_str != 'A' && continue_str != 'B');
    } while (continue_str == 'A' || user_choice != 'E');
+
+
    save_courses(p_courses, number_courses);
    return;
 }
