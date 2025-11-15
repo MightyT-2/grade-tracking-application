@@ -50,7 +50,7 @@ int main()
             printf("\nInvalid input detected.");
             printf("\n");
       }
-   } while (toupper(menu_selection) != 'E');
+   } while (toupper(menu_selection) != 'F');
 
    return 0;
 }
