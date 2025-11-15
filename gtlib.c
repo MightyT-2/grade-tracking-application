@@ -260,7 +260,7 @@ void manage_grades(char *assignments_file)
          break;
 
       case 'D':
-         calculate_current_grade(assignments_file);
+         calculate_current_grade(assignments_file, 1);
          break;
 
       case 'E':
@@ -1376,7 +1376,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
    return p_filtered_assignment_array;
 }
 
-void calculate_current_grade(char *assignments_file)
+float calculate_current_grade(char *assignments_file, int print_output)
 {
    int number_assignments;
    assignment *assignment_array;
@@ -1388,15 +1388,21 @@ void calculate_current_grade(char *assignments_file)
 
    if (number_assignments == 0)
    {
-      printf("\nNo assignments found. Please add assignments first.\n");
-      return;
+      if (print_output)
+      {
+         printf("\nNo assignments found. Please add assignments first.\n");
+      }
+      return 0;
    }
 
    assignment_array = get_file_assignments(assignments_file);
    if (assignment_array == NULL)
    {
-      printf("\nAn Error has occured.\n");
-      return;
+      if (print_output)
+      {
+         printf("\nAn Error has occured.\n");
+      }
+      return 0;
    }
 
    /* Sum all earned and total points */
@@ -1410,22 +1416,29 @@ void calculate_current_grade(char *assignments_file)
 
    if (total_possible <= 0.0f)
    {
-      printf("\nERROR: Total possible points are zero. Cannot calculate grade.\n");
+      if (print_output)
+      {
+         printf("\nERROR: Total possible points are zero. Cannot calculate grade.\n");
+      }
       free(assignment_array);
-      return;
+      return 0;
    }
 
    /* Calculate percentage */
    percentage = (total_earned / total_possible) * 100.0f;
 
-   /* Display results */
-   printf("\n Total Earned Points : %.2f", total_earned);
-   printf("\n Total Possible Points : %.2f", total_possible);
-   printf("\n Current Grade : %.2f \n\n", percentage);
+   if (print_output)
+   {
+      /* Display results */
+      printf("\n Total Earned Points : %.2f", total_earned);
+      printf("\n Total Possible Points : %.2f", total_possible);
+      printf("\n Current Grade : %.2f \n\n", percentage);
+   }
+   
 
    free(assignment_array);
 
-   return;
+   return percentage;
 }
 
 void create_course()
@@ -1447,7 +1460,8 @@ void create_course()
    printf("  Course Number: ");
    get_string(new_course.course_number, sizeof(new_course.course_number));
 
-      /* Print Assignment Here */
+   /* Assign file name */
+   sprintf(new_course.file_name, "%s-Assignments.bin", replace_spaces(new_course.course_name));
 
    /* Get save or discard choice */
    while (input_valid == 0)
@@ -1489,28 +1503,49 @@ void display_courses(course *p_courses, int number_of_elements)
 {
    int    current_id = 1;
    course *p_current_course;
+   char   *current_color;
+   float  course_grade;
+   
 
    if(number_of_elements > 0)
    {
-      printf("\n----------------------------------------------------------------------------------");
-      printf("\n| ID | Name                 | Instructor           | Number     | Grade Size TBD |");
-      printf("\n|--------------------------------------------------------------------------------|");
+      printf("\n--------------------------------------------------------------------------");
+      printf("\n| ID | Name                 | Instructor           | Number     | Grade  |");
+      printf("\n|------------------------------------------------------------------------|");
 
       for (p_current_course = p_courses; p_current_course - p_courses < number_of_elements; p_current_course++)
       {
+         course_grade = calculate_current_grade(p_current_course->file_name, 0);
+
+         /* Determine color of grade record */
+         if (course_grade >= 90.0f) /* A */
+            current_color = COLOR_GREEN;
+         else
+         if (course_grade >= 80.0f) /* B */
+            current_color = COLOR_BLUE;
+         else
+         if (course_grade >= 70.0f) /* C */
+            current_color = COLOR_RESET;
+         else
+         if (course_grade >= 60.0f) /* D */
+            current_color = COLOR_ORANGE;
+         else
+            current_color = COLOR_RED;
+
          /* Assign IDs */
          p_current_course->id = current_id++;
 
          /* Print */
-         printf("\n| %2d | %-20s | %-20s | %-10s | TBD |",
+         printf("\n| %2d | %-20s | %-20s | %-10s | %s%-5.2f%%%s |",
             p_current_course->id,
             p_current_course->course_name,
             p_current_course->instructor,
-            p_current_course->course_number
+            p_current_course->course_number,
+            current_color, course_grade, COLOR_RESET
          );
       }
 
-      printf("\n----------------------------------------------------------------------------------");
+      printf("\n--------------------------------------------------------------------------");
    }
    else
    {
@@ -1569,4 +1604,14 @@ void delete_course()
    }
 
    return;
+}
+
+char *replace_spaces(char *str)
+{
+   char *c;
+
+   while ((c = strchr(str, ' ')) != NULL)
+      *c = '_';
+
+   return str;
 }

@@ -8,6 +8,10 @@
 int main()
 {
    char menu_selection;   /* The menu option from the user */
+   int  course_id;
+   int  course_count;
+   course *course_array;
+   course *current_course;
 
 
    printf(  "\nWelcome to the grade tracker program.");
@@ -16,9 +20,8 @@ int main()
       printf("\n\n  A - View classes and grades");
       printf(  "\n  B - Add class");
       printf(  "\n  C - Edit class");
-      printf(  "\n  D - Delete class");
-      printf(  "\n  E - Manage class grades");
-      printf(  "\n  F - Quit");
+      printf(  "\n  D - Manage class grades");
+      printf(  "\n  E - Quit");
       printf("\n\n >> ");
       get_user_option(&menu_selection);
 
@@ -36,13 +39,31 @@ int main()
             break;
 
          case 'd':
-            delete_course();
+            course_array = get_courses();
+            course_count = count_courses();
+            display_courses(course_array, course_count);
+
+            while (1)
+            {
+               printf("\nPlease enter the ID of the course you want to edit: ");
+               if (get_int(&course_id))
+               {
+                  if (course_id > 0 && course_id <= course_count)
+                     break;
+                  printf("Invalid id");
+                  continue;
+               }
+               printf("Invalid number");
+            }
+
+            current_course = course_array;
+            while (current_course->id != course_id && course_array - current_course < course_count)
+               current_course++;
+            
+            manage_grades(current_course->file_name);
             break;
 
          case 'e':
-            break;
-
-         case 'f':
             printf("\nThank you for using the program!");
             break;
             
