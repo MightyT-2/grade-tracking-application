@@ -33,16 +33,13 @@ int main()
             break;
 
          case 'c':
+            edit_courses();
             break;
 
          case 'd':
-            delete_course();
             break;
 
          case 'e':
-            break;
-
-         case 'f':
             printf("\nThank you for using the program!");
             break;
             
@@ -50,7 +47,7 @@ int main()
             printf("\nInvalid input detected.");
             printf("\n");
       }
-   } while (toupper(menu_selection) != 'F');
+   } while (toupper(menu_selection) != 'E');
 
    return 0;
 }
