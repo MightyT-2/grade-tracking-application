@@ -1534,63 +1534,45 @@ void edit_courses()
    number_courses = count_courses();
 
    display_courses(p_courses, number_courses);
-   
-   /* Get a valid course id to edit */
-   // do
-   // {
-   //    printf("\nEnter the id of the course you want to edit (Enter 0 to cancel): ");
-   //    scanf ("%d", &id);
-   //    if (id == 0)
-   //    {
-   //       /* Return if the user wants to cancel                                */
-   //       free(p_courses);
-   //       return;
-   //    }
-   //    p_editing_course = get_course_by_id(p_courses, number_courses, id);
-   //    if (p_editing_course == NULL)
-   //    {
-   //       printf("That id does not match any existing course.");
-   //    }
-   // } while (p_editing_course == NULL);
-
-   do
+   if (number_courses != 0)
    {
-      printf("\nEnter the id of the course you want to edit (Enter 0 to cancel): ");
-      if (get_int(&id))
+      do
       {
-         if (id == 0)
+         printf("\nEnter the id of the course you want to edit (Enter 0 to cancel): ");
+         if (get_int(&id))
          {
-            free(p_courses);
-            return;
+            if (id == 0)
+            {
+               free(p_courses);
+               return;
+            }
+            p_editing_course = get_course_by_id(p_courses, number_courses, id);
+            if (p_editing_course == NULL)
+            {
+               printf("Invalid id");
+            }
          }
-         p_editing_course = get_course_by_id(p_courses, number_courses, id);
-         if (p_editing_course == NULL)
-         {
-            printf("Invalid id");
-         }
+         else
+            printf("Invalid number");
       }
-      else
-         printf("Invalid number");
-   }
-   while (p_editing_course == NULL);
-   
-
-   /* Loop editing courses until stop editing is selected */
-   do
-   {
-      display_courses(p_courses, 1);
-
-      printf(  "\nHow would you like to edit the course?");
-      printf("\n\n  A - Change the Course Name");
-      printf(  "\n  B - Change Instructor");
-      printf(  "\n  C - Change Course Number");
-      printf(  "\n  D - Delete Course");
-      printf(  "\n  E - Stop Editing");
-      printf("\n\n >> ");
-      get_user_option(&user_choice);
-      printf("\n");
-      switch (user_choice)
+      while (p_editing_course == NULL);
+      
+      /* Loop editing courses until stop editing is selected */
+      do
       {
+         display_courses(p_editing_course, 1);
+   
+         printf(  "\nHow would you like to edit the course?");
+         printf("\n\n  A - Change the Course Name");
+         printf(  "\n  B - Change Instructor");
+         printf(  "\n  C - Change Course Number");
+         printf(  "\n  D - Delete Course");
+         printf(  "\n  E - Stop Editing");
+         printf("\n\n >> ");
+         get_user_option(&user_choice);
+         printf("\n");
+         switch (user_choice)
+         {
          case 'A':
             printf("Enter the new course name (Enter \"cancel\" to cancel): ");
             get_string(new_string, sizeof(new_string));
@@ -1610,11 +1592,11 @@ void edit_courses()
             }
             break;
          case 'C':
-            printf("Enter the new instructor name (Enter \"cancel\" to cancel): ");
+            printf("Enter the new course number name (Enter \"cancel\" to cancel): ");
             get_string(new_course_number, sizeof(new_course_number));
             if (strcmp(new_course_number, "cancel") != 0)
             {
-               strcpy(p_editing_course->instructor, new_course_number);
+               strcpy(p_editing_course->course_number, new_course_number);
                printf("\nSuccess! The course number was changed.");
             }
             break;
@@ -1626,8 +1608,9 @@ void edit_courses()
                switch (user_choice)
                {
                   case 'Y':
-                     delete_course(p_courses, number_courses, id);
+                     delete_course(p_courses, &number_courses, id);
                      printf("\ncourse deleted successfully.\n");
+                     save_courses(p_courses, number_courses);
                      free(p_courses);
                      return;
                   case 'N':
@@ -1643,45 +1626,46 @@ void edit_courses()
             break;
          default:
             printf("\nInvalid menu option.\n");
-      }
-      display_courses(p_editing_course, 1);
-
-      do
-      {
-         printf(  "\nDo you want to continue editing or return to manage courses?");
-         printf("\n\n  A - Continue editing");
-         printf(  "\n  B - Return to manage courses");
-         printf("\n\n >> ");
-         get_user_option(&continue_str);
-         switch (continue_str)
+         }
+         
+         if (user_choice != 'E')
          {
-            case 'A':
-               break;
-            case 'B':
-               free(p_courses);
-               break;
-            default:
-               printf("\nInvalid menu option.\n");
+            display_courses(p_editing_course, 1);
+   
+            do
+            {
+               printf(  "\nDo you want to continue editing or return to manage courses?");
+               printf("\n\n  A - Continue editing");
+               printf(  "\n  B - Return to manage courses");
+               printf("\n\n >> ");
+               get_user_option(&continue_str);
+               if (strchr("AB", continue_str) == NULL)
+                  printf("\nInvalid menu option.\n");
+            }
+            while (strchr("AB", continue_str) == NULL);
          }
       }
-      while (continue_str != 'A' && continue_str != 'B');
-   } while (continue_str == 'A' || user_choice != 'E');
+      while (continue_str == 'A' && user_choice != 'E');
+      
+      save_courses(p_courses, number_courses);
+      free(p_courses);
+   }
 
-
-   save_courses(p_courses, number_courses);
    return;
 }
 
 /* Delete a course from a course array */
-void delete_course(course *p_course_list, int number_courses, int target_id)
+void delete_course(course *p_course_list, int *p_number_courses, int target_id)
 {
    course *p_course;        /* Points to every course in the list */
    course *p_course_target; /* Points to the course to be deleted */
 
-   p_course_target = get_course_by_id(p_course_list, number_courses, target_id);
+   p_course_target = get_course_by_id(p_course_list, *p_number_courses, target_id);
 
-   for (p_course = p_course_target; (p_course - p_course_list) < number_courses - 1; p_course++)
+   for (p_course = p_course_target; (p_course - p_course_list) < *p_number_courses - 1; p_course++)
    {
       *p_course = *(p_course + 1);
    }
+
+   (*p_number_courses)--;
 }

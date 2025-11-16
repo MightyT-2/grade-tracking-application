@@ -11,7 +11,8 @@ int main()
 
 
    printf(  "\nWelcome to the grade tracker program.");
-   do {
+   do
+   {
       printf("\n\nPlease make a selection from the menu below:");
       printf("\n\n  A - View classes and grades");
       printf(  "\n  B - Add class");
@@ -21,32 +22,33 @@ int main()
       printf("\n\n >> ");
       get_user_option(&menu_selection);
 
-      switch (tolower(menu_selection))
+      switch (menu_selection)
       {
-         case 'a':
-            display_courses(get_courses(), count_courses());
-            break;
+      case 'A':
+         display_courses(get_courses(), count_courses());
+         break;
 
-         case 'b':
-            create_course();
-            break;
+      case 'B':
+         create_course();
+         break;
 
-         case 'c':
-            edit_courses();
-            break;
+      case 'C':
+         edit_courses();
+         break;
 
-         case 'd':
-            break;
+      case 'D':
+         break;
 
-         case 'e':
-            printf("\nThank you for using the program!");
-            break;
-            
-         default:
-            printf("\nInvalid input detected.");
-            printf("\n");
+      case 'E':
+         printf("\nThank you for using the program!");
+         break;
+         
+      default:
+         printf("\nInvalid input detected.");
+         printf("\n");
       }
-   } while (toupper(menu_selection) != 'E');
+   }
+   while (menu_selection != 'E');
 
    return 0;
 }

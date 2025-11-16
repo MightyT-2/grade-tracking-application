@@ -168,7 +168,7 @@ void display_courses(course *p_courses, int number_of_elements);
    /* Displays the list of courses in a table format */
 void edit_courses();
    /* Edits courses  */
-void delete_course(course *p_course_list, int number_courses, int target_id);
+void delete_course(course *p_course_list, int *p_number_courses, int target_id);
    /* Deletes a course from an array. Don't forget to decrement the number of */
    /* assignments                                                             */
 #endif
