@@ -155,7 +155,7 @@ int gradepcmp    (assignment *p_assignment1, assignment *p_assignment2);
 /******************************************************************************/
 /* Calculate current grade                                                    */
 /******************************************************************************/
-void calculate_current_grade(char *assignments_file);
+float calculate_current_grade(char *assignments_file, int print_output);
 /* calculate the average of current grade */
 
 assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete, int *filtered_count);
@@ -166,9 +166,13 @@ void create_course();
    /* Uses promts to create a new course and produces the finished course */
 void display_courses(course *p_courses, int number_of_elements);
    /* Displays the list of courses in a table format */
+
 void edit_courses();
    /* Edits courses  */
 void delete_course(course *p_course_list, int *p_number_courses, int target_id);
    /* Deletes a course from an array. Don't forget to decrement the number of */
    /* assignments                                                             */
+
+char *replace_spaces(char *str);
+
 #endif
