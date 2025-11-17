@@ -7,50 +7,78 @@
 
 int main()
 {
-   char menu_selection;   /* The menu option from the user */
-
+   char   menu_selection;   /* The menu option from the user */
+   int    course_id,
+          course_count,
+          input_valid;
+   course *course_array,
+          *current_course;
 
    printf(  "\nWelcome to the grade tracker program.");
-   do {
+   do
+   {
       printf("\n\nPlease make a selection from the menu below:");
-      printf("\n\n  A - View classes and grades");
-      printf(  "\n  B - Add class");
-      printf(  "\n  C - Edit class");
-      printf(  "\n  D - Delete class");
-      printf(  "\n  E - Manage class grades");
-      printf(  "\n  F - Quit");
+      printf("\n\n  A - View courses and grades");
+      printf(  "\n  B - Add course");
+      printf(  "\n  C - Edit course");
+      printf(  "\n  D - Manage course grades");
+      printf(  "\n  E - Quit");
       printf("\n\n >> ");
       get_user_option(&menu_selection);
 
-      switch (tolower(menu_selection))
+      switch (menu_selection)
       {
-         case 'a':
-            display_courses(get_courses(), count_courses());
-            break;
+      case 'A':
+         display_courses(get_courses(), count_courses());
+         break;
 
-         case 'b':
-            create_course();
-            break;
+      case 'B':
+         create_course();
+         break;
 
-         case 'c':
-            break;
+      case 'C':
+         edit_courses();
+         break;
 
-         case 'd':
-            delete_course();
-            break;
+      case 'D':
+         course_array = get_courses();
+         course_count = count_courses();
+         display_courses(course_array, course_count);
 
-         case 'e':
-            break;
+         do
+         {
+            printf("\nEnter the ID of the course for which you want to manage grades (Enter 0 to cancel): ");
+            if ((input_valid = get_int(&course_id)))
+            {
+               if (!(input_valid = course_id >= 0 && course_id <= course_count))
+                  printf("Invalid id");
+            }
+            else
+               printf("Invalid number");
+         }
+         while (!input_valid);
 
-         case 'f':
-            printf("\nThank you for using the program!");
-            break;
+         if (course_id != 0)
+         {
+            current_course = course_array;
+            while (current_course->id != course_id && course_array - current_course < course_count)
+               current_course++;
             
-         default:
-            printf("\nInvalid input detected.");
-            printf("\n");
+            manage_grades(current_course->file_name);
+         }
+         free(course_array);
+         break;
+
+      case 'E':
+         printf("\nThank you for using the program!");
+         break;
+         
+      default:
+         printf("\nInvalid input detected.");
+         printf("\n");
       }
-   } while (toupper(menu_selection) != 'F');
+   }
+   while (menu_selection != 'E');
 
    return 0;
 }
