@@ -1615,8 +1615,9 @@ void display_courses(course *p_courses, int number_of_elements)
 void edit_courses()
 {
    char   continue_str,
-          new_string[31],
-          new_course_number[7],
+          new_course_name[31],
+          new_course_number[11],
+          new_instructor[21],
           user_choice;    
    course *p_courses,
           *p_editing_course;
@@ -1665,20 +1666,20 @@ void edit_courses()
             {
             case 'A':
                printf("Enter the new course name (Enter \"cancel\" to cancel): ");
-               get_string(new_string, sizeof(new_string));
-               if (strcmp(new_string, "cancel") != 0)
+               get_string(new_course_name, sizeof(new_course_name));
+               if (strcmp(new_course_name, "cancel") != 0)
                {
-                  strcpy(p_editing_course->course_name, new_string);
+                  strcpy(p_editing_course->course_name, new_course_name);
                   printf("\nSuccess! The name was changed.");
                }
                break;
 
             case 'B':
                printf("Enter the new instructor name (Enter \"cancel\" to cancel): ");
-               get_string(new_string, sizeof(new_string));
-               if (strcmp(new_string, "cancel") != 0)
+               get_string(new_instructor, sizeof(new_instructor));
+               if (strcmp(new_instructor, "cancel") != 0)
                {
-                  strcpy(p_editing_course->instructor, new_string);
+                  strcpy(p_editing_course->instructor, new_instructor);
                   printf("\nSuccess! The instructor was changed.");
                }
                break;
