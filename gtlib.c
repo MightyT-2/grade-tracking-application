@@ -116,7 +116,7 @@ assignment get_assignment()
 {
    assignment assignment;  /* Local assignment variable  */
    int        max_day,     /* Max days in selected month */
-              input_check; /* Verify user input */
+              input_valid; /* Verify user input */
 
    /* Prompt the user for the assignment name */
    printf("\nPlease enter the following information:\n");
@@ -127,53 +127,53 @@ assignment get_assignment()
    do
    {
       printf("    Month of Completion Date (number, not name): ");
-      if ((input_check = get_int(&assignment.completion_date.month)))
+      if ((input_valid = get_int(&assignment.completion_date.month)))
       {
-         if (!(input_check = assignment.completion_date.month > 0 && assignment.completion_date.month <= 12))
+         if (!(input_valid = assignment.completion_date.month > 0 && assignment.completion_date.month <= 12))
             printf("    Invalid month: Expected between 1 and 12.\n");
       }
       else
          printf("    Invalid number.\n");
    }
-   while (!input_check);
+   while (!input_valid);
 
    /* Prompt and receive the completion day number */
    max_day = assignment.completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", assignment.completion_date.month) != NULL ? 30 : 31;
    do
    {
       printf("    Day of Completion Date: ");
-      if ((input_check = get_int(&assignment.completion_date.day)))
+      if ((input_valid = get_int(&assignment.completion_date.day)))
       {
-         if (!(input_check = assignment.completion_date.day > 0 && assignment.completion_date.day <= max_day))
+         if (!(input_valid = assignment.completion_date.day > 0 && assignment.completion_date.day <= max_day))
             printf("    Invalid day: Expected between 1 and %d.\n", max_day);
       }
       else
          printf("    Invalid number.\n");
    }
-   while (!input_check);
+   while (!input_valid);
 
    /* Prompt and receive the assignment value in points */
    do
    {
       printf("    Total Points of the Assignment: ");
-      if ((input_check = get_float(&assignment.total_points)))
+      if ((input_valid = get_float(&assignment.total_points)))
       {
-         if (!(input_check = assignment.total_points > 0.0f))
+         if (!(input_valid = assignment.total_points > 0.0f))
             printf("    Total points must be greater than 0.\n");
       }
       else
          printf("    Invalid number.\n");
    }
-   while (!input_check);
+   while (!input_valid);
 
    /* Prompt and receive the points earned on the assignment */
    do
    {
       printf("    Points Earned on the Assignment (negative if uncompleted): ");
-      if (!(input_check = get_float(&assignment.earned_points)))
+      if (!(input_valid = get_float(&assignment.earned_points)))
          printf("    Invalid number.\n");
    }
-   while (!input_check);
+   while (!input_valid);
 
    /* Mark whether the assignment was completed */
    assignment.completed = assignment.earned_points >= 0;
@@ -321,7 +321,7 @@ void list_assignments(const char *p_assignments_filename)
    assignment       *p_filtered_assignments;      /* Filtered array of assignments */
    int              num_assignments;              /* Assignments in original array */
    int              num_filtered_assignments = 0; /* Assignments in filtered array */
-   int              input_check;
+   int              input_valid;
 
    /* Return if there are no assignments to list */
    num_assignments = count_assignments(p_assignments_filename);
@@ -421,10 +421,10 @@ void list_assignments(const char *p_assignments_filename)
       {
          printf("\nWould you like to add another sorting parameter? (Y/N): ");
          get_user_option(&list_selection);
-         if ((input_check = strchr("YN", list_selection) != NULL))
+         if ((input_valid = strchr("YN", list_selection) != NULL))
             printf("Invalid: Please enter either \"Y\" or \"N\".");
       }
-      while (input_check);
+      while (input_valid);
    }
    while (list_selection != 'N');
 
@@ -450,7 +450,7 @@ void edit_assignments(const char *p_assignments_filename)
    assignment *assignment_array;
    int        array_length;
    int        id;
-   int        input_check;
+   int        input_valid;
    
    assignment_array = get_file_assignments(p_assignments_filename);
    array_length     = count_assignments(p_assignments_filename);
@@ -460,15 +460,15 @@ void edit_assignments(const char *p_assignments_filename)
    do
    {
       printf("\nEnter the id of the assignment you want to edit (Enter 0 to cancel): ");
-      if ((input_check = get_int(&id)))
+      if ((input_valid = get_int(&id)))
       {
-         if (!(input_check = id >= 0 && id <= array_length))
+         if (!(input_valid = id >= 0 && id <= array_length))
             printf("Invalid id.");
       }
       else
          printf("Invalid number.");
    }
-   while (!input_check);
+   while (!input_valid);
 
    if (id != 0)
    {
@@ -509,28 +509,28 @@ void edit_assignments(const char *p_assignments_filename)
             do
             {
                printf("    Enter the new month: ");
-               if ((input_check = get_int(&new_completion_date.month)))
+               if ((input_valid = get_int(&new_completion_date.month)))
                {
-                  if (!(input_check = (new_completion_date.month > 0 && new_completion_date.month <= 12)))
+                  if (!(input_valid = (new_completion_date.month > 0 && new_completion_date.month <= 12)))
                      printf("    Invalid month: Expected between 1 and 12.\n");
                }
                else
                   printf("    Invalid number.\n");
             }
-            while (!input_check);
+            while (!input_valid);
             int max_day = new_completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", new_completion_date.month) != NULL ? 30 : 31;
             do
             {
                printf("    Enter the new day: ");
-               if ((input_check = get_int(&new_completion_date.day)))
+               if ((input_valid = get_int(&new_completion_date.day)))
                {
-                  if (!(input_check = (new_completion_date.day > 0 && new_completion_date.day <= max_day)))
+                  if (!(input_valid = (new_completion_date.day > 0 && new_completion_date.day <= max_day)))
                      printf("    Invalid day: Expected between 1 and %d.\n", max_day);
                }
                else
                   printf("    Invalid number.\n");
             }
-            while (!input_check);
+            while (!input_valid);
             edit_completion_date(&editing_assignment, new_completion_date);
             break;
          
@@ -538,15 +538,15 @@ void edit_assignments(const char *p_assignments_filename)
             do
             {
                printf("Enter the new assignment earned points: ");
-               if ((input_check = get_float(&new_earned_points)))
+               if ((input_valid = get_float(&new_earned_points)))
                {
-                  if (!(input_check = new_earned_points >= 0))
+                  if (!(input_valid = new_earned_points >= 0))
                      printf("Earned points must be non-negative.\n");
                }
                else
                   printf("Invalid number.\n");
             }
-            while (!input_check);
+            while (!input_valid);
             /* editing_assignment = Jonathan's getter function */
             editing_assignment.earned_points = new_earned_points;
             if (!editing_assignment.completed)
@@ -557,15 +557,15 @@ void edit_assignments(const char *p_assignments_filename)
             do
             {
                printf("Enter the new assignment total points: ");
-               if ((input_check = get_float(&new_total_points)))
+               if ((input_valid = get_float(&new_total_points)))
                {
-                  if (!(input_check = new_total_points > 0.0f))
+                  if (!(input_valid = new_total_points > 0.0f))
                      printf("Total points must be greater than 0.\n");
                }
                else
                   printf("    Invalid number.\n");
             }
-            while (!input_check);
+            while (!input_valid);
             /* editing_assignment = Jonathan's getter function */
             edit_total_points(&editing_assignment, new_total_points);
             break;
@@ -651,10 +651,10 @@ void edit_assignments(const char *p_assignments_filename)
                printf(  "\n  B - Return to manage grades");
                printf("\n\n >> ");
                get_user_option(&repeat);
-               if ((input_check = strchr("AB", repeat) == NULL))
+               if (!(input_valid = strchr("AB", repeat) != NULL))
                   printf("\nInvalid menu option.\n");
             }
-            while (input_check);
+            while (!input_valid);
          }
       }
       while (menu_choice != 'H' && delete != 'Y' && repeat != 'A');
@@ -941,21 +941,21 @@ int set_target_grade()
    float target_grade;     /* The user's target grade                         */
    FILE  *tgt_grade_file;  /* Points to the file storing the target grade     */
    int   success_flag = 0; /* Tells if the target grade was saved successfully*/
-   int   input_check;
+   int   input_valid;
 
    printf("\n\n");
    do
    {
       printf("Enter your target class grade percentage: ");
-      if ((input_check = get_float(&target_grade)))
+      if ((input_valid = get_float(&target_grade)))
       {
-         if (!(input_check = target_grade >= 0.0f))
+         if (!(input_valid = target_grade >= 0.0f))
             printf("Target grade percentage must be non-negative.");
       }
       else
          printf("Invalid number.");
    }
-   while (!input_check);
+   while (!input_valid);
    if ((tgt_grade_file = fopen(TGT_GRADE_FILE_NAME, "wb")) == NULL)
    {
       printf("\n\nERROR: Error writing to %s. Program aborting.", TGT_GRADE_FILE_NAME);
@@ -981,7 +981,7 @@ float get_target_grade()
 /* Calculate the number of points needed to achieve the target grade          */
 void calculate_points_needed(const char *p_assignments_filename)
 {
-   int   input_check;
+   int   input_valid;
    char  menu_selection;    /* Any of the user's menu selections              */
    int   asgmt_id;          /* ID of the assignment in question               */
    float asgmt_point_value; /* Number of points the assigment is worth        */
@@ -1030,11 +1030,11 @@ void calculate_points_needed(const char *p_assignments_filename)
                   do
                   {
                      printf("Enter the ID of the assignment you wish to use: ");
-                     if ((input_check = get_int(&asgmt_id)))
+                     if ((input_valid = get_int(&asgmt_id)))
                      {
                         target_assignment = get_assignment_by_id(asgmt_id, p_assignments, 
                                                                      number_asgmts);
-                        if ((input_check = target_assignment.id > 0))
+                        if ((input_valid = target_assignment.id > 0))
                            asgmt_point_value = target_assignment.total_points;
                         else
                            printf("There is no assignment with the id %d.\n", asgmt_id);
@@ -1042,7 +1042,7 @@ void calculate_points_needed(const char *p_assignments_filename)
                      else
                         printf("Invalid number.\n");
                   }
-                  while (!input_check);
+                  while (!input_valid);
                }
                /* If there are no existing assignments, say so                   */
                else
@@ -1057,15 +1057,15 @@ void calculate_points_needed(const char *p_assignments_filename)
                do
                {
                   printf("Enter the number of points the assignment is worth: ");
-                  if ((input_check = get_float(&asgmt_point_value)))
+                  if ((input_valid = get_float(&asgmt_point_value)))
                   {
-                     if (!(input_check = asgmt_point_value > 0))
+                     if (!(input_valid = asgmt_point_value > 0))
                         printf("Assignment points must be greater than 0.\n");
                   }
                   else
                      printf("Invalid number.\n");
                }
-               while (!input_check);
+               while (!input_valid);
                break;
             
             default:
@@ -1103,15 +1103,15 @@ void calculate_points_needed(const char *p_assignments_filename)
                do
                {
                   printf("Enter the number of points remaining in the class: ");
-                  if ((input_check = get_float(&points_remaining)))
+                  if ((input_valid = get_float(&points_remaining)))
                   {
-                     if (!(input_check = points_remaining > 0))
+                     if (!(input_valid = points_remaining > 0))
                         printf("Remaining points must be greater than 0.\n");
                   }
                   else
                      printf("Invalid number.\n");
                }
-               while (!input_check);
+               while (!input_valid);
                break;
             
             default:
@@ -1620,7 +1620,7 @@ void edit_courses()
           *p_editing_course;
    int    id,
           number_courses,
-          input_check;
+          input_valid;
    
    p_courses  = get_courses();
    number_courses = count_courses();
@@ -1631,15 +1631,15 @@ void edit_courses()
       do
       {
          printf("\nEnter the id of the course you want to edit (Enter 0 to cancel): ");
-         if ((input_check = get_int(&id)))
+         if ((input_valid = get_int(&id)))
          {
-            if (!(input_check = id >= 0 && id <= number_courses))
+            if (!(input_valid = id >= 0 && id <= number_courses))
                printf("Invalid id");
          }
          else
             printf("Invalid number");
       }
-      while (!input_check);
+      while (!input_valid);
       
       if (id != 0)
       {
