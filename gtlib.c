@@ -14,9 +14,6 @@
 #define COLOR_BLUE   "\x1b[34m"
 #define COLOR_RESET  "\x1b[0m"
 
-#define true  1
-#define false 0
-
 /******************************************************************************/
 /* Helper functions                                                           */
 /******************************************************************************/
@@ -1519,8 +1516,7 @@ void create_course()
 {
    course new_course,
           *p_courses;
-   char   file_name[50],
-          confirm_save;
+   char   confirm_save;
    int    course_count,
           input_valid;
 

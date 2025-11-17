@@ -29,7 +29,7 @@ int main()
       switch (menu_selection)
       {
       case 'A':
-         display_courses(get_courses(), count_courses());
+         display_courses(get_courses(), count_courses(), true);
          break;
 
       case 'B':
