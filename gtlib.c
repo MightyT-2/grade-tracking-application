@@ -1503,7 +1503,7 @@ void create_course()
 {
    course new_course;
    course *p_courses;
-   char   file_name[30];
+   char   file_name[50];
    char   confirm_save;
    int    input_valid;
    int    course_count;

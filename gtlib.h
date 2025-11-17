@@ -9,7 +9,7 @@ typedef struct
 {
    int  id;
    char course_name[20];
-   char file_name[30];
+   char file_name[50];
    char instructor[20];
    char course_number[10];
 }
