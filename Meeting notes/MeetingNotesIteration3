@@ -1,0 +1,93 @@
+	• Planning Meeting
+		○ Date: 11/4/25
+		○ Attendance: All present
+		○ Tasks
+			§ Jonathan
+				- Creating Class Files Functions
+					- Get Classes Function (2h) - Saturday
+					- Save classes Function (2h) - Saturday
+			§ Tim
+				- Fix Calc current grade to not use uncomplete (2h) - Thursday morning
+				- Fix filter for completed assignments (2h) - Saturday
+			§ Davyn
+				- Change old functionality to work with new function
+					- Make class struct (30m) - Friday
+						◊ Course Name, File Name, Instructor, Course number
+					- Move stuff from main to new function (1h) - Friday
+					- Rename file name constants (30m) - Friday
+					- Add file name parameter to file functions (30m) - Friday
+					- Changing the UI to make sure it makes sense (2h) - Friday
+			§ Aaron
+				- Edit class function (4h) - Wednesday
+					- Edit each part of the class
+			§ David
+				- Menu flow (2h)  - 
+					- View Classes and grades
+					- Add class
+					- Edit class
+					- Manage class grades
+11/9/25 Scrum Meeting (Teams call - All present)
+	• Davyn Khouw
+		○ Add an ID field
+		○ Merge code
+		○ Left some things in main but made the new function
+		○ Still need time to work on fixing the UI to reflect the changes in program structure
+	• Timothy Powell
+		○ Done with assignments
+		○ Fixed calculate current grade
+		○ Fixed filter but needs to be tested
+	• Aaron Schell
+		○ Need to touch base with Jonathan to begin making his function
+		○ Look at Jonathan's merge and approve it
+		○ Also look at Davyn's code and merge
+		○ Question about what the plan is
+			§ Mimic the edit assignments function
+			§ i.e. pick an assignment and let user change any attribute (except ID)
+	• Jonathan Tyler
+		○ Finished functions
+			§ Get assignments
+			§ Count Assignments
+			§ Save assignments
+	• David Kim
+		○ Started making the main menu
+		○ Needs to look at Tim's code before moving on
+	• Carter Whitaker
+		○ Needed to touch base with Jonathan about his functions
+		○ Will start on tasks now that those have been created
+
+11/10/25 Scrum Meeting (In class - All present)
+	• Gave update to Dr. Sparks
+	• Assigned organizing code to Davyn
+	• Assigned new UI library research to Tim
+	• Worked on individual tasks
+
+11/11/25 Srum Meeting (In class - All present)
+	• Aaron
+		○ Needed some clarification for file functions
+	• Jonathan
+		○ Going to make a get course function to help Aaron
+	• David Kim
+		○ Finished making main menu structure and merged
+		○ Waiting for all the functions to put
+	• Davyn
+		○ Made the code look more uniform
+	•  Tim
+		○ Shared some research on the new UI
+	• Carter
+		○ Waiting for clarification on files
+		○ Created create course function
+		○ Finishing up display courses
+
+11/15/2025 Merge Meeting (In Person - All present)
+	• We worked on merging code but realized we did not quite have everything. We ended up having to debug the edit function and Tim and Davyn met later that night to finish what we had left after the meeting. 
+	
+	
+11/16/2025 Presentation Practice (In Person - All present)
+	• We had a little to debug once we merged everything but then we practiced the new two-person presentation strategy.
+
+					- Quit
+				- Finishing menu (2h)
+			§ Carter
+				- Add class (1h 30m) - Wednesday
+				- View class and grades (1h 30m) - Wednesday
+				- Edit ReadMe (30m) - Thursday
