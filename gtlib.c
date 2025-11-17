@@ -200,7 +200,8 @@ void display_assignments(assignment *p_assignments, int number_elements)
    for (p_assignment = p_assignments; p_assignment - p_assignments < number_elements; p_assignment++)
    {
       /* Assign IDs before displaying */
-      p_assignment->id = current_id++;
+      if (number_elements > 1)
+         p_assignment->id = current_id++;
 
       /* Display yes or no based on completed flag */
       if (p_assignment->completed == true)
@@ -1501,12 +1502,12 @@ float calculate_current_grade(const char *p_assignments_filename, int print_outp
 
 void create_course()
 {
-   course new_course;
-   course *p_courses;
-   char   file_name[50];
-   char   confirm_save;
-   int    input_valid;
-   int    course_count;
+   course new_course,
+          *p_courses;
+   char   file_name[50],
+          confirm_save;
+   int    course_count,
+          input_valid;
 
    printf("\n\nPlease enter the following information:");
 
@@ -1520,8 +1521,8 @@ void create_course()
    get_string(new_course.course_number, sizeof(new_course.course_number));
 
    /* Assign file name */
-   strcpy(file_name, new_course.course_name);
-   sprintf(new_course.file_name, "save-files/%s-Assignments.bin", replace_spaces(file_name));
+   sprintf(new_course.file_name, "save-files/%s-assignments.bin", new_course.course_name);
+   replace_spaces(new_course.file_name);
 
    /* Get save or discard choice */
    do
@@ -1565,9 +1566,9 @@ void display_courses(course *p_courses, int number_of_elements)
 
    if(number_of_elements > 0)
    {
-      printf("\n+----+----------------------+----------------------+------------+--------+");
-      printf("\n| ID | Name                 | Instructor           | Number     | Grade  |");
-      printf("\n+----+----------------------+----------------------+------------+--------+");
+      printf("\n+----+--------------------------------+----------------------+------------+--------+");
+      printf("\n| ID | Name                           | Instructor           | Number     | Grade  |");
+      printf("\n+----+--------------------------------+----------------------+------------+--------+");
 
       for (p_current_course = p_courses; p_current_course - p_courses < number_of_elements; p_current_course++)
       {
@@ -1589,10 +1590,11 @@ void display_courses(course *p_courses, int number_of_elements)
             current_color = COLOR_RED;
 
          /* Assign IDs */
-         p_current_course->id = current_id++;
+         if (number_of_elements > 1)
+            p_current_course->id = current_id++;
 
          /* Print */
-         printf("\n| %2d | %-20s | %-20s | %-10s | %s%-5.2f%%%s |",
+         printf("\n| %2d | %-30s | %-20s | %-10s | %s%-5.2f%%%s |",
             p_current_course->id,
             p_current_course->course_name,
             p_current_course->instructor,
@@ -1601,7 +1603,7 @@ void display_courses(course *p_courses, int number_of_elements)
          );
       }
 
-      printf("\n+----+----------------------+----------------------+------------+--------+");
+      printf("\n+----+--------------------------------+----------------------+------------+--------+");
    }
    else
    {
