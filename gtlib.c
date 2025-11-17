@@ -104,7 +104,8 @@ char *get_string(char *in, int max_len)
 {
    char buffer[200]; /* Input buffer */
 
-   return strncpy(in, trim_spaces(fgets(buffer, sizeof(buffer), stdin)), max_len - 1);
+   trim_spaces(fgets(buffer, sizeof(buffer), stdin))[max_len - 1] = '\0';
+   return strncpy(in, buffer, max_len - 1);
 }
 
 /******************************************************************************/
