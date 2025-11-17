@@ -53,7 +53,8 @@ int main()
                if (!(input_valid = course_id > 0 && course_id <= course_count))
                   printf("Invalid id");
             }
-            printf("Invalid number");
+            else
+               printf("Invalid number");
          }
          while (!input_valid);
 
