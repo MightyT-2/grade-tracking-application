@@ -1425,6 +1425,11 @@ int gradepcmp(assignment *p_assignment1, assignment *p_assignment2)
    return grade1 < grade2 ? -1 : grade1 > grade2 ? 1 : 0;
 }
 
+int coursenamecmp(const void *course1, const void *course2)
+{
+   return strcmp(((course*)course1)->course_name, ((course*)course2)->course_name);
+}
+
 /******************************************************************************/
 /* Calculate current grade                                                    */
 /******************************************************************************/
@@ -1518,11 +1523,6 @@ void create_course()
    strcpy(file_name, new_course.course_name);
    sprintf(new_course.file_name, "save-files/%s-Assignments.bin", replace_spaces(file_name));
 
-   printf("%s\n", new_course.course_name);
-   printf("%s\n", new_course.instructor);
-   printf("%s\n", new_course.course_number);
-   printf("%s\n", new_course.file_name);
-
    /* Get save or discard choice */
    while (input_valid == 0)
    {
@@ -1566,12 +1566,13 @@ void display_courses(course *p_courses, int number_of_elements)
    char   *current_color;
    float  course_grade;
    
+   qsort(p_courses, number_of_elements, sizeof(course), coursenamecmp);
 
    if(number_of_elements > 0)
    {
-      printf("\n--------------------------------------------------------------------------");
+      printf("\n+----+----------------------+----------------------+------------+--------+");
       printf("\n| ID | Name                 | Instructor           | Number     | Grade  |");
-      printf("\n|------------------------------------------------------------------------|");
+      printf("\n+----+----------------------+----------------------+------------+--------+");
 
       for (p_current_course = p_courses; p_current_course - p_courses < number_of_elements; p_current_course++)
       {
@@ -1605,7 +1606,7 @@ void display_courses(course *p_courses, int number_of_elements)
          );
       }
 
-      printf("\n--------------------------------------------------------------------------");
+      printf("\n+----+----------------------+----------------------+------------+--------+");
    }
    else
    {

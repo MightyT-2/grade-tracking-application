@@ -174,6 +174,8 @@ int pointvaluecmp(assignment *p_assignment1, assignment *p_assignment2);
    /* Compare assignments by total point value */
 int gradepcmp    (assignment *p_assignment1, assignment *p_assignment2);
    /* Compare assignments by grade percent */
+int coursenamecmp(const void *course1,       const void *course2);
+   /* Compare courses by name */
 
 /******************************************************************************/
 /* Calculate current grade                                                    */
