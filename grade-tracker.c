@@ -18,10 +18,10 @@ int main()
    do
    {
       printf("\n\nPlease make a selection from the menu below:");
-      printf("\n\n  A - View classes and grades");
-      printf(  "\n  B - Add class");
-      printf(  "\n  C - Edit class");
-      printf(  "\n  D - Manage class grades");
+      printf("\n\n  A - View courses and grades");
+      printf(  "\n  B - Add course");
+      printf(  "\n  C - Edit course");
+      printf(  "\n  D - Manage course grades");
       printf(  "\n  E - Quit");
       printf("\n\n >> ");
       get_user_option(&menu_selection);

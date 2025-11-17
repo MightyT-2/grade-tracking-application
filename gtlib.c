@@ -291,7 +291,7 @@ void manage_grades(const char *p_assignments_filename)
          break;
 
       case 'E':
-         /* Set the target grade for the class */
+         /* Set the target grade for the course */
          set_target_grade();
          printf("Target grade is now set to %.2f%%\n", get_target_grade());
          break;
@@ -947,7 +947,7 @@ int set_target_grade()
    printf("\n\n");
    do
    {
-      printf("Enter your target class grade percentage: ");
+      printf("Enter your target course grade percentage: ");
       if ((input_valid = get_float(&target_grade)))
       {
          if (!(input_valid = target_grade >= 0.0f))
@@ -986,10 +986,10 @@ void calculate_points_needed(const char *p_assignments_filename)
    char  menu_selection;    /* Any of the user's menu selections              */
    int   asgmt_id;          /* ID of the assignment in question               */
    float asgmt_point_value; /* Number of points the assigment is worth        */
-   float points_remaining;  /* Number of points remaining in the class        */
+   float points_remaining;  /* Number of points remaining in the course       */
    float points_needed;     /* Number of points needed for the target grade   */
-   float current_total;     /* Number of points achieved in the class so far  */
-   float current_possible;  /* Number of possible points in the class so far  */
+   float current_total;     /* Number of points achieved in the course so far */
+   float current_possible;  /* Number of possible points in the course so far */
 
    assignment target_assignment;
    assignment *p_assignments = get_file_assignments(p_assignments_filename); 
@@ -1007,7 +1007,7 @@ void calculate_points_needed(const char *p_assignments_filename)
    {
       printf("\n\nWhich points would you like to calculate for the target grade?");
       printf("\n\n  A - Points needed for one assignment");
-      printf(  "\n  B - Points needed for the rest of the class.");
+      printf(  "\n  B - Points needed for the rest of the course.");
       printf("\n\n >> ");
       get_user_option(&menu_selection);
       
@@ -1100,10 +1100,10 @@ void calculate_points_needed(const char *p_assignments_filename)
                break;
             
             case 'N':
-               /* Manually input the remaining point in the class                */
+               /* Manually input the remaining point in the course                */
                do
                {
-                  printf("Enter the number of points remaining in the class: ");
+                  printf("Enter the number of points remaining in the course: ");
                   if ((input_valid = get_float(&points_remaining)))
                   {
                      if (!(input_valid = points_remaining > 0))
@@ -1158,7 +1158,7 @@ assignment get_assignment_by_id(int id, assignment *p_assignments,
    return target_assignment;
 }
 
-/* Get the total number of points received so far in the class                */
+/* Get the total number of points received so far in the course               */
 float get_all_points_received(assignment *p_assignments, int num_assignments)
 {
    float points_received;
@@ -1174,7 +1174,7 @@ float get_all_points_received(assignment *p_assignments, int num_assignments)
    return points_received;
 }
 
-/* Get the total number of points available in the class so far               */
+/* Get the total number of points available in the course so far              */
 float get_all_points_possible(assignment *p_assignments, int num_assignments)
 {
    float possible_points;
