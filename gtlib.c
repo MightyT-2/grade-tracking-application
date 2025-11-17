@@ -195,7 +195,7 @@ assignment get_assignment()
    return assignment;
 }
 
-void display_assignments(assignment *p_assignments, int number_elements)
+void display_assignments(assignment *p_assignments, int number_elements, int reassign_ids)
 {
    assignment *p_assignment;  /* Assignment being printed            */
    char       *completed;     /* String indicating completion status */
@@ -211,7 +211,7 @@ void display_assignments(assignment *p_assignments, int number_elements)
    for (p_assignment = p_assignments; p_assignment - p_assignments < number_elements; p_assignment++)
    {
       /* Assign IDs before displaying */
-      if (number_elements > 1)
+      if (reassign_ids)
          p_assignment->id = current_id++;
 
       /* Display yes or no based on completed flag */
@@ -442,7 +442,7 @@ void list_assignments(const char *p_assignments_filename)
 
    /* Sort the array and display the assignments */
    sort(p_filtered_assignments, num_filtered_assignments, compars, cmplen);
-   display_assignments(p_filtered_assignments, num_filtered_assignments);
+   display_assignments(p_filtered_assignments, num_filtered_assignments, true);
 
    free(p_filtered_assignments);
 }
@@ -467,7 +467,7 @@ void edit_assignments(const char *p_assignments_filename)
    assignment_array = get_file_assignments(p_assignments_filename);
    array_length     = count_assignments(p_assignments_filename);
 
-   display_assignments(assignment_array, array_length);
+   display_assignments(assignment_array, array_length, false);
    
    do
    {
@@ -607,7 +607,7 @@ void edit_assignments(const char *p_assignments_filename)
             break;
          
          case 'F':
-            display_assignments(&editing_assignment, 1);
+            display_assignments(&editing_assignment, 1, false);
             break;
          
          case 'G':
@@ -653,7 +653,7 @@ void edit_assignments(const char *p_assignments_filename)
             {
                /* Display the edited assignment for the user to see changes */
                printf("\n");
-               display_assignments(&editing_assignment, 1);
+               display_assignments(&editing_assignment, 1, false);
             }
       
             do
@@ -1037,7 +1037,7 @@ void calculate_points_needed(const char *p_assignments_filename)
                /* Check that there are existing assignments                      */
                if (number_asgmts > 0)
                {
-                  display_assignments(p_assignments, number_asgmts);
+                  display_assignments(p_assignments, number_asgmts, true);
                   /* Loop until the user gives a valid ID number                 */
                   do
                   {
@@ -1570,7 +1570,7 @@ void create_course()
    }
 }
 
-void display_courses(course *p_courses, int number_of_elements)
+void display_courses(course *p_courses, int number_of_elements, int reassign_ids)
 {
    int    current_id = 1;
    course *p_current_course;
@@ -1605,7 +1605,7 @@ void display_courses(course *p_courses, int number_of_elements)
             current_color = COLOR_RED;
 
          /* Assign IDs */
-         if (number_of_elements > 1)
+         if (reassign_ids)
             p_current_course->id = current_id++;
 
          /* Print */
@@ -1643,7 +1643,7 @@ void edit_courses()
    p_courses  = get_courses();
    number_courses = count_courses();
 
-   display_courses(p_courses, number_courses);
+   display_courses(p_courses, number_courses, true);
    if (number_courses != 0)
    {
       do
@@ -1666,7 +1666,7 @@ void edit_courses()
          /* Loop editing courses until stop editing is selected */
          do
          {
-            display_courses(p_editing_course, 1);
+            display_courses(p_editing_course, 1, false);
       
             printf(  "\nHow would you like to edit the course?");
             printf("\n\n  A - Change the Course Name");
@@ -1743,7 +1743,7 @@ void edit_courses()
             
             if (user_choice != 'E')
             {
-               display_courses(p_editing_course, 1);
+               display_courses(p_editing_course, 1, false);
       
                do
                {

@@ -66,7 +66,8 @@ char *get_string    ( char *in, int max_len);
 /******************************************************************************/
 assignment get_assignment     ();
    /* Get assignment from user */
-void       display_assignments(assignment *p_assignments, int number_elements);
+void       display_assignments(assignment *p_assignments, int number_elements,
+                                                          int reassign_ids);
    /* Display a table of the assignemnts */
 
 /******************************************************************************/
@@ -190,7 +191,8 @@ float calculate_current_grade(const char *assignments_file, int print_output);
 /******************************************************************************/
 void create_course  ();
    /* Uses promts to create a new course and produces the finished course */
-void display_courses(course *p_courses,     int number_of_elements);
+void display_courses(course *p_courses,     int number_of_elements,
+                                            int reassign_ids);
    /* Displays the list of courses in a table format */
 void edit_courses   ();
    /* Edits courses  */
