@@ -166,8 +166,13 @@ void create_course();
    /* Uses promts to create a new course and produces the finished course */
 void display_courses(course *p_courses, int number_of_elements);
    /* Displays the list of courses in a table format */
-void delete_course();
-   /* Prompts for and deletes a course */
 
-   char *replace_spaces(char *str);
+void edit_courses();
+   /* Edits courses  */
+void delete_course(course *p_course_list, int *p_number_courses, int target_id);
+   /* Deletes a course from an array. Don't forget to decrement the number of */
+   /* assignments                                                             */
+
+char *replace_spaces(char *str);
+
 #endif
