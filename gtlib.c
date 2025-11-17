@@ -1505,7 +1505,7 @@ void create_course()
    course *p_courses;
    char   file_name[30];
    char   confirm_save;
-   int    input_valid = 0;
+   int    input_valid;
    int    course_count;
 
    printf("\n\nPlease enter the following information:");
@@ -1524,20 +1524,15 @@ void create_course()
    sprintf(new_course.file_name, "save-files/%s-Assignments.bin", replace_spaces(file_name));
 
    /* Get save or discard choice */
-   while (input_valid == 0)
+   do
    {
       printf("\nDo you want to save this course to your courses list? (Y/N): ");
       get_user_option(&confirm_save);
 
-      if (strchr("YN", confirm_save) != NULL)
-      {
-         input_valid = 1;
-      }
-      else
-      {
-         printf("Invalid: Please enter either \"Y\" or \"N\".\n");
-      }
+      if (!(input_valid = strchr("YN", confirm_save) != NULL))
+         printf("Invalid: Please enter either \"Y\" or \"N\".");
    }
+   while (!input_valid);
 
    /* Save or discard depending on user selection */
    if (confirm_save == 'Y')
