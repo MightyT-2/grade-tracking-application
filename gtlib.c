@@ -104,7 +104,8 @@ char *get_string(char *in, int max_len)
 {
    char buffer[200]; /* Input buffer */
 
-   return strncpy(in, trim_spaces(fgets(buffer, sizeof(buffer), stdin)), max_len - 1);
+   trim_spaces(fgets(buffer, sizeof(buffer), stdin))[max_len - 1] = '\0';
+   return strncpy(in, buffer, max_len - 1);
 }
 
 /******************************************************************************/
@@ -1515,7 +1516,12 @@ void create_course()
 
    /* Assign file name */
    strcpy(file_name, new_course.course_name);
-   sprintf(new_course.file_name, "%s-Assignments.bin", replace_spaces(file_name));
+   sprintf(new_course.file_name, "save-files/%s-Assignments.bin", replace_spaces(file_name));
+
+   printf("%s\n", new_course.course_name);
+   printf("%s\n", new_course.instructor);
+   printf("%s\n", new_course.course_number);
+   printf("%s\n", new_course.file_name);
 
    /* Get save or discard choice */
    while (input_valid == 0)
