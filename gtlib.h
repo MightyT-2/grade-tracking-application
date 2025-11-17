@@ -46,6 +46,8 @@ assignment create_assignment( int id,      int month,          int day,
    /* Create an assignment */
 char       *trim_spaces     (char *p_name);
    /* Trim leading and trailing spaces from a string */
+char       *replace_spaces  (char *str,   char sub);
+   /* Replace spaces with secified character */
 
 /******************************************************************************/
 /* Input functions                                                            */
@@ -182,19 +184,18 @@ int coursenamecmp(const void *course1,       const void *course2);
 /******************************************************************************/
 float calculate_current_grade(const char *assignments_file, int print_output);
    /* calculate the average of current grade */
-   
 
-void create_course();
+/******************************************************************************/
+/* Courses                                                                    */
+/******************************************************************************/
+void create_course  ();
    /* Uses promts to create a new course and produces the finished course */
-void display_courses(course *p_courses, int number_of_elements);
+void display_courses(course *p_courses,     int number_of_elements);
    /* Displays the list of courses in a table format */
-
-void edit_courses();
+void edit_courses   ();
    /* Edits courses  */
-void delete_course(course *p_course_list, int *p_number_courses, int target_id);
+void delete_course  (course *p_course_list, int *p_number_courses, int target_id);
    /* Deletes a course from an array. Don't forget to decrement the number of */
    /* assignments                                                             */
-
-char *replace_spaces(char *str);
 
 #endif

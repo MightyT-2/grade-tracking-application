@@ -71,6 +71,17 @@ char *trim_spaces(char *p_name) {
    return p_name;
 }
 
+/* Replace spaces with secified character. Returns the passed in string. */
+char *replace_spaces(char *str, char sub)
+{
+   char *c;
+
+   while ((c = strchr(str, ' ')) != NULL)
+      *c = sub;
+
+   return str;
+}
+
 /******************************************************************************/
 /* Input functions                                                            */
 /******************************************************************************/
@@ -1500,6 +1511,10 @@ float calculate_current_grade(const char *p_assignments_filename, int print_outp
    return percentage;
 }
 
+/******************************************************************************/
+/* Courses                                                                    */
+/******************************************************************************/
+
 void create_course()
 {
    course new_course,
@@ -1522,7 +1537,7 @@ void create_course()
 
    /* Assign file name */
    sprintf(new_course.file_name, "save-files/%s-assignments.bin", new_course.course_name);
-   replace_spaces(new_course.file_name);
+   replace_spaces(new_course.file_name, '_');
 
    /* Get save or discard choice */
    do
@@ -1767,14 +1782,4 @@ void delete_course(course *p_course_list, int *p_number_courses, int target_id)
    }
 
    (*p_number_courses)--;
-}
-
-char *replace_spaces(char *str)
-{
-   char *c;
-
-   while ((c = strchr(str, ' ')) != NULL)
-      *c = '_';
-
-   return str;
 }
