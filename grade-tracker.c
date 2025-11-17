@@ -47,10 +47,10 @@ int main()
 
          do
          {
-            printf("\nPlease enter the ID of the course you want to edit: ");
+            printf("\nEnter the ID of the course for which you want to manage grades (Enter 0 to cancel): ");
             if ((input_valid = get_int(&course_id)))
             {
-               if (!(input_valid = course_id > 0 && course_id <= course_count))
+               if (!(input_valid = course_id >= 0 && course_id <= course_count))
                   printf("Invalid id");
             }
             else
@@ -58,11 +58,14 @@ int main()
          }
          while (!input_valid);
 
-         current_course = course_array;
-         while (current_course->id != course_id && course_array - current_course < course_count)
-            current_course++;
-         
-         manage_grades(current_course->file_name);
+         if (course_id != 0)
+         {
+            current_course = course_array;
+            while (current_course->id != course_id && course_array - current_course < course_count)
+               current_course++;
+            
+            manage_grades(current_course->file_name);
+         }
          break;
 
       case 'E':
