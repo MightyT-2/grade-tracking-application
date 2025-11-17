@@ -66,6 +66,7 @@ int main()
             
             manage_grades(current_course->file_name);
          }
+         free(course_array);
          break;
 
       case 'E':
