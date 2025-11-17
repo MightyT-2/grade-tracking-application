@@ -7,57 +7,74 @@
 
 int main()
 {
-   char menu_selection; /* The menu option from the user */
-   
+   char menu_selection;   /* The menu option from the user */
+   int  course_id;
+   int  course_count;
+   course *course_array;
+   course *current_course;
+
+
    printf(  "\nWelcome to the grade tracker program.");
    do
    {
       printf("\n\nPlease make a selection from the menu below:");
-      printf("\n\n  A - Create an Assignment");
-      printf(  "\n  B - Edit an Assignment");
-      printf(  "\n  C - List Assignments");
-      printf(  "\n  D - Calculate current grade");
-      printf(  "\n  E - Set grade target");
-      printf(  "\n  F - Determine points needed for target grade");
-      printf(  "\n  G - Quit");
+      printf("\n\n  A - View classes and grades");
+      printf(  "\n  B - Add class");
+      printf(  "\n  C - Edit class");
+      printf(  "\n  D - Manage class grades");
+      printf(  "\n  E - Quit");
       printf("\n\n >> ");
       get_user_option(&menu_selection);
 
       switch (menu_selection)
       {
       case 'A':
-
+         display_courses(get_courses(), count_courses());
          break;
 
       case 'B':
-
+         create_course();
          break;
 
       case 'C':
-
+         edit_courses();
          break;
 
       case 'D':
+         course_array = get_courses();
+         course_count = count_courses();
+         display_courses(course_array, course_count);
 
+         while (1)
+         {
+            printf("\nPlease enter the ID of the course you want to edit: ");
+            if (get_int(&course_id))
+            {
+               if (course_id > 0 && course_id <= course_count)
+                  break;
+               printf("Invalid id");
+               continue;
+            }
+            printf("Invalid number");
+         }
+
+         current_course = course_array;
+         while (current_course->id != course_id && course_array - current_course < course_count)
+            current_course++;
+         
+         manage_grades(current_course->file_name);
          break;
 
       case 'E':
-
-         break;
-
-      case 'F':
-
-         break; 
-
-      case 'G':
          printf("\nThank you for using the program!");
          break;
          
       default:
          printf("\nInvalid input detected.");
+         printf("\n");
       }
    }
-   while (menu_selection != 'G');
+   while (menu_selection != 'E');
 
    return 0;
 }

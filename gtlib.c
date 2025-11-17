@@ -285,7 +285,7 @@ void manage_grades(const char *p_assignments_filename)
          break;
 
       case 'D':
-         calculate_current_grade(p_assignments_filename);
+         calculate_current_grade(assignments_file, 1);
          break;
 
       case 'E':
@@ -914,6 +914,22 @@ void save_courses(course *p_course_list, int number_courses)
    return;
 }
 
+/* Get a pointer to the course with a given id in a list with the given id    */
+course *get_course_by_id(course *p_course_list, int num_courses, int target_id)
+{
+   course *p_course; /* Points to each course in the course list              */
+
+   for (p_course = p_course_list; (p_course - p_course_list) < num_courses; 
+                                                                     p_course++)
+   {
+      if (p_course->id == target_id)
+      {
+         return p_course;
+      }
+   }
+   return NULL;
+}
+
 
 /******************************************************************************/
 /* Target grade management functions                                          */
@@ -1410,7 +1426,7 @@ int gradepcmp(assignment *p_assignment1, assignment *p_assignment2)
 /* Calculate current grade                                                    */
 /******************************************************************************/
 
-void calculate_current_grade(const char *p_assignments_filename)
+float calculate_current_grade(char *assignments_file, int print_output)
 {
    int        number_assignments;
    assignment *assignment_array;
@@ -1422,15 +1438,21 @@ void calculate_current_grade(const char *p_assignments_filename)
 
    if (number_assignments == 0)
    {
-      printf("\nNo assignments found. Please add assignments first.\n");
-      return;
+      if (print_output)
+      {
+         printf("\nNo assignments found. Please add assignments first.\n");
+      }
+      return 0;
    }
 
    assignment_array = get_file_assignments(p_assignments_filename);
    if (assignment_array == NULL)
    {
-      printf("\nAn Error has occured.\n");
-      return;
+      if (print_output)
+      {
+         printf("\nAn Error has occured.\n");
+      }
+      return 0;
    }
 
    /* Sum all earned and total points */
@@ -1444,20 +1466,306 @@ void calculate_current_grade(const char *p_assignments_filename)
 
    if (total_possible <= 0.0f)
    {
-      printf("\nERROR: Total possible points are zero. Cannot calculate grade.\n");
+      if (print_output)
+      {
+         printf("\nERROR: Total possible points are zero. Cannot calculate grade.\n");
+      }
       free(assignment_array);
-      return;
+      return 0;
    }
 
    /* Calculate percentage */
    percentage = (total_earned / total_possible) * 100.0f;
 
-   /* Display results */
-   printf("\n Total Earned Points : %.2f", total_earned);
-   printf("\n Total Possible Points : %.2f", total_possible);
-   printf("\n Current Grade : %.2f \n\n", percentage);
+   if (print_output)
+   {
+      /* Display results */
+      printf("\n Total Earned Points : %.2f", total_earned);
+      printf("\n Total Possible Points : %.2f", total_possible);
+      printf("\n Current Grade : %.2f \n\n", percentage);
+   }
+   
 
    free(assignment_array);
 
+   return percentage;
+}
+
+void create_course()
+{
+   course new_course;
+   course *p_courses;
+   char   confirm_save;
+   int    input_valid = 0;
+   int    course_count;
+
+   printf("\n\nPlease enter the following information:");
+
+   printf("\n  Course Name: ");
+   get_string(new_course.course_name, sizeof(new_course.course_name));
+
+   printf("  Instructor: ");
+   get_string(new_course.instructor, sizeof(new_course.instructor));
+
+   printf("  Course Number: ");
+   get_string(new_course.course_number, sizeof(new_course.course_number));
+
+   /* Assign file name */
+   sprintf(new_course.file_name, "%s-Assignments.bin", replace_spaces(new_course.course_name));
+
+   /* Get save or discard choice */
+   while (input_valid == 0)
+   {
+      printf("\nDo you want to save this course to your courses list? (Y/N): ");
+      get_user_option(&confirm_save);
+
+      if (strchr("YN", confirm_save) != NULL)
+      {
+         input_valid = 1;
+      }
+      else
+      {
+         printf("Invalid: Please enter either \"Y\" or \"N\".\n");
+      }
+   }
+
+   /* Save or discard depending on user selection */
+   if (confirm_save == 'Y')
+   {
+      p_courses    = get_courses();
+      course_count = count_courses();
+      p_courses    = realloc(p_courses, (course_count + 1) * sizeof(course));
+
+      p_courses[course_count] = new_course;
+      course_count++;
+
+      save_courses(p_courses, course_count);
+
+      printf("\nCourse saved!");
+   }
+   else
+   {
+      printf("\nNew course has been discarded.");
+   }
+}
+
+void display_courses(course *p_courses, int number_of_elements)
+{
+   int    current_id = 1;
+   course *p_current_course;
+   char   *current_color;
+   float  course_grade;
+   
+
+   if(number_of_elements > 0)
+   {
+      printf("\n--------------------------------------------------------------------------");
+      printf("\n| ID | Name                 | Instructor           | Number     | Grade  |");
+      printf("\n|------------------------------------------------------------------------|");
+
+      for (p_current_course = p_courses; p_current_course - p_courses < number_of_elements; p_current_course++)
+      {
+         course_grade = calculate_current_grade(p_current_course->file_name, 0);
+
+         /* Determine color of grade record */
+         if (course_grade >= 90.0f) /* A */
+            current_color = COLOR_GREEN;
+         else
+         if (course_grade >= 80.0f) /* B */
+            current_color = COLOR_BLUE;
+         else
+         if (course_grade >= 70.0f) /* C */
+            current_color = COLOR_RESET;
+         else
+         if (course_grade >= 60.0f) /* D */
+            current_color = COLOR_ORANGE;
+         else
+            current_color = COLOR_RED;
+
+         /* Assign IDs */
+         p_current_course->id = current_id++;
+
+         /* Print */
+         printf("\n| %2d | %-20s | %-20s | %-10s | %s%-5.2f%%%s |",
+            p_current_course->id,
+            p_current_course->course_name,
+            p_current_course->instructor,
+            p_current_course->course_number,
+            current_color, course_grade, COLOR_RESET
+         );
+      }
+
+      printf("\n--------------------------------------------------------------------------");
+   }
+   else
+   {
+      printf("\nThere are no courses to display.");
+   }
+}
+
+/* Make any changes to the courses                                            */
+void edit_courses()
+{
+   char   continue_str,
+          new_string[31],
+          new_course_number[7],
+          user_choice;    
+   course *p_courses,
+          *p_editing_course;
+   int    id,
+          number_courses,
+          input_check;
+   
+   p_courses  = get_courses();
+   number_courses = count_courses();
+
+   display_courses(p_courses, number_courses);
+   if (number_courses != 0)
+   {
+      do
+      {
+         printf("\nEnter the id of the course you want to edit (Enter 0 to cancel): ");
+         if ((input_check = get_int(&id)))
+         {
+            if (!(input_check = id >= 0 && id <= number_courses))
+               printf("Invalid id");
+         }
+         else
+            printf("Invalid number");
+      }
+      while (!input_check);
+      
+      if (id != 0)
+      {
+         p_editing_course = get_course_by_id(p_courses, number_courses, id);
+
+         /* Loop editing courses until stop editing is selected */
+         do
+         {
+            display_courses(p_editing_course, 1);
+      
+            printf(  "\nHow would you like to edit the course?");
+            printf("\n\n  A - Change the Course Name");
+            printf(  "\n  B - Change Instructor");
+            printf(  "\n  C - Change Course Number");
+            printf(  "\n  D - Delete Course");
+            printf(  "\n  E - Stop Editing");
+            printf("\n\n >> ");
+            get_user_option(&user_choice);
+            printf("\n");
+            switch (user_choice)
+            {
+            case 'A':
+               printf("Enter the new course name (Enter \"cancel\" to cancel): ");
+               get_string(new_string, sizeof(new_string));
+               if (strcmp(new_string, "cancel") != 0)
+               {
+                  strcpy(p_editing_course->course_name, new_string);
+                  printf("\nSuccess! The name was changed.");
+               }
+               break;
+
+            case 'B':
+               printf("Enter the new instructor name (Enter \"cancel\" to cancel): ");
+               get_string(new_string, sizeof(new_string));
+               if (strcmp(new_string, "cancel") != 0)
+               {
+                  strcpy(p_editing_course->instructor, new_string);
+                  printf("\nSuccess! The instructor was changed.");
+               }
+               break;
+
+            case 'C':
+               printf("Enter the new course number name (Enter \"cancel\" to cancel): ");
+               get_string(new_course_number, sizeof(new_course_number));
+               if (strcmp(new_course_number, "cancel") != 0)
+               {
+                  strcpy(p_editing_course->course_number, new_course_number);
+                  printf("\nSuccess! The course number was changed.");
+               }
+               break;
+
+            case 'D':
+               do
+               {
+                  printf("Are you sure you want to delete the course? (Y/N): ");
+                  get_user_option(&user_choice);
+                  switch (user_choice)
+                  {
+                  case 'Y':
+                     delete_course(p_courses, &number_courses, id);
+                     printf("\ncourse deleted successfully.\n");
+                     save_courses(p_courses, number_courses);
+                     free(p_courses);
+                     return;
+
+                  case 'N':
+                     printf("\nDeletion canceled\n");
+                     break;
+                     
+                  default:
+                     printf("Invalid: Please enter either \"Y\" or \"N\".");
+                  }
+               }
+               while (strchr("YN", user_choice) == NULL);
+               break;
+
+            case 'E':
+               break;
+               
+            default:
+               printf("\nInvalid menu option.\n");
+            }
+            
+            if (user_choice != 'E')
+            {
+               display_courses(p_editing_course, 1);
+      
+               do
+               {
+                  printf(  "\nDo you want to continue editing or return to manage courses?");
+                  printf("\n\n  A - Continue editing");
+                  printf(  "\n  B - Return to manage courses");
+                  printf("\n\n >> ");
+                  get_user_option(&continue_str);
+                  if (strchr("AB", continue_str) == NULL)
+                     printf("\nInvalid menu option.\n");
+               }
+               while (strchr("AB", continue_str) == NULL);
+            }
+         }
+         while (continue_str == 'A' && user_choice != 'E');
+      }
+      
+      save_courses(p_courses, number_courses);
+      free(p_courses);
+   }
+
    return;
+}
+
+/* Delete a course from a course array */
+void delete_course(course *p_course_list, int *p_number_courses, int target_id)
+{
+   course *p_course;        /* Points to every course in the list */
+   course *p_course_target; /* Points to the course to be deleted */
+
+   p_course_target = get_course_by_id(p_course_list, *p_number_courses, target_id);
+
+   for (p_course = p_course_target; (p_course - p_course_list) < *p_number_courses - 1; p_course++)
+   {
+      *p_course = *(p_course + 1);
+   }
+
+   (*p_number_courses)--;
+}
+
+char *replace_spaces(char *str)
+{
+   char *c;
+
+   while ((c = strchr(str, ' ')) != NULL)
+      *c = '_';
+
+   return str;
 }

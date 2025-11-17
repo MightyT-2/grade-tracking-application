@@ -94,12 +94,14 @@ int        delete_assignment    (const char *p_assignments_filename,
 /******************************************************************************/
 /* Course file management functions                                           */
 /******************************************************************************/
-int    count_courses();
+int    count_courses    ();
    /* Get the number of courses in the save file */
-course *get_courses ();
+course *get_courses     ();
    /* Get the list of courses from the file */
-void   save_courses (course *p_courses, int number_courses);
+void   save_courses     (course *p_courses,     int number_courses);
    /* Save the list of courses to the file */
+course *get_course_by_id(course *p_course_list, int num_courses, int id);
+   /* Get a pointer to the course of a given id in a list of courses */
 
 /******************************************************************************/
 /* Target grade management functions                                          */
@@ -176,7 +178,21 @@ int gradepcmp    (assignment *p_assignment1, assignment *p_assignment2);
 /******************************************************************************/
 /* Calculate current grade                                                    */
 /******************************************************************************/
-void calculate_current_grade(const char *p_assignments_filename);
-   /* Calculate the average of current grade */
+float calculate_current_grade(char *assignments_file, int print_output);
+   /* calculate the average of current grade */
    
+
+void create_course();
+   /* Uses promts to create a new course and produces the finished course */
+void display_courses(course *p_courses, int number_of_elements);
+   /* Displays the list of courses in a table format */
+
+void edit_courses();
+   /* Edits courses  */
+void delete_course(course *p_course_list, int *p_number_courses, int target_id);
+   /* Deletes a course from an array. Don't forget to decrement the number of */
+   /* assignments                                                             */
+
+char *replace_spaces(char *str);
+
 #endif
