@@ -285,7 +285,7 @@ void manage_grades(const char *p_assignments_filename)
          break;
 
       case 'D':
-         calculate_current_grade(assignments_file, 1);
+         calculate_current_grade(p_assignments_filename, 1);
          break;
 
       case 'E':
@@ -667,8 +667,8 @@ void edit_assignments(const char *p_assignments_filename)
 /* Assignment file management functions                                       */
 /******************************************************************************/
 /* Save a new assignment to the file. Returns whether the save was successful.*/
-int save_file_assignment(const const char *p_assignments_filename,
-                               assignment new_assignment)
+int save_file_assignment(const char *p_assignments_filename,
+                         assignment new_assignment)
 {
    FILE *asgmt_file;  /* Points to assignments save file                      */
    int  save_success; /* Tells if the data was successfully added to the file */
@@ -946,9 +946,11 @@ int set_target_grade()
    do
    {
       printf("Enter your target class grade percentage: ");
-      if (input_check = get_float(&target_grade))
+      if ((input_check = get_float(&target_grade)))
+      {
          if (!(input_check = target_grade >= 0.0f))
             printf("Target grade percentage must be non-negative.");
+      }
       else
          printf("Invalid number.");
    }
@@ -1027,11 +1029,11 @@ void calculate_points_needed(const char *p_assignments_filename)
                   do
                   {
                      printf("Enter the ID of the assignment you wish to use: ");
-                     if (input_check = get_int(&asgmt_id))
+                     if ((input_check = get_int(&asgmt_id)))
                      {
                         target_assignment = get_assignment_by_id(asgmt_id, p_assignments, 
                                                                      number_asgmts);
-                        if (input_check = target_assignment.id > 0)
+                        if ((input_check = target_assignment.id > 0))
                            asgmt_point_value = target_assignment.total_points;
                         else
                            printf("There is no assignment with the id %d.\n", asgmt_id);
@@ -1054,7 +1056,7 @@ void calculate_points_needed(const char *p_assignments_filename)
                do
                {
                   printf("Enter the number of points the assignment is worth: ");
-                  if (input_check = get_float(&asgmt_point_value))
+                  if ((input_check = get_float(&asgmt_point_value)))
                   {
                      if (!(input_check = asgmt_point_value > 0))
                         printf("Assignment points must be greater than 0.\n");
@@ -1100,7 +1102,7 @@ void calculate_points_needed(const char *p_assignments_filename)
                do
                {
                   printf("Enter the number of points remaining in the class: ");
-                  if (input_check = get_float(&points_remaining))
+                  if ((input_check = get_float(&points_remaining)))
                   {
                      if (!(input_check = points_remaining > 0))
                         printf("Remaining points must be greater than 0.\n");
@@ -1426,7 +1428,7 @@ int gradepcmp(assignment *p_assignment1, assignment *p_assignment2)
 /* Calculate current grade                                                    */
 /******************************************************************************/
 
-float calculate_current_grade(char *assignments_file, int print_output)
+float calculate_current_grade(const char *p_assignments_filename, int print_output)
 {
    int        number_assignments;
    assignment *assignment_array;
@@ -1495,6 +1497,7 @@ void create_course()
 {
    course new_course;
    course *p_courses;
+   char   file_name[30];
    char   confirm_save;
    int    input_valid = 0;
    int    course_count;
@@ -1511,7 +1514,8 @@ void create_course()
    get_string(new_course.course_number, sizeof(new_course.course_number));
 
    /* Assign file name */
-   sprintf(new_course.file_name, "%s-Assignments.bin", replace_spaces(new_course.course_name));
+   strcpy(file_name, new_course.course_name);
+   sprintf(new_course.file_name, "%s-Assignments.bin", replace_spaces(file_name));
 
    /* Get save or discard choice */
    while (input_valid == 0)

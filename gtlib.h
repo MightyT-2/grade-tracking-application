@@ -178,7 +178,7 @@ int gradepcmp    (assignment *p_assignment1, assignment *p_assignment2);
 /******************************************************************************/
 /* Calculate current grade                                                    */
 /******************************************************************************/
-float calculate_current_grade(char *assignments_file, int print_output);
+float calculate_current_grade(const char *assignments_file, int print_output);
    /* calculate the average of current grade */
    
 
