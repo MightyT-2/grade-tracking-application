@@ -43,7 +43,7 @@ int main()
       case 'D':
          course_array = get_courses();
          course_count = count_courses();
-         display_courses(course_array, course_count);
+         display_courses(course_array, course_count, true);
 
          do
          {
