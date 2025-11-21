@@ -1250,9 +1250,10 @@ void edit_total_points(assignment *p_edit_assignment, float new_total_points)
 void delete_assignments(assignment *p_edit_assignment, int length)
 {
    /* Call Jonathan's remove function without returning the assignment. */
-   if (p_edit_assignment == NULL)
-      return;
-   memset(p_edit_assignment, 0, length);
+   if (p_edit_assignment != NULL)
+      memset(p_edit_assignment, 0, length);
+
+   return;
 }
 
 /******************************************************************************/
@@ -1305,12 +1306,10 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
         p_current_assignment - p_assignment_array < array_length;
         p_current_assignment++, p_current_filter++)
    {
-      {
       if (*p_current_filter)
       {
          *p_current_filtered_assignment = *p_current_assignment;
          p_current_filtered_assignment++;
-      }
       }
    }
 
