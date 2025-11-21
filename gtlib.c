@@ -729,35 +729,34 @@ int count_assignments(const char *p_assignments_filename)
 /* Returns a pointer to a new array containing all assignments from the file  */
 assignment *get_file_assignments(const char *p_assignments_filename)
 {
-   FILE       *asgmt_file;        /* Points to assignments save file          */
-   int        number_assignments; /* Number of assignments in the file        */
-   assignment *p_assignments;     /* Points to the list of assignments        */
+   FILE       *asgmt_file;           /* Points to assignments save file       */
+   int        number_assignments;    /* Number of assignments in the file     */
+   assignment *p_assignments = NULL; /* Points to the list of assignments     */
 
    number_assignments = count_assignments(p_assignments_filename);
 
-   if (number_assignments == 0)
+   if (number_assignments != 0)
    {
-      return NULL;
+      /* Allocate memory for the list of assignments                          */
+      if ((p_assignments = (assignment*)malloc(number_assignments * sizeof(assignment))) == NULL)
+      {
+         printf("\n\nERROR: An error occurred in get_file_assignments().");
+         printf(  "\n       Unable to allocate memory for the assignment list.");
+         printf(  "         Program is aborting.");
+         exit  (EXIT_FAILURE);
+      }
+   
+      /* Load the data from the file into the assignments list                */
+      asgmt_file = fopen(p_assignments_filename, "rb");
+      if (asgmt_file == NULL)
+      {
+         printf("\n\nERROR: File \"%s\" not found. Program aborting.", p_assignments_filename);
+         exit  (EXIT_FAILURE);
+      }
+      fread (p_assignments, sizeof(assignment), number_assignments, asgmt_file);
+      fclose(asgmt_file);
    }
 
-   /* Allocate memory for the list of assignments                             */
-   if ((p_assignments = (assignment*)malloc(number_assignments * sizeof(assignment))) == NULL)
-   {
-      printf("\n\nERROR: An error occurred in get_file_assignments().");
-      printf(  "\n       Unable to allocate memory for the assignment list.");
-      printf(  "         Program is aborting.");
-      exit  (EXIT_FAILURE);
-   }
-
-   /* Load the data from the file into the assignments list                   */
-   asgmt_file = fopen(p_assignments_filename, "rb");
-   if (asgmt_file == NULL)
-   {
-      printf("\n\nERROR: File \"%s\" not found. Program aborting.", p_assignments_filename);
-      exit  (EXIT_FAILURE);
-   }
-   fread (p_assignments, sizeof(assignment), number_assignments, asgmt_file);
-   fclose(asgmt_file);
    return p_assignments;
 }
 
@@ -866,34 +865,34 @@ int count_courses()
 course *get_courses()
 {
    FILE   *p_course_file; /* Points to the course save file                   */
-   course *p_courses;     /* Points to the course list                        */
+   course *p_courses     = NULL;
+                          /* Points to the course list                        */
    int    number_courses = count_courses();
                           /* Number of courses in the file                    */
 
-   if (number_courses == 0)
+   if (number_courses != 0)
    {
-      return NULL;
+      /* Allocate memory for the list of courses                              */
+      if ((p_courses = (course *)malloc(number_courses * sizeof(course))) == NULL)
+      {
+         printf("\n\nERROR: An error occurred in get_courses().");
+         printf(  "\n       Unable to allocate memory for the course list.");
+         printf(  "         Program is aborting.");
+         exit  (EXIT_FAILURE);
+      }
+   
+      /* Load the course data from the file into the list                     */
+      p_course_file = fopen(COURSE_FILE_NAME, "rb");
+      if (p_course_file == NULL)
+      {
+         printf("\n\nERROR: File \"%s\" not found. Program aborting.",
+                                                                 COURSE_FILE_NAME);
+         exit  (EXIT_FAILURE);
+      }
+      fread (p_courses, sizeof(course), number_courses, p_course_file);
+      fclose(p_course_file);
    }
 
-   /* Allocate memory for the list of courses                                 */
-   if ((p_courses = (course *)malloc(number_courses * sizeof(course))) == NULL)
-   {
-      printf("\n\nERROR: An error occurred in get_courses().");
-      printf(  "\n       Unable to allocate memory for the course list.");
-      printf(  "         Program is aborting.");
-      exit  (EXIT_FAILURE);
-   }
-
-   /* Load the course data from the file into the list                        */
-   p_course_file = fopen(COURSE_FILE_NAME, "rb");
-   if (p_course_file == NULL)
-   {
-      printf("\n\nERROR: File \"%s\" not found. Program aborting.",
-                                                              COURSE_FILE_NAME);
-      exit  (EXIT_FAILURE);
-   }
-   fread (p_courses, sizeof(course), number_courses, p_course_file);
-   fclose(p_course_file);
    return p_courses;
 }
 
