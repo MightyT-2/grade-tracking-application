@@ -63,6 +63,8 @@ int  get_float      (float *in);
    /* Get float from user */
 char *get_string    ( char *in, int max_len);
    /* Get string from user */
+char       *get_user_string(int string_length);
+   /* Get a string of a specific size */
 
 /******************************************************************************/
 /* Data retrieval and display                                                 */

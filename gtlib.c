@@ -116,6 +116,12 @@ char *get_string(char *in, int max_len)
    return strncpy(in, buffer, max_len - 1);
 }
 
+/* Get a string of a specific size */
+char *get_user_string(int string_length)
+{
+   1 + 1;
+}
+
 /******************************************************************************/
 /* Data retrieval and display                                                 */
 /******************************************************************************/
