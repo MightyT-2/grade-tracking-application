@@ -203,4 +203,6 @@ void delete_course  (course *p_course_list, int *p_number_courses, int target_id
    /* Deletes a course from an array. Don't forget to decrement the number of */
    /* assignments                                                             */
 
+
+int create_menu (char **menu_options, int options_count, const char *title);
 #endif

@@ -3,6 +3,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
+//#include <menu.h>
+#include <ncursesw/curses.h>
 #include "gtlib.h"
 
 #define TGT_GRADE_FILE_NAME "save-files/target-grade.bin"
@@ -13,6 +15,9 @@
 #define COLOR_ORANGE "\x1b[33m"
 #define COLOR_BLUE   "\x1b[34m"
 #define COLOR_RESET  "\x1b[0m"
+
+#define PREFERRED_MENU_WIDTH 80
+#define PREFERRED_MENU_HEIGHT 25
 
 /******************************************************************************/
 /* Helper functions                                                           */
@@ -1778,4 +1783,104 @@ void delete_course(course *p_course_list, int *p_number_courses, int target_id)
    }
 
    (*p_number_courses)--;
+}
+
+int create_menu (char **menu_options, int options_count, const char *title)
+{
+   WINDOW *box_window;
+   int choice = 0;
+   int highlight = 0;
+   int current_option;
+   int continue_picking = 1;
+   int width;
+   int height;
+
+   if (COLS > PREFERRED_MENU_WIDTH && LINES > PREFERRED_MENU_HEIGHT)
+   {
+      height = PREFERRED_MENU_HEIGHT;
+      width  = PREFERRED_MENU_WIDTH;
+   }
+   else
+   {
+      height = LINES;
+      width  = COLS;
+   }   
+
+   box_window = newwin(height, width, 0, 0);
+   scrollok(box_window, TRUE);
+   keypad(box_window, TRUE);
+
+   do
+   {
+      werase(box_window);
+      
+      /* Horizontal Lines*/
+      mvwhline (box_window, 0, 0,          ACS_HLINE, width);
+      mvwprintw(box_window, 2, 2,          "%s",      title);
+      mvwhline (box_window, 4, 1,          ACS_HLINE, width - 2);
+      mvwhline (box_window, height - 3, 0, ACS_HLINE, width);
+
+      /* Vertical Lines */
+      mvwvline (box_window, 0, 0,          ACS_VLINE, height - 2);
+      mvwvline (box_window, 0, width - 1,  ACS_VLINE, height - 2);
+
+      /* Corners */
+      mvwaddch(box_window, 0,          0,         ACS_ULCORNER);
+      mvwaddch(box_window, height - 3, 0,         ACS_LLCORNER);
+      mvwaddch(box_window, 0,          width - 1, ACS_URCORNER);
+      mvwaddch(box_window, height - 3, width - 1, ACS_LRCORNER);
+
+      mvwprintw(box_window, height - 1, 2, "New: N    Edit: E    Manage: Enter    Delete: D    Quit: Q");
+
+      for (current_option = 0; current_option < options_count; current_option++)
+      {
+         if (current_option == highlight)
+         {
+            wattron  (box_window, A_REVERSE);
+            mvwprintw(box_window, 5 + current_option, 2, menu_options[current_option]);
+            wattroff (box_window, A_REVERSE);
+         }
+         else
+         {
+            mvwprintw(box_window, 5 + current_option, 2, menu_options[current_option]);
+         }
+      }
+
+     switch(choice = wgetch(box_window))
+     {
+         case '\n':
+            choice = highlight;
+            continue_picking = 0;
+            break;
+         case KEY_UP:
+            if (highlight > 0)
+            {
+               highlight--;
+            }
+            break;
+         case KEY_DOWN:
+            if (highlight < options_count - 1)
+            {
+               highlight++;
+            }
+            break;
+         case 'N':
+            /* Logic for new course */
+            break;
+         case 'E':
+            /* Logic for edit course */
+            break;
+         case 'D':
+            /* Logic for deletign course */
+            break;
+         case 'Q':
+            /* Logic for delete */
+            break;
+         default:
+            choice = 0;
+            break;
+     }
+   } while (continue_picking);
+
+   return choice;
 }
