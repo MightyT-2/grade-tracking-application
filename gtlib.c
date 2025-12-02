@@ -422,20 +422,20 @@ void list_assignments(const char *p_assignments_filename)
 
       selected[cmplen++] = list_selection;
       
-      if (cmplen >= 2)
-         break;
-      
-      /* Prompt user to to sort for a second parameter */
-      do
+      if (cmplen < 2)
       {
-         printf("\nWould you like to add another sorting parameter? (Y/N): ");
-         get_user_option(&list_selection);
-         if ((input_valid = strchr("YN", list_selection) != NULL))
-            printf("Invalid: Please enter either \"Y\" or \"N\".");
+         /* Prompt user to to sort for a second parameter */
+         do
+         {
+            printf("\nWould you like to add another sorting parameter? (Y/N): ");
+            get_user_option(&list_selection);
+            if ((input_valid = strchr("YN", list_selection) != NULL))
+               printf("Invalid: Please enter either \"Y\" or \"N\".");
+         }
+         while (input_valid);
       }
-      while (input_valid);
    }
-   while (list_selection != 'N');
+   while (list_selection != 'N' && cmplen < 2);
 
    /* Sort the array and display the assignments */
    sort(p_filtered_assignments, num_filtered_assignments, compars, cmplen);
@@ -1010,7 +1010,7 @@ void calculate_points_needed(const char *p_assignments_filename)
    current_total    = get_all_points_received(p_assignments, number_asgmts);
    current_possible = get_all_points_possible(p_assignments, number_asgmts);
 
-   while (true)
+   do
    {
       printf("\n\nWhich points would you like to calculate for the target grade?");
       printf("\n\n  A - Points needed for one assignment");
@@ -1142,8 +1142,8 @@ void calculate_points_needed(const char *p_assignments_filename)
          printf("\nInvalid menu option.");
          continue; /* Continue looping on invalid menu option */
       }
-      break; /* Exit loop on valid menu option */
    }
+   while(strchr("AB", menu_selection) == NULL);
 }
 
 /* Get the index of an assignment with the given ID. If there is no matching  */
@@ -1337,26 +1337,32 @@ void sort(assignment *p_assignment_array, int number_elements, compare_function 
 {
    /* Quicksort the array */
    quicksort(p_assignment_array, p_assignment_array + number_elements - 1, p_compars, cmplen);
+   return;
 }
 
 void quicksort(assignment *p_low, assignment *p_high, compare_function *p_compars, int cmplen)
 {
+   assignment *p_pivot;
+
    /* Keep recursing when low bound is less than high bound */
    if (p_low < p_high)
    {
       /* Get the pivot */
-      assignment *p_pivot = partition(p_low, p_high, p_compars, cmplen);
+      p_pivot = partition(p_low, p_high, p_compars, cmplen);
 
       /* Recursively sort to the left and the right of the pivot */
       quicksort(p_low, p_pivot - 1, p_compars, cmplen);
       quicksort(p_pivot + 1, p_high, p_compars, cmplen);
    }
+   return;
 }
 
 assignment *partition(assignment *p_low, assignment *p_high, compare_function *p_compars, int cmplen)
 {
-   assignment *p_left = p_low;
-   for (assignment *p_right = p_low; p_right < p_high; p_right++)
+   assignment *p_left = p_low,
+              *p_right;
+
+   for (p_right = p_low; p_right < p_high; p_right++)
       /* Swap elements if value of j compares less than value of high */
       if (compare(p_right, p_high, p_compars, cmplen) <= 0)
          swap(p_left++, p_right);
@@ -1373,14 +1379,16 @@ void swap(assignment *p_assignment1, assignment *p_assignment2)
    temp           = *p_assignment1;
    *p_assignment1 = *p_assignment2;
    *p_assignment2 = temp;
+   return;
 }
 
 int compare(assignment *p_assignment1, assignment *p_assignment2, compare_function *p_compars, int cmplen)
 {
-   int result = 0; /* Store compare result */
+   int              result = 0; /* Store compare result */
+   compare_function *p_function;
 
    /* Loop processing compare functions until non-zero result or functions exhausted */
-   for (compare_function *p_function = p_compars; result == 0 && (*p_function) != NULL && p_function - p_compars < cmplen; p_function++)
+   for (p_function = p_compars; result == 0 && (*p_function) != NULL && p_function - p_compars < cmplen; p_function++)
       result = (*p_function)(p_assignment1, p_assignment2);
    
    return result;
@@ -1447,61 +1455,59 @@ float calculate_current_grade(const char *p_assignments_filename, int print_outp
    assignment *assignment_array;
    float      total_earned = 0.0f;
    float      total_possible = 0.0f;
-   float      percentage;
+   float      percentage = 0.0f;
 
    number_assignments = count_assignments(p_assignments_filename);
 
    if (number_assignments == 0)
    {
       if (print_output)
-      {
          printf("\nNo assignments found. Please add assignments first.\n");
-      }
-      return 0;
    }
-
-   assignment_array = get_file_assignments(p_assignments_filename);
-   if (assignment_array == NULL)
+   else
    {
-      if (print_output)
+      assignment_array = get_file_assignments(p_assignments_filename);
+      if (assignment_array == NULL)
       {
-         printf("\nAn Error has occured.\n");
+         if (print_output)
+            printf("\nAn Error has occured.\n");
       }
-      return 0;
-   }
-
-   /* Sum all earned and total points */
-   for (int i = 0; i < number_assignments; i++)
-   {
-      total_earned  += assignment_array[i].earned_points;
-      total_possible += assignment_array[i].total_points;
-   }
+      else
+      {
+         /* Sum all earned and total points */
+         for (int i = 0; i < number_assignments; i++)
+         {
+            total_earned  += assignment_array[i].earned_points;
+            total_possible += assignment_array[i].total_points;
+         }
+         
+         total_possible -= calculate_uncompleted_points(assignment_array, number_assignments);
+      
+         if (total_possible <= 0.0f)
+         {
+            if (print_output)
+            {
+               printf("\nERROR: Total possible points are zero. Cannot calculate grade.\n");
+            }
+            free(assignment_array);
+         }
+         else
+         {
+            /* Calculate percentage */
+            percentage = (total_earned / total_possible) * 100.0f;
+         
+            if (print_output)
+            {
+               /* Display results */
+               printf("\n Total Earned Points : %.2f", total_earned);
+               printf("\n Total Possible Points : %.2f", total_possible);
+               printf("\n Current Grade : %.2f \n\n", percentage);
+            }
+         }
+      }
    
-   total_possible -= calculate_uncompleted_points(assignment_array, number_assignments);
-
-   if (total_possible <= 0.0f)
-   {
-      if (print_output)
-      {
-         printf("\nERROR: Total possible points are zero. Cannot calculate grade.\n");
-      }
       free(assignment_array);
-      return 0;
    }
-
-   /* Calculate percentage */
-   percentage = (total_earned / total_possible) * 100.0f;
-
-   if (print_output)
-   {
-      /* Display results */
-      printf("\n Total Earned Points : %.2f", total_earned);
-      printf("\n Total Possible Points : %.2f", total_possible);
-      printf("\n Current Grade : %.2f \n\n", percentage);
-   }
-   
-
-   free(assignment_array);
 
    return percentage;
 }
@@ -1562,6 +1568,7 @@ void create_course()
    {
       printf("\nNew course has been discarded.");
    }
+   return;
 }
 
 void display_courses(course *p_courses, int number_of_elements, int reassign_ids)
@@ -1618,6 +1625,7 @@ void display_courses(course *p_courses, int number_of_elements, int reassign_ids
    {
       printf("\nThere are no courses to display.");
    }
+   return;
 }
 
 /* Make any changes to the courses                                            */
@@ -1776,4 +1784,5 @@ void delete_course(course *p_course_list, int *p_number_courses, int target_id)
    }
 
    (*p_number_courses)--;
+   return;
 }
