@@ -117,9 +117,88 @@ char *get_string(char *in, int max_len)
 }
 
 /* Get a string of a specific size */
-char *get_user_string(int string_length)
+char *get_user_string(int string_length, int y_cord, int x_cord)
 {
-   1 + 1;
+   WINDOW *string_window;
+   char *input_string;
+   char *current_char;
+   int current_choice;
+   int continue_input = 1;
+   int iterator = 0;
+    
+   noecho();
+
+   string_window = newwin(1, string_length, y_cord, x_cord);
+   wattron(string_window, A_UNDERLINE);
+    
+   if ((input_string = (char *)malloc(string_length * sizeof(char))) == NULL)
+   {
+      printf("\n\nERROR: An error occurred in get_string().");
+      printf(  "\n       Unable to allocate memory for the string.");
+      printf(  "         Program is aborting.");
+      exit  (1);
+   }
+    
+   for (current_char = input_string; current_char - input_string < string_length; current_char++)
+   {
+      *current_char = ' ';
+   }
+   current_char--;
+   *current_char = '\0';
+   current_char = input_string;
+    
+   mvwaddstr(string_window, 0, 0, input_string);
+   wmove(string_window, 0, 0);
+    
+   while (continue_input && (current_choice = wgetch(string_window)) != ERR)
+   {
+      if (current_choice == '\n' || current_choice == '\r')
+      {
+         continue_input = 0;
+      }
+      else if (current_choice == KEY_BACKSPACE || current_choice == 127)
+      {
+         if (current_char - input_string > 0)
+         {
+            current_char--;
+            *current_char = ' ';
+         }
+      }
+      else
+      {
+         if (current_char - input_string < string_length - 1)
+         {
+            *current_char = current_choice;
+            current_char++;
+         }
+      }
+      mvwaddstr(string_window, 0, 0, input_string);
+      wmove(string_window, 0, current_char - input_string);
+      wrefresh(string_window);
+   }
+    
+   current_char = input_string + string_length - 1;
+    
+   while (*current_char == ' ')
+   {
+      current_char--;
+   }
+    
+   current_char++;
+   *current_char = '\0';
+   wattroff(string_window, A_UNDERLINE);
+   wmove(string_window, 0, 0);
+   for (iterator = 0; iterator < string_length; iterator++)
+   {
+      waddch(string_window, ' ');
+   }
+   mvwaddstr(string_window, 0, 0, input_string);
+   wrefresh(string_window);
+
+   echo();
+
+   return input_string;
+
 }
 
 /******************************************************************************/
