@@ -952,21 +952,24 @@ float get_target_grade()
 /* Calculate the number of points needed to achieve the target grade          */
 void calculate_points_needed(const char *p_assignments_filename)
 {
-   int   input_valid;
-   char  menu_selection;    /* Any of the user's menu selections              */
-   int   asgmt_id;          /* ID of the assignment in question               */
-   float asgmt_point_value; /* Number of points the assigment is worth        */
-   float points_remaining;  /* Number of points remaining in the course       */
-   float points_needed;     /* Number of points needed for the target grade   */
-   float current_total;     /* Number of points achieved in the course so far */
-   float current_possible;  /* Number of possible points in the course so far */
-
    assignment target_assignment;
    assignment *p_assignments = get_file_assignments(p_assignments_filename); 
                             /* Points to the list of assignments              */
-   int        number_asgmts  = count_assignments(p_assignments_filename);
+   int        asgmt_id,     /* ID of the assignment in question               */
+              input_valid,
+              number_asgmts  = count_assignments(p_assignments_filename);
                             /* Number of saved assignments                    */
-   float      target_grade   = get_target_grade() / 100.0f;
+   char       menu_selection;
+                            /* Any of the user's menu selections              */
+   float      asgmt_point_value,
+                            /* Number of points the assigment is worth        */
+              current_possible,
+                            /* Number of possible points in the course so far */
+              current_total,/* Number of points achieved in the course so far */
+              points_needed,/* Number of points needed for the target grade   */
+              points_remaining,
+                            /* Number of points remaining in the course       */
+              target_grade   = get_target_grade() / 100.0f;
                             /* Student's grade goal as a decimal              */
 
    /* Calculate the number of points possible and points achieved so far      */
@@ -1103,7 +1106,6 @@ void calculate_points_needed(const char *p_assignments_filename)
          
          default:
             printf("\nInvalid menu option.");
-            continue; /* Continue looping on invalid menu option */
       }
    }
    while(strchr("AB", menu_selection) == NULL);
