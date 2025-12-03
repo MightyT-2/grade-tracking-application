@@ -55,15 +55,18 @@ char       *replace_spaces  (char *str,   char sub);
 /******************************************************************************/
 /* Input functions                                                            */
 /******************************************************************************/
-void get_user_option( char *in);
+void get_user_option ( char *in);
    /* Get char user option */
-int  get_int        (  int *in);
+int  get_int         (  int *in);
    /* Get int from user */
-int  get_float      (float *in);
+int  get_float       (float *in);
    /* Get float from user */
-char *get_string    ( char *in, int max_len);
+char *get_string     ( char *in,
+                        int max_len);
    /* Get string from user */
-char *get_user_string(int string_length, int y_cord, int x_cord);
+char *get_user_string(  int string_length,
+                        int y_cord,
+                        int x_cord);
    /* Get a string of a specific size */
 
 /******************************************************************************/
