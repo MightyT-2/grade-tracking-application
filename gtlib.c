@@ -3,7 +3,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
-//#include <menu.h>
 #include <ncursesw/curses.h>
 #include "gtlib.h"
 
@@ -41,7 +40,7 @@
 /******************************************************************************/
 /* Helper functions                                                           */
 /******************************************************************************/
-
+/* Create an assignment */
 assignment create_assignment(int id, int month, int day, char *name, float earned_points, float total_points)
 {
    assignment assignment;
@@ -214,7 +213,7 @@ char *get_user_string(int string_length, int y_cord, int x_cord)
 /******************************************************************************/
 /* Data retrieval and display                                                 */
 /******************************************************************************/
-
+/* Get assignment from user */
 assignment get_assignment()
 {
    assignment assignment;  /* Local assignment variable  */
@@ -287,6 +286,7 @@ assignment get_assignment()
    return assignment;
 }
 
+/* Display a table of the assignemnts */
 void display_assignments(assignment *p_assignments, int number_elements, int reassign_ids)
 {
    assignment *p_assignment;  /* Assignment being printed            */
@@ -1271,7 +1271,7 @@ float calculate_uncompleted_points(assignment *p_assignments, int num_assignment
 /******************************************************************************/
 /* Assignment editing functions                                               */
 /******************************************************************************/
-
+/* Edit assignment name */
 void edit_name(assignment *p_edit_assignment, const char *new_name)
 {
    /* Change the assigment's name. */
@@ -1280,6 +1280,7 @@ void edit_name(assignment *p_edit_assignment, const char *new_name)
    return;
 }
 
+/* Edit assignment completion date */
 void edit_completion_date(assignment *p_edit_assignment, date new_date)
 {
    /* Change the assignment's completion date. */
@@ -1288,6 +1289,7 @@ void edit_completion_date(assignment *p_edit_assignment, date new_date)
    return;
 }
 
+/* Edit assignment earned points */
 void edit_earned_points(assignment *p_edit_assignment, float new_earned_points)
 {
    /* Change the assignment's earned points. */
@@ -1295,6 +1297,7 @@ void edit_earned_points(assignment *p_edit_assignment, float new_earned_points)
    return;
 }
 
+/* Edit assignment total points */
 void edit_total_points(assignment *p_edit_assignment, float new_total_points)
 {
    /* Change the assignment's total points. */
@@ -1302,6 +1305,7 @@ void edit_total_points(assignment *p_edit_assignment, float new_total_points)
    return;
 }
 
+/* Delete assignments in array */
 void delete_assignments(assignment *p_edit_assignment, int length)
 {
    /* Call Jonathan's remove function without returning the assignment. */
@@ -1316,7 +1320,7 @@ void delete_assignments(assignment *p_edit_assignment, int length)
 /******************************************************************************/
 
 /********************************* Filter *************************************/
-
+/* Filter based on grade completion */
 assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete, int *p_filtered_count)
 {
    assignment *p_current_assignment;
@@ -1386,6 +1390,7 @@ int        compare   (      assignment *p_assignment1, assignment *p_assignment2
                       compare_function *p_compars,            int cmplen);
    /* Compare two assignments */
 
+/* Sort array of assignments by an array of comparison functions */
 void sort(assignment *p_assignment_array, int number_elements, compare_function *p_compars, int cmplen)
 {
    /* Quicksort the array */
@@ -1450,19 +1455,21 @@ int compare(assignment *p_assignment1, assignment *p_assignment2, compare_functi
 /******************************************************************************/
 /* Comparison functions                                                       */
 /******************************************************************************/
-
+/* Compare assignments by id */
 int idcmp(assignment *p_assignment1, assignment *p_assignment2)
 {
    /* Compare id */
    return p_assignment1->id - p_assignment2->id;
 }
 
+/* Compare assignments by name */
 int namecmp(assignment *p_assignment1, assignment *p_assignment2)
 {
    /* Compare name */
    return strcmp(p_assignment1->name, p_assignment2->name);
 }
 
+/* Compare assignments by due date */
 int datecmp(assignment *p_assignment1, assignment *p_assignment2)
 {
    int result; /* Store compare result */
@@ -1472,18 +1479,21 @@ int datecmp(assignment *p_assignment1, assignment *p_assignment2)
            result : p_assignment1->completion_date.day   - p_assignment2->completion_date.day;
 }
 
+/* Compare assignments by earned grade */
 int gradecmp(assignment *p_assignment1, assignment *p_assignment2)
 {
    /* Compare grade */
    return p_assignment1->earned_points - p_assignment2->earned_points;
 }
 
+/* Compare assignments by total point value */
 int pointvaluecmp(assignment *p_assignment1, assignment *p_assignment2)
 {
    /* Compare point value */
    return p_assignment1->total_points - p_assignment2->total_points;
 }
 
+/* Compare assignments by grade percent */
 int gradepcmp(assignment *p_assignment1, assignment *p_assignment2)
 {
    float grade1 = p_assignment1->earned_points / p_assignment1->total_points; /* Grade percent for first assignment */
@@ -1493,6 +1503,7 @@ int gradepcmp(assignment *p_assignment1, assignment *p_assignment2)
    return grade1 < grade2 ? -1 : grade1 > grade2 ? 1 : 0;
 }
 
+/* Compare courses by name */
 int coursenamecmp(const void *course1, const void *course2)
 {
    return strcmp(((course*)course1)->course_name, ((course*)course2)->course_name);
@@ -1501,7 +1512,7 @@ int coursenamecmp(const void *course1, const void *course2)
 /******************************************************************************/
 /* Calculate current grade                                                    */
 /******************************************************************************/
-
+/* Calculate the average of current grade */
 float calculate_current_grade(const char *p_assignments_filename, int print_output)
 {
    int        assignment_index,
@@ -1566,7 +1577,7 @@ float calculate_current_grade(const char *p_assignments_filename, int print_outp
 /******************************************************************************/
 /* Courses                                                                    */
 /******************************************************************************/
-
+/* Creates a new course and produces the finished course */
 void create_course()
 {
    course new_course,
@@ -1621,6 +1632,7 @@ void create_course()
    return;
 }
 
+/* Displays the list of courses in a table format */
 void display_courses(course *p_courses, int number_of_elements, int reassign_ids)
 {
    int    current_id = 1;
@@ -1831,22 +1843,26 @@ void delete_course(course *p_course_list, int *p_number_courses, int target_id)
    return;
 }
 
+/******************************************************************************/
+/* Ncurses menus and helpers                                                  */
+/******************************************************************************/
+/* Create course menu */
 int create_course_menu()
 {
    WINDOW *box_window;
-   int choice = 0;
-   int highlight = 0;
-   int current_option;
-   int continue_picking = 1;
-   int width;
-   int height;
-   int top_option_index = 0;
-   int max_visible_options;
-   int option_index;
-   int    options_count  = count_courses();
-   int    row;
    course *p_courses       = get_courses();
-   char   **menu_options = courses_to_strings(p_courses, options_count);
+   char   **menu_options   = courses_to_strings(p_courses, options_count);
+   int    choice           = 0,
+          continue_picking = 1,
+          current_option,
+          highlight        = 0,
+          height,
+          max_visible_options,
+          option_index,
+          options_count    = count_courses(),
+          row,
+          top_option_index = 0,
+          width;
 
    if (COLS > PREFERRED_MENU_WIDTH && LINES > PREFERRED_MENU_HEIGHT)
    {
@@ -1859,7 +1875,7 @@ int create_course_menu()
       width  = COLS;
    }   
 
-   // Calculate the maximum number of options that can fit in the menu area
+   /* Calculate the maximum number of options that can fit in the menu area */
    max_visible_options = height - MENU_START_ROW - BOTTOM_BORDER_ROW_OFFSET;
 
    box_window = newwin(height, width, 0, 0);
@@ -1912,9 +1928,7 @@ int create_course_menu()
             wattroff (box_window, A_REVERSE);
          }
          else
-         {
             mvwprintw(box_window, row, MENU_LEFT_PADDING, menu_options[option_index]);
-         }
       }
       
       wrefresh(box_window); 
@@ -1929,18 +1943,16 @@ int create_course_menu()
             if (highlight > 0)
             {
                highlight--;
-               if (highlight < top_option_index) {
+               if (highlight < top_option_index)
                   top_option_index--;
-               }
             }
             break;
          case KEY_DOWN:
             if (highlight < options_count - 1)
             {
                highlight++;
-               if (highlight >= top_option_index + max_visible_options) {
+               if (highlight >= top_option_index + max_visible_options)
                   top_option_index++;
-               }
             }
             break;
          case 'N':
@@ -1958,7 +1970,6 @@ int create_course_menu()
             break; 
          default:
             choice = 0;
-            break;
       }
    }
    while (continue_picking);
@@ -1968,22 +1979,23 @@ int create_course_menu()
    return choice;
 }
 
+/* Create assignment menu */
 int create_assignment_menu(course *p_course)
 {                                       
-   WINDOW *box_window;
-   int choice = 0;
-   int highlight = 0;
-   int current_option;
-   int continue_picking = 1;
-   int width;
-   int height;
-   int top_option_index = 0;
-   int max_visible_options;
-   int option_index;
-   int    options_count  = count_assignments(p_course->file_name);
-   int    row;
+   WINDOW     *box_window;
    assignment *p_assignments = get_file_assignments(p_course->file_name);
-   char   **menu_options     = assignments_to_strings(p_assignments, options_count, p_course->file_name);
+   char       **menu_options = assignments_to_strings(p_assignments, options_count, p_course->file_name);
+   int        choice = 0,
+              continue_picking = 1,
+              current_option,
+              height,
+              highlight = 0,
+              max_visible_options,
+              option_index,
+              options_count  = count_assignments(p_course->file_name),
+              row,
+              top_option_index = 0,
+              width;
 
    if (COLS > PREFERRED_MENU_WIDTH && LINES > PREFERRED_MENU_HEIGHT)
    {
@@ -1996,7 +2008,7 @@ int create_assignment_menu(course *p_course)
       width  = COLS;
    }   
 
-   // Calculate the maximum number of options that can fit in the menu area
+   /* Calculate the maximum number of options that can fit in the menu area */
    max_visible_options = height - MENU_START_ROW - BOTTOM_BORDER_ROW_OFFSET;
 
    box_window = newwin(height, width, 0, 0);
@@ -2027,7 +2039,7 @@ int create_assignment_menu(course *p_course)
       mvwaddch(box_window, height - BOTTOM_BORDER_ROW_OFFSET, width - 1, ACS_LRCORNER);
 
       wattron  (box_window, COLOR_PAIR(HEADER_COLOR_PAIR));
-      mvwprintw(box_window, MENU_HEADERS_START, MENU_LEFT_PADDING, "DATE  NAME                             GRADE                 COMPLETED"); //Date  | Name                           | Grade                   | Completed
+      mvwprintw(box_window, MENU_HEADERS_START, MENU_LEFT_PADDING, "DATE  NAME                             GRADE                 COMPLETED");
       wattroff (box_window, COLOR_PAIR(HEADER_COLOR_PAIR));
 
       mvwprintw(box_window, height - FOOTER_TEXT_ROW_OFFSET, MENU_LEFT_PADDING, "New: N    Edit: ENTER    Delete: D    Quit: Q");
@@ -2088,7 +2100,6 @@ int create_assignment_menu(course *p_course)
             break; 
          default:
             choice = 0;
-            break;
       }
    }
    while (continue_picking);
@@ -2105,17 +2116,17 @@ char **courses_to_strings(course *p_courses, int number_courses)
         index;
    char **course_strings;
 
-   // Allocate memory for array of string pointers
+   /* Allocate memory for array of string pointers */
    course_strings = (char **)malloc(number_courses * sizeof(char *));
    if (course_strings != NULL)
    {
       for (index = 0; index < number_courses; index++)
       {
-         // Allocate memory for the string
+         /* Allocate memory for the string */
          course_strings[index] = (char *)malloc(71 * sizeof(char));
          if (course_strings[index] == NULL)
          {
-            // Free previously allocated memory on failure
+            /* Free previously allocated memory on failure */
             free_strings(course_strings, index);
             return NULL;
          }
@@ -2123,29 +2134,29 @@ char **courses_to_strings(course *p_courses, int number_courses)
 
       p_courses[i].id = current_id++;
 
-      // Name: left-aligned in 30 characters
+      /* Name: left-aligned in 30 characters */
       char name_field[31];
       snprintf(name_field, sizeof(name_field), "%-30s", 
                                                       p_courses[i].course_name);
          
-      // Course number: left-aligned in 10 characters
+      /* Course number: left-aligned in 10 characters */
       char number_field[11];
       snprintf(number_field, sizeof(number_field), "%-10s", 
                                                       p_courses[i].course_number);
          
-      // Instructor: left-aligned in 20 characters
+      /* Instructor: left-aligned in 20 characters */
       char instructor_field[21];
       snprintf(instructor_field, sizeof(instructor_field), "%-20s", 
                                                          p_courses[i].instructor);
          
-      // Calculate the course grade
+      /* Calculate the course grade */
       float grade = calculate_current_grade(p_courses[i].file_name, 0);
          
-      // Grade: format as " 99.00%"
+      /* Grade: format as " 99.00%" */
       char grade_field[8];
       snprintf(grade_field, sizeof(grade_field), "  %5.2f%%", grade);
          
-      // Combine all fields
+      /* Combine all fields */
       snprintf(course_strings[i], 71, "%s %s %s %s", 
                name_field, number_field, instructor_field, grade_field);
    }
@@ -2164,17 +2175,17 @@ char **assignments_to_strings(assignment *p_assignments, int assignments_count, 
               *current_color,
               *date_str;
 
-   // Allocate memory for array of string pointers
+   /* Allocate memory for array of string pointers */
    char **assignment_strings = (char **)malloc(assignments_count * sizeof(char *));
    if (assignment_strings != NULL)
    {
       for (index = 0; index < assignments_count; index++)
       {
-         // Allocate memory for the string
+         /* Allocate memory for the string */
          assignment_strings[index] = (char *)malloc(71 * sizeof(char));
          if (assignment_strings[index] == NULL)
          {
-            // Free previously allocated memory on failure
+            /* Free previously allocated memory on failure */
             free_strings(assignment_strings, index);
             return NULL;
          }
@@ -2226,7 +2237,7 @@ char **assignments_to_strings(assignment *p_assignments, int assignments_count, 
    return assignment_strings;
 }
 
-// Helper function to free the allocated memory
+/* Helper function to free the allocated memory */
 void free_strings(char **strings, int number_strings)
 {
    int index;

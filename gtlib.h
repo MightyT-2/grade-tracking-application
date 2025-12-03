@@ -192,13 +192,13 @@ int coursenamecmp(const void *course1,       const void *course2);
 /* Calculate current grade                                                    */
 /******************************************************************************/
 float calculate_current_grade(const char *assignments_file, int print_output);
-   /* calculate the average of current grade */
+   /* Calculate the average of current grade */
 
 /******************************************************************************/
 /* Courses                                                                    */
 /******************************************************************************/
 void create_course  ();
-   /* Uses promts to create a new course and produces the finished course */
+   /* Creates a new course and produces the finished course */
 void display_courses(course *p_courses,     int number_of_elements,
                                             int reassign_ids);
    /* Displays the list of courses in a table format */
@@ -212,10 +212,15 @@ void delete_course  (course *p_course_list, int *p_number_courses, int target_id
 /* Ncurses menus and helpers                                                  */
 /******************************************************************************/
 int  create_course_menu      ();
+   /* Create course menu */
 int  create_assignment_menu  (    course *p_course);
+   /* Create assignment menu */
 char **courses_to_strings    (    course *p_courses,       int number_courses);
+   /* Get an array of output strings corresponding to a course list */
 char **assignments_to_strings(assignment *p_assignments,   int assignments_count,
                               const char *p_filename);
+   /* Get an array of output strings corresponding to a assignments list */
 void free_strings            (      char **course_strings, int number_courses);
+   /* Helper function to free the allocated memory */
 
 #endif
