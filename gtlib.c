@@ -3,16 +3,24 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
+//#include <menu.h>
+#include <ncursesw/curses.h>
 #include "gtlib.h"
 
 #define TGT_GRADE_FILE_NAME "save-files/target-grade.bin"
 #define COURSE_FILE_NAME    "save-files/courses.bin"
 
-#define COLOR_RED    "\x1b[31m"
-#define COLOR_GREEN  "\x1b[32m"
-#define COLOR_ORANGE "\x1b[33m"
-#define COLOR_BLUE   "\x1b[34m"
+#define TITLE_COLOR_PAIR  1
+#define HEADER_COLOR_PAIR 2
+
+#define RED    "\x1b[31m"
+#define GREEN  "\x1b[32m"
+#define ORANGE "\x1b[33m"
+#define BLUE   "\x1b[34m"
 #define COLOR_RESET  "\x1b[0m"
+
+#define PREFERRED_MENU_WIDTH 80
+#define PREFERRED_MENU_HEIGHT 25
 
 /******************************************************************************/
 /* Helper functions                                                           */
@@ -219,18 +227,18 @@ void display_assignments(assignment *p_assignments, int number_elements, int rea
 
       /* Determine color of grade record */
       if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 90.0f) /* A */
-         current_color = COLOR_GREEN;
+         current_color = GREEN;
       else
       if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 80.0f) /* B */
-         current_color = COLOR_BLUE;
+         current_color = BLUE;
       else
       if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 70.0f) /* C */
          current_color = COLOR_RESET;
       else
       if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 60.0f) /* D */
-         current_color = COLOR_ORANGE;
+         current_color = ORANGE;
       else
-         current_color = COLOR_RED;
+         current_color = RED;
       
       /* Create date string */
       snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.month, p_assignment->completion_date.day);
@@ -1587,18 +1595,18 @@ void display_courses(course *p_courses, int number_of_elements, int reassign_ids
 
          /* Determine color of grade record */
          if (course_grade >= 90.0f) /* A */
-            current_color = COLOR_GREEN;
+            current_color = GREEN;
          else
          if (course_grade >= 80.0f) /* B */
-            current_color = COLOR_BLUE;
+            current_color = BLUE;
          else
          if (course_grade >= 70.0f) /* C */
             current_color = COLOR_RESET;
          else
          if (course_grade >= 60.0f) /* D */
-            current_color = COLOR_ORANGE;
+            current_color = ORANGE;
          else
-            current_color = COLOR_RED;
+            current_color = RED;
 
          /* Assign IDs */
          if (reassign_ids)
@@ -1623,7 +1631,7 @@ void display_courses(course *p_courses, int number_of_elements, int reassign_ids
 }
 
 /* Make any changes to the courses                                            */
-void edit_courses()
+void edit_courses(int id)
 {
    char   continue_str,
           new_course_name[31],
@@ -1632,8 +1640,7 @@ void edit_courses()
           user_choice;    
    course *p_courses,
           *p_editing_course;
-   int    id,
-          number_courses,
+   int    number_courses,
           input_valid;
    
    p_courses  = get_courses();
@@ -1642,7 +1649,7 @@ void edit_courses()
    display_courses(p_courses, number_courses, true);
    if (number_courses != 0)
    {
-      do
+      /* do
       {
          printf("\nEnter the id of the course you want to edit (Enter 0 to cancel): ");
          if ((input_valid = get_int(&id)))
@@ -1653,7 +1660,7 @@ void edit_courses()
          else
             printf("Invalid number");
       }
-      while (!input_valid);
+      while (!input_valid); */
       
       if (id != 0)
       {
@@ -1778,4 +1785,452 @@ void delete_course(course *p_course_list, int *p_number_courses, int target_id)
    }
 
    (*p_number_courses)--;
+}
+
+int create_course_menu ()
+{
+    // --- Layout Constants (Replaces hardcoded numbers) ---
+    const int TOP_BORDER_ROW = 0;             // Row for the top border
+    const int TITLE_ROW = 2;                  // Row for the title
+    const int TITLE_LEFT_PADDING = 32;         // Column for the title
+    const int MENU_SEPARATOR_ROW = 4;         // Row for the separator line below the title
+    const int MENU_START_ROW = MENU_SEPARATOR_ROW + 2; // Row where the first menu item starts (5)
+    const int MENU_HEADERS_START = MENU_SEPARATOR_ROW + 1;
+    const int MENU_LEFT_PADDING = 2;          // Column for the menu items
+    const int FOOTER_TEXT_ROW_OFFSET = 1;     // Offset from height to print footer text
+    const int BOTTOM_BORDER_ROW_OFFSET = 3;   // Offset from height for the bottom border (height - 3)
+    const int LINE_VERTICAL_OFFSET = 2;       // Height reduction for vertical lines (height - 2)
+    const int LINE_HORIZONTAL_OFFSET = 2;     // Width reduction for horizontal lines (width - 2)
+    // ----------------------------------------------------
+                                        
+    WINDOW *box_window;
+    int choice = 0;
+    int highlight = 0;
+    int current_option;
+    int continue_picking = 1;
+    int width;
+    int height;
+    int top_option_index = 0;
+    int max_visible_options;
+    int option_index;
+    int    options_count  = count_courses();
+    int    row;
+    course *p_courses       = get_courses();
+    char   **menu_options = courses_to_strings(p_courses, options_count);
+
+    if (COLS > PREFERRED_MENU_WIDTH && LINES > PREFERRED_MENU_HEIGHT)
+    {
+       height = PREFERRED_MENU_HEIGHT;
+       width  = PREFERRED_MENU_WIDTH;
+    }
+    else
+    {
+       height = LINES;
+       width  = COLS;
+    }   
+
+    // Calculate the maximum number of options that can fit in the menu area
+    max_visible_options = height - MENU_START_ROW - BOTTOM_BORDER_ROW_OFFSET;
+
+    box_window = newwin(height, width, 0, 0);
+    keypad(box_window, TRUE);
+    init_pair(TITLE_COLOR_PAIR, COLOR_YELLOW, COLOR_BLACK);
+    init_pair(HEADER_COLOR_PAIR, COLOR_BLUE, COLOR_BLACK);
+
+    do
+    {
+       werase(box_window);
+       
+       /* Horizontal Lines (and the box itself) */
+       mvwhline (box_window, TOP_BORDER_ROW,                    0,                  ACS_HLINE, width);
+       wattron  (box_window, COLOR_PAIR(TITLE_COLOR_PAIR));
+       mvwprintw(box_window, TITLE_ROW,                         TITLE_LEFT_PADDING, "%s",      "MANAGE COURSES");
+       wattroff (box_window, COLOR_PAIR(TITLE_COLOR_PAIR));
+       mvwhline (box_window, MENU_SEPARATOR_ROW,                1,                  ACS_HLINE, width - MENU_LEFT_PADDING);
+       mvwhline (box_window, height - BOTTOM_BORDER_ROW_OFFSET, 0,                  ACS_HLINE, width);
+
+       /* Vertical Lines */
+       mvwvline (box_window, TOP_BORDER_ROW, 0,         ACS_VLINE, height - LINE_VERTICAL_OFFSET);
+       mvwvline (box_window, TOP_BORDER_ROW, width - 1, ACS_VLINE, height - LINE_VERTICAL_OFFSET);
+
+       /* Corners */
+       mvwaddch(box_window, TOP_BORDER_ROW,                    0,         ACS_ULCORNER);
+       mvwaddch(box_window, height - BOTTOM_BORDER_ROW_OFFSET, 0,         ACS_LLCORNER);
+       mvwaddch(box_window, TOP_BORDER_ROW,                    width - 1, ACS_URCORNER);
+       mvwaddch(box_window, height - BOTTOM_BORDER_ROW_OFFSET, width - 1, ACS_LRCORNER);
+
+       wattron  (box_window, COLOR_PAIR(HEADER_COLOR_PAIR));
+       mvwprintw(box_window, MENU_HEADERS_START, MENU_LEFT_PADDING, "NAME                           NUMBER     INSTRUCTOR             GRADE"); 
+       wattroff (box_window, COLOR_PAIR(HEADER_COLOR_PAIR));
+
+       mvwprintw(box_window, height - FOOTER_TEXT_ROW_OFFSET, MENU_LEFT_PADDING, "New: N    Edit: E    Manage: Enter    Delete: D    Quit: Q");
+
+
+       for (current_option = 0; 
+            current_option < max_visible_options && (top_option_index + current_option) < options_count; 
+            current_option++)
+       {
+           option_index = top_option_index + current_option;
+           
+           row = MENU_START_ROW + current_option; 
+           
+           /* Highlight the currently selected option */
+           if (option_index == highlight)
+           {
+             wattron  (box_window, A_REVERSE);
+             mvwprintw(box_window, row, MENU_LEFT_PADDING, menu_options[option_index]);
+             wattroff (box_window, A_REVERSE);
+           }
+           else
+           {
+             mvwprintw(box_window, row, MENU_LEFT_PADDING, menu_options[option_index]);
+           }
+       }
+       
+       wrefresh(box_window); 
+       choice = wgetch(box_window);
+
+       switch(toupper(choice))
+       {
+          case '\n':
+            create_assignment_menu(&p_courses[highlight]);
+            break;
+          case KEY_UP:
+             if (highlight > 0)
+             {
+                highlight--;
+                if (highlight < top_option_index) {
+                   top_option_index--;
+                }
+             }
+             break;
+          case KEY_DOWN:
+             if (highlight < options_count - 1)
+             {
+                highlight++;
+                if (highlight >= top_option_index + max_visible_options) {
+                   top_option_index++;
+                }
+             }
+             break;
+          case 'N':
+             break;
+          case 'E':
+             break;
+          case 'D':
+             free_strings(menu_options, options_count);
+             delete_course(p_courses, &options_count, highlight);
+             save_courses(p_courses, options_count);
+             menu_options = courses_to_strings(p_courses, options_count);
+             break;
+          case 'Q':
+             continue_picking = 0;
+             break; 
+          default:
+             choice = 0;
+             break;
+       }
+    } while (continue_picking);
+
+    delwin(box_window);
+    curs_set(1);
+    return choice;
+}
+
+int create_assignment_menu (course *p_course)
+{
+    // --- Layout Constants (Replaces hardcoded numbers) ---
+    const int TOP_BORDER_ROW = 0;             // Row for the top border
+    const int TITLE_ROW = 2;                  // Row for the title
+    const int TITLE_LEFT_PADDING = 32;         // Column for the title
+    const int MENU_SEPARATOR_ROW = 4;         // Row for the separator line below the title
+    const int MENU_START_ROW = MENU_SEPARATOR_ROW + 2; // Row where the first menu item starts (5)
+    const int MENU_HEADERS_START = MENU_SEPARATOR_ROW + 1;
+    const int MENU_LEFT_PADDING = 2;          // Column for the menu items
+    const int FOOTER_TEXT_ROW_OFFSET = 1;     // Offset from height to print footer text
+    const int BOTTOM_BORDER_ROW_OFFSET = 3;   // Offset from height for the bottom border (height - 3)
+    const int LINE_VERTICAL_OFFSET = 2;       // Height reduction for vertical lines (height - 2)
+    const int LINE_HORIZONTAL_OFFSET = 2;     // Width reduction for horizontal lines (width - 2)
+    // ----------------------------------------------------
+                                        
+    WINDOW *box_window;
+    int choice = 0;
+    int highlight = 0;
+    int current_option;
+    int continue_picking = 1;
+    int width;
+    int height;
+    int top_option_index = 0;
+    int max_visible_options;
+    int option_index;
+    int    options_count  = count_assignments(p_course->file_name);
+    int    row;
+    assignment *p_assignments = get_file_assignments(p_course->file_name);
+    char   **menu_options     = assignments_to_strings(p_assignments, options_count, p_course->file_name);
+
+    if (COLS > PREFERRED_MENU_WIDTH && LINES > PREFERRED_MENU_HEIGHT)
+    {
+       height = PREFERRED_MENU_HEIGHT;
+       width  = PREFERRED_MENU_WIDTH;
+    }
+    else
+    {
+       height = LINES;
+       width  = COLS;
+    }   
+
+    // Calculate the maximum number of options that can fit in the menu area
+    max_visible_options = height - MENU_START_ROW - BOTTOM_BORDER_ROW_OFFSET;
+
+    box_window = newwin(height, width, 0, 0);
+    keypad(box_window, TRUE);
+    init_pair(TITLE_COLOR_PAIR, COLOR_YELLOW, COLOR_BLACK);
+    init_pair(HEADER_COLOR_PAIR, COLOR_BLUE, COLOR_BLACK);
+
+    do
+    {
+       werase(box_window);
+       
+       /* Horizontal Lines (and the box itself) */
+       mvwhline (box_window, TOP_BORDER_ROW,                    0,                  ACS_HLINE, width);
+       wattron  (box_window, COLOR_PAIR(TITLE_COLOR_PAIR));
+       mvwprintw(box_window, TITLE_ROW,                         TITLE_LEFT_PADDING, "%s",      "MANAGE ASSIGNMENTS");
+       wattroff (box_window, COLOR_PAIR(TITLE_COLOR_PAIR));
+       mvwhline (box_window, MENU_SEPARATOR_ROW,                1,                  ACS_HLINE, width - MENU_LEFT_PADDING);
+       mvwhline (box_window, height - BOTTOM_BORDER_ROW_OFFSET, 0,                  ACS_HLINE, width);
+
+       /* Vertical Lines */
+       mvwvline (box_window, TOP_BORDER_ROW, 0,         ACS_VLINE, height - LINE_VERTICAL_OFFSET);
+       mvwvline (box_window, TOP_BORDER_ROW, width - 1, ACS_VLINE, height - LINE_VERTICAL_OFFSET);
+
+       /* Corners */
+       mvwaddch(box_window, TOP_BORDER_ROW,                    0,         ACS_ULCORNER);
+       mvwaddch(box_window, height - BOTTOM_BORDER_ROW_OFFSET, 0,         ACS_LLCORNER);
+       mvwaddch(box_window, TOP_BORDER_ROW,                    width - 1, ACS_URCORNER);
+       mvwaddch(box_window, height - BOTTOM_BORDER_ROW_OFFSET, width - 1, ACS_LRCORNER);
+
+       wattron  (box_window, COLOR_PAIR(HEADER_COLOR_PAIR));
+       mvwprintw(box_window, MENU_HEADERS_START, MENU_LEFT_PADDING, "DATE  NAME                             GRADE                 COMPLETED"); //Date  | Name                           | Grade                   | Completed
+       wattroff (box_window, COLOR_PAIR(HEADER_COLOR_PAIR));
+
+       mvwprintw(box_window, height - FOOTER_TEXT_ROW_OFFSET, MENU_LEFT_PADDING, "New: N    Edit: ENTER    Delete: D    Quit: Q");
+
+
+       for (current_option = 0; 
+            current_option < max_visible_options && (top_option_index + current_option) < options_count; 
+            current_option++)
+       {
+           option_index = top_option_index + current_option;
+           
+           row = MENU_START_ROW + current_option; 
+           
+           /* Highlight the currently selected option */
+           if (option_index == highlight)
+           {
+             wattron  (box_window, A_REVERSE);
+             mvwprintw(box_window, row, MENU_LEFT_PADDING, menu_options[option_index]);
+             wattroff (box_window, A_REVERSE);
+           }
+           else
+           {
+             mvwprintw(box_window, row, MENU_LEFT_PADDING, menu_options[option_index]);
+           }
+       }
+       
+       wrefresh(box_window); 
+       choice = wgetch(box_window);
+
+       switch(toupper(choice))
+       {
+          case '\n':
+             break;
+          case KEY_UP:
+             if (highlight > 0)
+             {
+                highlight--;
+                if (highlight < top_option_index) {
+                   top_option_index--;
+                }
+             }
+             break;
+          case KEY_DOWN:
+             if (highlight < options_count - 1)
+             {
+                highlight++;
+                if (highlight >= top_option_index + max_visible_options) {
+                   top_option_index++;
+                }
+             }
+             break;
+          case 'N':
+             break;
+          case 'D':
+             free_strings(menu_options, options_count);
+             delete_assignment(p_course->file_name, p_assignments[highlight].name);
+             p_assignments = get_file_assignments(p_course->file_name);
+             menu_options = assignments_to_strings(p_assignments, options_count - 1, p_course->file_name);
+             break;
+          case 'Q':
+             continue_picking = 0;
+             break; 
+          default:
+             choice = 0;
+             break;
+       }
+    } while (continue_picking);
+
+    delwin(box_window);
+    curs_set(1);
+    return choice;
+}
+
+/* Get an array of output strings corresponding to a course list */
+char **courses_to_strings(course *p_courses, int number_courses)
+{
+   int current_id = 0;
+
+   // Allocate memory for array of string pointers
+   char **course_strings = (char **)malloc(number_courses * sizeof(char *));
+   if (course_strings == NULL) {
+       return NULL;
+   }
+    
+   for (int i = 0; i < number_courses; i++)
+   {
+      // Allocate memory for the string
+      course_strings[i] = (char *)malloc(71 * sizeof(char));
+      if (course_strings[i] == NULL) {
+         // Free previously allocated memory on failure
+         for (int j = 0; j < i; j++) {
+             free(course_strings[j]);
+         }
+         free(course_strings);
+         return NULL;
+      }
+        
+      p_courses[i].id = current_id++;
+
+      // Name: left-aligned in 30 characters
+      char name_field[31];
+      snprintf(name_field, sizeof(name_field), "%-30s", 
+                                                      p_courses[i].course_name);
+        
+      // Course number: left-aligned in 10 characters
+      char number_field[11];
+      snprintf(number_field, sizeof(number_field), "%-10s", 
+                                                    p_courses[i].course_number);
+        
+      // Instructor: left-aligned in 20 characters
+      char instructor_field[21];
+      snprintf(instructor_field, sizeof(instructor_field), "%-20s", 
+                                                       p_courses[i].instructor);
+        
+      // Calculate the course grade
+      float grade = calculate_current_grade(p_courses[i].file_name, 0);
+        
+      // Grade: format as " 99.00%"
+      char grade_field[8];
+      snprintf(grade_field, sizeof(grade_field), "  %5.2f%%", grade);
+        
+      // Combine all fields
+      snprintf(course_strings[i], 71, "%s %s %s %s", 
+               name_field, number_field, instructor_field, grade_field);
+   }
+    
+   return course_strings;
+}
+
+/* Get an array of output strings corresponding to a assignments list */
+char **assignments_to_strings(assignment *p_assignments, int assignments_count, const char *p_filename)
+{
+   int current_assignment = 0;
+   assignment *p_assignment;
+   char *current_color;
+   char *completed;
+   float current_grade;
+   char *date_str;
+
+   // Allocate memory for array of string pointers
+   char **assignment_strings = (char **)malloc(assignments_count * sizeof(char *));
+   if (assignment_strings == NULL) {
+       return NULL;
+   }
+    
+   for (int i = 0; i < assignments_count; i++)
+   {
+      // Allocate memory for the string
+      assignment_strings[i] = (char *)malloc(71 * sizeof(char));
+      if (assignment_strings[i] == NULL) {
+         // Free previously allocated memory on failure
+         for (int j = 0; j < i; j++) {
+             free(assignment_strings[j]);
+         }
+         free(assignment_strings);
+         return NULL;
+      }
+   }
+
+   for (p_assignment = p_assignments; p_assignment - p_assignments < assignments_count; p_assignment++)
+   {
+      /* Display yes or no based on completed flag */
+      if (p_assignment->completed == true)
+         completed = "Yes";
+      else
+         completed = "No";
+
+      /* Determine color of grade record */
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 90.0f) /* A */
+         current_color = GREEN;
+      else
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 80.0f) /* B */
+         current_color = BLUE;
+      else
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 70.0f) /* C */
+         current_color = COLOR_RESET;
+      else
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 60.0f) /* D */
+         current_color = ORANGE;
+      else
+         current_color = RED;
+      
+      /* Create date string */
+      snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.month, p_assignment->completion_date.day);
+
+      /* Avoid dividing by zero */
+      if (p_assignment->total_points <= 0.0f)
+         current_grade = 0.0f;
+      else 
+         current_grade = (p_assignment->earned_points / p_assignment->total_points) * 100.0f;
+
+      snprintf(assignment_strings[current_assignment], 71, "%5s %-30s %6.2f/%6.2f (%6.2f%%) %-3s",
+               date_str,  /* Date */
+               p_assignment->name,  /* Name */
+               p_assignment->earned_points, p_assignment->total_points,
+                  current_grade,  /* Score */
+               completed);
+
+      current_assignment++;
+
+      // /* Print the assignment rows */
+      // printf("\n| %s%2d%s | %s%5s%s | %s%-30s%s | %s%6.2f/%6.2f (%6.2f%%)%s | %s%-3s%s       |",
+      //  current_color, p_assignment->id,   COLOR_RESET,  /* ID */
+      //  current_color, date_str,           COLOR_RESET,  /* Date */
+      //  current_color, p_assignment->name, COLOR_RESET,  /* Name */
+      //  current_color, p_assignment->earned_points, p_assignment->total_points,
+      //     current_grade, COLOR_RESET,                   /* Score */
+      //  current_color, completed,          COLOR_RESET); /* Completed */
+   }
+    
+   return assignment_strings;
+}
+
+// Helper function to free the allocated memory
+void free_strings(char **strings, int number_strings)
+{
+   if (free_strings == NULL) return;
+    
+   for (int i = 0; i < number_strings; i++) {
+      free(strings[i]);
+   }
+   free(strings);
 }
