@@ -1850,7 +1850,8 @@ void delete_course(course *p_course_list, int *p_number_courses, int target_id)
 int create_course_menu()
 {
    WINDOW *box_window;
-   course *p_courses       = get_courses();
+   course *p_courses;
+   char   **menu_options;
    int    choice           = 0,
           continue_picking = 1,
           current_option,
@@ -1858,11 +1859,14 @@ int create_course_menu()
           height,
           max_visible_options,
           option_index,
-          options_count    = count_courses(),
+          options_count,
           row,
           top_option_index = 0,
           width;
-   char   **menu_options   = courses_to_strings(p_courses, options_count);
+
+   p_courses     = get_courses       ();
+   options_count = count_courses     ();
+   menu_options  = courses_to_strings(p_courses, options_count);
 
    if (COLS > PREFERRED_MENU_WIDTH && LINES > PREFERRED_MENU_HEIGHT)
    {
@@ -1913,8 +1917,8 @@ int create_course_menu()
 
 
       for (current_option = 0; 
-         current_option < max_visible_options && (top_option_index + current_option) < options_count; 
-         current_option++)
+           current_option < max_visible_options && (top_option_index + current_option) < options_count; 
+           current_option++)
       {
          option_index = top_option_index + current_option;
          
@@ -1983,7 +1987,8 @@ int create_course_menu()
 int create_assignment_menu(course *p_course)
 {                                       
    WINDOW     *box_window;
-   assignment *p_assignments   = get_file_assignments(p_course->file_name);
+   assignment *p_assignments;
+   char       **menu_options;
    int        choice           = 0,
               continue_picking = 1,
               current_option,
@@ -1991,11 +1996,14 @@ int create_assignment_menu(course *p_course)
               highlight        = 0,
               max_visible_options,
               option_index,
-              options_count    = count_assignments(p_course->file_name),
+              options_count,
               row,
               top_option_index = 0,
               width;
-   char       **menu_options   = assignments_to_strings(p_assignments, options_count, p_course->file_name);
+
+   p_assignments = get_file_assignments  (p_course->file_name);
+   options_count = count_assignments     (p_course->file_name),
+   menu_options  = assignments_to_strings(p_assignments, options_count, p_course->file_name);
 
    if (COLS > PREFERRED_MENU_WIDTH && LINES > PREFERRED_MENU_HEIGHT)
    {
@@ -2112,9 +2120,14 @@ int create_assignment_menu(course *p_course)
 /* Get an array of output strings corresponding to a course list */
 char **courses_to_strings(course *p_courses, int number_courses)
 {
-   int  current_id = 0,
-        index;
-   char **course_strings;
+   int   current_id = 0,
+         index;
+   float grade;
+   char  **course_strings,
+         grade_field[8],
+         instructor_field[21],
+         name_field[31],
+         number_field[11];
 
    /* Allocate memory for array of string pointers */
    course_strings = (char **)malloc(number_courses * sizeof(char *));
@@ -2133,25 +2146,21 @@ char **courses_to_strings(course *p_courses, int number_courses)
          p_courses[index].id = current_id++;
    
          /* Name: left-aligned in 30 characters */
-         char name_field[31];
          snprintf(name_field, sizeof(name_field), "%-30s", 
                                                          p_courses[index].course_name);
             
          /* Course number: left-aligned in 10 characters */
-         char number_field[11];
          snprintf(number_field, sizeof(number_field), "%-10s", 
                                                          p_courses[index].course_number);
             
          /* Instructor: left-aligned in 20 characters */
-         char instructor_field[21];
          snprintf(instructor_field, sizeof(instructor_field), "%-20s", 
                                                             p_courses[index].instructor);
             
          /* Calculate the course grade */
-         float grade = calculate_current_grade(p_courses[index].file_name, 0);
+         grade = calculate_current_grade(p_courses[index].file_name, 0);
             
          /* Grade: format as " 99.00%" */
-         char grade_field[8];
          snprintf(grade_field, sizeof(grade_field), " %5.2f%%", grade);
             
          /* Combine all fields */
@@ -2170,12 +2179,13 @@ char **assignments_to_strings(assignment *p_assignments, int assignments_count, 
    int        current_assignment = 0,
               index;
    float      current_grade;
-   char       *completed,
+   char       **assignment_strings,
+              *completed,
               *current_color,
               date_str[6];
 
    /* Allocate memory for array of string pointers */
-   char **assignment_strings = (char **)malloc(assignments_count * sizeof(char *));
+   assignment_strings = (char **)malloc(assignments_count * sizeof(char *));
    if (assignment_strings != NULL)
    {
       for (index = 0; index < assignments_count; index++)
