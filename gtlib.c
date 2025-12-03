@@ -1851,7 +1851,6 @@ int create_course_menu()
 {
    WINDOW *box_window;
    course *p_courses       = get_courses();
-   char   **menu_options   = courses_to_strings(p_courses, options_count);
    int    choice           = 0,
           continue_picking = 1,
           current_option,
@@ -1863,6 +1862,7 @@ int create_course_menu()
           row,
           top_option_index = 0,
           width;
+   char   **menu_options   = courses_to_strings(p_courses, options_count);
 
    if (COLS > PREFERRED_MENU_WIDTH && LINES > PREFERRED_MENU_HEIGHT)
    {
