@@ -1984,7 +1984,6 @@ int create_assignment_menu(course *p_course)
 {                                       
    WINDOW     *box_window;
    assignment *p_assignments = get_file_assignments(p_course->file_name);
-   char       **menu_options = assignments_to_strings(p_assignments, options_count, p_course->file_name);
    int        choice = 0,
               continue_picking = 1,
               current_option,
@@ -1996,6 +1995,7 @@ int create_assignment_menu(course *p_course)
               row,
               top_option_index = 0,
               width;
+   char       **menu_options = assignments_to_strings(p_assignments, options_count, p_course->file_name);
 
    if (COLS > PREFERRED_MENU_WIDTH && LINES > PREFERRED_MENU_HEIGHT)
    {
