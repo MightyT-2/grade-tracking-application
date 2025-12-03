@@ -40,23 +40,17 @@ char *trim_spaces(char *p_name) {
 
    /* Skip leading spaces */
    while (isspace((unsigned char)*start))
-   {
       start++;
-   }
 
    /* If all characters are spaces, make it an empty string */
    if (*start == '\0') 
-   {
       *p_name = '\0';
-   }
    else
    {
       /* Find the end of the string */
       end = start + strlen(start) - 1;
       while (end > start && isspace((unsigned char)*end))
-      {
          end--;
-      }
    
       /* Create a new null terminator */
       *(end + 1) = '\0';
@@ -125,8 +119,8 @@ char *get_string(char *in, int max_len)
 assignment get_assignment()
 {
    assignment assignment;  /* Local assignment variable  */
-   int        max_day,     /* Max days in selected month */
-              input_valid; /* Verify user input */
+   int        input_valid, /* Verify user input */
+              max_day;     /* Max days in selected month */
 
    /* Prompt the user for the assignment name */
    printf("\nPlease enter the following information:\n");
@@ -197,9 +191,9 @@ assignment get_assignment()
 void display_assignments(assignment *p_assignments, int number_elements, int reassign_ids)
 {
    assignment *p_assignment;  /* Assignment being printed            */
-   char       *completed;     /* String indicating completion status */
-   char       date_str[10];   /* Date in string form                 */
-   char       *current_color; /* Current color based on grade        */
+   char       *completed,     /* String indicating completion status */
+              *current_color, /* Current color based on grade        */
+              date_str[10];   /* Date in string form                 */
    int        current_id = 1; /* Id for each assignment line         */
    float      current_grade;  /* Percent grade for assignment        */
    
@@ -222,14 +216,11 @@ void display_assignments(assignment *p_assignments, int number_elements, int rea
       /* Determine color of grade record */
       if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 90.0f) /* A */
          current_color = COLOR_GREEN;
-      else
-      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 80.0f) /* B */
+      else if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 80.0f) /* B */
          current_color = COLOR_BLUE;
-      else
-      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 70.0f) /* C */
+      else if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 70.0f) /* C */
          current_color = COLOR_RESET;
-      else
-      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 60.0f) /* D */
+      else if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 60.0f) /* D */
          current_color = COLOR_ORANGE;
       else
          current_color = COLOR_RED;
@@ -324,15 +315,15 @@ void manage_grades(const char *p_assignments_filename)
 /* Process filtering, sorting and printing assignments */
 void list_assignments(const char *p_assignments_filename)
 {
-   char             list_selection;               /* The list option from the user */
    compare_function compars[2];                   /* Array of compare functions */
-   int              cmplen = 0;                   /* Length of compare function array */
-   char             selected[] = {'\0', '\0'};    /* Already selected sort parameters */
-   assignment       *p_assignments;               /* Array of assignments */
-   assignment       *p_filtered_assignments;      /* Filtered array of assignments */
-   int              num_assignments;              /* Assignments in original array */
-   int              num_filtered_assignments = 0; /* Assignments in filtered array */
-   int              input_valid;
+   assignment       *p_assignments,               /* Array of assignments */
+                    *p_filtered_assignments;      /* Filtered array of assignments */
+   char             list_selection,               /* The list option from the user */
+                    selected[] = {'\0', '\0'};    /* Already selected sort parameters */
+   int              cmplen = 0,                   /* Length of compare function array */
+                    input_valid,
+                    num_assignments,              /* Assignments in original array */
+                    num_filtered_assignments = 0; /* Assignments in filtered array */
 
    /* Return if there are no assignments to list */
    num_assignments = count_assignments(p_assignments_filename);
@@ -449,6 +440,8 @@ void list_assignments(const char *p_assignments_filename)
 /* Edit an assignment */
 void edit_assignments(const char *p_assignments_filename)
 {
+   assignment *assignment_array;
+   assignment editing_assignment;
    char       menu_choice;
    char       delete = 'N';
    char       repeat = 'A';
@@ -457,8 +450,6 @@ void edit_assignments(const char *p_assignments_filename)
    float      new_earned_points;
    float      new_total_points;
    date       new_completion_date;        
-   assignment editing_assignment;
-   assignment *assignment_array;
    int        array_length;
    int        id;
    int        input_valid;
