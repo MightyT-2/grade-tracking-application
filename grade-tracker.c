@@ -15,10 +15,29 @@ int main()
           input_valid;
    course *course_array,
           *current_course;
+   //create_course();
 
    initscr();
    cbreak();  
    noecho();
+   curs_set(0);
+   start_color();
+
+    assignment new_assignment = {
+        .id = 42,
+        // Initialize the nested 'date' struct (removed .year)
+        .completion_date = {
+            .day = 15,
+            .month = 12
+        },
+        // Initialize the name field
+        .name = "Final Project Report 1", // The array is automatically copied from the string literal
+        .earned_points = 0.0f,
+        .total_points = 100.0f,
+        .completed = 0 // 0 for incomplete, 1 for complete
+    };
+
+   save_file_assignment("save-files/Math-assignments.bin", new_assignment);
 
 //    char *menu_options[] = {
 //         "View Current Courses", // String 1
@@ -60,8 +79,7 @@ char *menu_options[] = {
     "29--------",
     "30--------"
 };
-
-   create_menu(menu_options, 30, "title");
+   create_course_menu();
 
    endwin(); /* End ncurses */
 
