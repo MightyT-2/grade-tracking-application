@@ -126,21 +126,21 @@ assignment get_assignment()
               max_day;     /* Max days in selected month */
 
    /* Prompt the user for the assignment name */
-   printf("\nPlease enter the following information:\n");
-   printf("    Assignment Name: ");
+   printf("\nPlease enter the following information:");
+   printf("\n    Assignment Name: ");
    get_string(assignment.name, sizeof(assignment.name));
 
    /* Prompt and receive the completion month number */
    do
    {
-      printf("    Month of Completion Date (number, not name): ");
+      printf("\n    Month of Completion Date (number, not name): ");
       if ((input_valid = get_int(&assignment.completion_date.month)))
       {
          if (!(input_valid = assignment.completion_date.month > 0 && assignment.completion_date.month <= 12))
-            printf("    Invalid month: Expected between 1 and 12.\n");
+            printf("    Invalid month: Expected between 1 and 12.");
       }
       else
-         printf("    Invalid number.\n");
+         printf("    Invalid number.");
    }
    while (!input_valid);
 
