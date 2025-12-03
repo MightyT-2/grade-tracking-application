@@ -2101,23 +2101,22 @@ int create_assignment_menu(course *p_course)
 /* Get an array of output strings corresponding to a course list */
 char **courses_to_strings(course *p_courses, int number_courses)
 {
-   int  current_id = 0;
+   int  current_id = 0,
+        index;
    char **course_strings;
 
    // Allocate memory for array of string pointers
    course_strings = (char **)malloc(number_courses * sizeof(char *));
    if (course_strings != NULL)
    {
-      for (int i = 0; i < number_courses; i++)
+      for (index = 0; index < number_courses; index++)
       {
          // Allocate memory for the string
-         course_strings[i] = (char *)malloc(71 * sizeof(char));
-         if (course_strings[i] == NULL)
+         course_strings[index] = (char *)malloc(71 * sizeof(char));
+         if (course_strings[index] == NULL)
          {
             // Free previously allocated memory on failure
-            for (int j = 0; j < i; j++)
-                free(course_strings[j]);
-            free(course_strings);
+            free_strings(course_strings, index);
             return NULL;
          }
       }
@@ -2158,7 +2157,8 @@ char **courses_to_strings(course *p_courses, int number_courses)
 char **assignments_to_strings(assignment *p_assignments, int assignments_count, const char *p_filename)
 {
    assignment *p_assignment;
-   int        current_assignment = 0;
+   int        current_assignment = 0,
+              index;
    float      current_grade;
    char       *completed,
               *current_color,
@@ -2168,16 +2168,14 @@ char **assignments_to_strings(assignment *p_assignments, int assignments_count, 
    char **assignment_strings = (char **)malloc(assignments_count * sizeof(char *));
    if (assignment_strings != NULL)
    {
-      for (int i = 0; i < assignments_count; i++)
+      for (index = 0; index < assignments_count; index++)
       {
          // Allocate memory for the string
-         assignment_strings[i] = (char *)malloc(71 * sizeof(char));
-         if (assignment_strings[i] == NULL)
+         assignment_strings[index] = (char *)malloc(71 * sizeof(char));
+         if (assignment_strings[index] == NULL)
          {
             // Free previously allocated memory on failure
-            for (int j = 0; j < i; j++)
-               free(assignment_strings[j]);
-            free(assignment_strings);
+            free_strings(assignment_strings, index);
             return NULL;
          }
       }
@@ -2233,12 +2231,9 @@ void free_strings(char **strings, int number_strings)
 {
    int index;
 
-   if (strings != NULL)
-   {
-      for (index = 0; index < number_strings; index++)
-         free(strings[index]);
-      free(strings);
-   }
+   for (index = 0; index < number_strings; index++)
+      free(strings[index]);
+   free(strings);
 
    return;
 }
