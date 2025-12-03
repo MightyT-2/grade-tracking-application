@@ -11,30 +11,30 @@
 typedef struct
 {
    int  id;
-   char course_name[31];
-   char file_name[60];
-   char instructor[21];
-   char course_number[11];
+   char course_name[31],
+        course_number[11],
+        file_name[60],
+        instructor[21];
 }
 course;
 
 /* A date in MM/DD format */
 typedef struct
 {
-   int month;
-   int day;
+   int day,
+       month;
 }
 date;
 
 /* An assignment */
 typedef struct
 {
-   int   id;
+   int   completed,
+         id;
    date  completion_date;
    char  name[31];
-   float earned_points;
-   float total_points;
-   int   completed;
+   float earned_points,
+         total_points;
 }
 assignment;
 
@@ -55,15 +55,18 @@ char       *replace_spaces  (char *str,   char sub);
 /******************************************************************************/
 /* Input functions                                                            */
 /******************************************************************************/
-void get_user_option( char *in);
+void get_user_option ( char *in);
    /* Get char user option */
-int  get_int        (  int *in);
+int  get_int         (  int *in);
    /* Get int from user */
-int  get_float      (float *in);
+int  get_float       (float *in);
    /* Get float from user */
-char *get_string    ( char *in, int max_len);
+char *get_string     ( char *in,
+                        int max_len);
    /* Get string from user */
-char *get_user_string(int string_length, int y_cord, int x_cord);
+char *get_user_string(  int string_length,
+                        int y_cord,
+                        int x_cord);
    /* Get a string of a specific size */
 
 /******************************************************************************/
@@ -205,10 +208,14 @@ void delete_course  (course *p_course_list, int *p_number_courses, int target_id
    /* Deletes a course from an array. Don't forget to decrement the number of */
    /* assignments                                                             */
 
+/******************************************************************************/
+/* Ncurses menus and helpers                                                  */
+/******************************************************************************/
+int  create_course_menu      ();
+int  create_assignment_menu  (    course *p_course);
+char **courses_to_strings    (    course *p_courses,       int number_courses);
+char **assignments_to_strings(assignment *p_assignments,   int assignments_count,
+                              const char *p_filename);
+void free_strings            (      char **course_strings, int number_courses);
 
-int create_course_menu ();
-char **courses_to_strings(course *p_courses, int number_courses);
-void free_strings(char **course_strings, int number_courses);
-char **assignments_to_strings(assignment *p_assignments, int assignments_count, const char *p_filename);
-int create_assignment_menu (course *p_course);
 #endif
