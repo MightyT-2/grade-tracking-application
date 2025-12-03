@@ -26,6 +26,18 @@
 #define PREFERRED_MENU_HEIGHT 25
 #define PREFERRED_MENU_WIDTH  80
 
+#define BOTTOM_BORDER_ROW_OFFSET 3  /* Offset from height for the bottom border (height - 3) */
+#define FOOTER_TEXT_ROW_OFFSET   1  /* Offset from height to print footer text */
+#define MENU_HEADERS_START       5
+#define MENU_LEFT_PADDING        2  /* Column for the menu items */
+#define MENU_SEPARATOR_ROW       4  /* Row for the separator line below the title */
+#define MENU_START_ROW           6  /* Row where the first menu item starts (5) */
+#define LINE_HORIZONTAL_OFFSET   2  /* Width reduction for horizontal lines (width - 2) */
+#define LINE_VERTICAL_OFFSET     2  /* Height reduction for vertical lines (height - 2) */
+#define TITLE_LEFT_PADDING       32 /* Column for the title */
+#define TITLE_ROW                2  /* Row for the title */
+#define TOP_BORDER_ROW           0  /* Row for the top border */
+
 /******************************************************************************/
 /* Helper functions                                                           */
 /******************************************************************************/
@@ -1821,20 +1833,6 @@ void delete_course(course *p_course_list, int *p_number_courses, int target_id)
 
 int create_course_menu()
 {
-   // --- Layout Constants (Replaces hardcoded numbers) ---
-   const int TOP_BORDER_ROW = 0;             // Row for the top border
-   const int TITLE_ROW = 2;                  // Row for the title
-   const int TITLE_LEFT_PADDING = 32;         // Column for the title
-   const int MENU_SEPARATOR_ROW = 4;         // Row for the separator line below the title
-   const int MENU_START_ROW = MENU_SEPARATOR_ROW + 2; // Row where the first menu item starts (5)
-   const int MENU_HEADERS_START = MENU_SEPARATOR_ROW + 1;
-   const int MENU_LEFT_PADDING = 2;          // Column for the menu items
-   const int FOOTER_TEXT_ROW_OFFSET = 1;     // Offset from height to print footer text
-   const int BOTTOM_BORDER_ROW_OFFSET = 3;   // Offset from height for the bottom border (height - 3)
-   const int LINE_VERTICAL_OFFSET = 2;       // Height reduction for vertical lines (height - 2)
-   const int LINE_HORIZONTAL_OFFSET = 2;     // Width reduction for horizontal lines (width - 2)
-   // ----------------------------------------------------
-
    WINDOW *box_window;
    int choice = 0;
    int highlight = 0;
@@ -1867,7 +1865,7 @@ int create_course_menu()
    box_window = newwin(height, width, 0, 0);
    keypad(box_window, TRUE);
    init_pair(TITLE_COLOR_PAIR, COLOR_YELLOW, COLOR_BLACK);
-   init_pair(HEADER_COLOR_PAIR, COLOR_BLUE, COLOR_BLACK);
+   init_pair(HEADER_COLOR_PAIR, BLUE, COLOR_BLACK);
 
    do
    {
@@ -1971,21 +1969,7 @@ int create_course_menu()
 }
 
 int create_assignment_menu(course *p_course)
-{
-   // --- Layout Constants (Replaces hardcoded numbers) ---
-   const int TOP_BORDER_ROW = 0;             // Row for the top border
-   const int TITLE_ROW = 2;                  // Row for the title
-   const int TITLE_LEFT_PADDING = 32;         // Column for the title
-   const int MENU_SEPARATOR_ROW = 4;         // Row for the separator line below the title
-   const int MENU_START_ROW = MENU_SEPARATOR_ROW + 2; // Row where the first menu item starts (5)
-   const int MENU_HEADERS_START = MENU_SEPARATOR_ROW + 1;
-   const int MENU_LEFT_PADDING = 2;          // Column for the menu items
-   const int FOOTER_TEXT_ROW_OFFSET = 1;     // Offset from height to print footer text
-   const int BOTTOM_BORDER_ROW_OFFSET = 3;   // Offset from height for the bottom border (height - 3)
-   const int LINE_VERTICAL_OFFSET = 2;       // Height reduction for vertical lines (height - 2)
-   const int LINE_HORIZONTAL_OFFSET = 2;     // Width reduction for horizontal lines (width - 2)
-   // ----------------------------------------------------
-                                       
+{                                       
    WINDOW *box_window;
    int choice = 0;
    int highlight = 0;
@@ -2018,7 +2002,7 @@ int create_assignment_menu(course *p_course)
    box_window = newwin(height, width, 0, 0);
    keypad(box_window, TRUE);
    init_pair(TITLE_COLOR_PAIR, COLOR_YELLOW, COLOR_BLACK);
-   init_pair(HEADER_COLOR_PAIR, COLOR_BLUE, COLOR_BLACK);
+   init_pair(HEADER_COLOR_PAIR, BLUE, COLOR_BLACK);
 
    do
    {
@@ -2050,8 +2034,8 @@ int create_assignment_menu(course *p_course)
 
 
       for (current_option = 0; 
-         current_option < max_visible_options && (top_option_index + current_option) < options_count; 
-         current_option++)
+           current_option < max_visible_options && (top_option_index + current_option) < options_count; 
+           current_option++)
       {
          option_index = top_option_index + current_option;
          
@@ -2117,66 +2101,68 @@ int create_assignment_menu(course *p_course)
 /* Get an array of output strings corresponding to a course list */
 char **courses_to_strings(course *p_courses, int number_courses)
 {
-   int current_id = 0;
+   int  current_id = 0;
+   char **course_strings;
 
    // Allocate memory for array of string pointers
-   char **course_strings = (char **)malloc(number_courses * sizeof(char *));
-   if (course_strings == NULL)
-      return NULL;
-   
-   for (int i = 0; i < number_courses; i++)
+   course_strings = (char **)malloc(number_courses * sizeof(char *));
+   if (course_strings != NULL)
    {
-      // Allocate memory for the string
-      course_strings[i] = (char *)malloc(71 * sizeof(char));
-      if (course_strings[i] == NULL) {
-         // Free previously allocated memory on failure
-         for (int j = 0; j < i; j++)
-             free(course_strings[j]);
-         free(course_strings);
-         return NULL;
+      for (int i = 0; i < number_courses; i++)
+      {
+         // Allocate memory for the string
+         course_strings[i] = (char *)malloc(71 * sizeof(char));
+         if (course_strings[i] == NULL)
+         {
+            // Free previously allocated memory on failure
+            for (int j = 0; j < i; j++)
+                free(course_strings[j]);
+            free(course_strings);
+            return NULL;
+         }
       }
-      
+
       p_courses[i].id = current_id++;
 
       // Name: left-aligned in 30 characters
       char name_field[31];
       snprintf(name_field, sizeof(name_field), "%-30s", 
                                                       p_courses[i].course_name);
-        
+         
       // Course number: left-aligned in 10 characters
       char number_field[11];
       snprintf(number_field, sizeof(number_field), "%-10s", 
-                                                    p_courses[i].course_number);
-        
+                                                      p_courses[i].course_number);
+         
       // Instructor: left-aligned in 20 characters
       char instructor_field[21];
       snprintf(instructor_field, sizeof(instructor_field), "%-20s", 
-                                                       p_courses[i].instructor);
-        
+                                                         p_courses[i].instructor);
+         
       // Calculate the course grade
       float grade = calculate_current_grade(p_courses[i].file_name, 0);
-        
+         
       // Grade: format as " 99.00%"
       char grade_field[8];
       snprintf(grade_field, sizeof(grade_field), "  %5.2f%%", grade);
-        
+         
       // Combine all fields
       snprintf(course_strings[i], 71, "%s %s %s %s", 
                name_field, number_field, instructor_field, grade_field);
    }
-    
+   
    return course_strings;
 }
 
 /* Get an array of output strings corresponding to a assignments list */
 char **assignments_to_strings(assignment *p_assignments, int assignments_count, const char *p_filename)
 {
-   int current_assignment = 0;
    assignment *p_assignment;
-   char *current_color;
-   char *completed;
-   float current_grade;
-   char *date_str;
+   int        current_assignment = 0;
+   float      current_grade;
+   char       *completed,
+              *current_color,
+              *date_str;
 
    // Allocate memory for array of string pointers
    char **assignment_strings = (char **)malloc(assignments_count * sizeof(char *));
@@ -2247,7 +2233,7 @@ void free_strings(char **strings, int number_strings)
 {
    int index;
 
-   if (free_strings != NULL)
+   if (strings != NULL)
    {
       for (index = 0; index < number_strings; index++)
          free(strings[index]);

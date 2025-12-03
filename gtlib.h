@@ -208,10 +208,14 @@ void delete_course  (course *p_course_list, int *p_number_courses, int target_id
    /* Deletes a course from an array. Don't forget to decrement the number of */
    /* assignments                                                             */
 
+/******************************************************************************/
+/* Ncurses menus and helpers                                                  */
+/******************************************************************************/
+int  create_course_menu      ();
+int  create_assignment_menu  (    course *p_course);
+char **courses_to_strings    (    course *p_courses,       int number_courses);
+char **assignments_to_strings(assignment *p_assignments,   int assignments_count,
+                              const char *p_filename);
+void free_strings            (      char **course_strings, int number_courses);
 
-int create_course_menu ();
-char **courses_to_strings(course *p_courses, int number_courses);
-void free_strings(char **course_strings, int number_courses);
-char **assignments_to_strings(assignment *p_assignments, int assignments_count, const char *p_filename);
-int create_assignment_menu (course *p_course);
 #endif
