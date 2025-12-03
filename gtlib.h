@@ -63,6 +63,8 @@ int  get_float      (float *in);
    /* Get float from user */
 char *get_string    ( char *in, int max_len);
    /* Get string from user */
+char *get_user_string(int string_length, int y_cord, int x_cord);
+   /* Get a string of a specific size */
 
 /******************************************************************************/
 /* Data retrieval and display                                                 */
@@ -197,10 +199,16 @@ void create_course  ();
 void display_courses(course *p_courses,     int number_of_elements,
                                             int reassign_ids);
    /* Displays the list of courses in a table format */
-void edit_courses   ();
+void edit_courses   (int id);
    /* Edits courses  */
 void delete_course  (course *p_course_list, int *p_number_courses, int target_id);
    /* Deletes a course from an array. Don't forget to decrement the number of */
    /* assignments                                                             */
 
+
+int create_course_menu ();
+char **courses_to_strings(course *p_courses, int number_courses);
+void free_strings(char **course_strings, int number_courses);
+char **assignments_to_strings(assignment *p_assignments, int assignments_count, const char *p_filename);
+int create_assignment_menu (course *p_course);
 #endif
