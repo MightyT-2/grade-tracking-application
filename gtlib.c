@@ -1402,9 +1402,9 @@ float calculate_current_grade(const char *p_assignments_filename, int print_outp
 {
    int        number_assignments;
    assignment *assignment_array;
-   float      total_earned = 0.0f;
-   float      total_possible = 0.0f;
-   float      percentage = 0.0f;
+   float      total_earned = 0.0f,
+              total_possible = 0.0f,
+              percentage = 0.0f;
 
    number_assignments = count_assignments(p_assignments_filename);
 
@@ -1424,10 +1424,10 @@ float calculate_current_grade(const char *p_assignments_filename, int print_outp
       else
       {
          /* Sum all earned and total points */
-         for (int i = 0; i < number_assignments; i++)
+         for (int assignment_index = 0; assignment_index < number_assignments; assignment_index++)
          {
-            total_earned  += assignment_array[i].earned_points;
-            total_possible += assignment_array[i].total_points;
+            total_earned   += assignment_array[assignment_index].earned_points;
+            total_possible += assignment_array[assignment_index].total_points;
          }
          
          total_possible -= calculate_uncompleted_points(assignment_array, number_assignments);
@@ -1470,19 +1470,19 @@ void create_course()
    int    course_count,
           input_valid;
 
-   printf("\n\nPlease enter the following information:");
+   printf    ("\n\nPlease enter the following information:");
 
-   printf("\n  Course Name: ");
+   printf    ("\n  Course Name: ");
    get_string(new_course.course_name, sizeof(new_course.course_name));
 
-   printf("  Instructor: ");
+   printf    ("  Instructor: ");
    get_string(new_course.instructor, sizeof(new_course.instructor));
 
-   printf("  Course Number: ");
+   printf    ("  Course Number: ");
    get_string(new_course.course_number, sizeof(new_course.course_number));
 
    /* Assign file name */
-   sprintf(new_course.file_name, "save-files/%s-assignments.bin", new_course.course_name);
+   sprintf       (new_course.file_name, "save-files/%s-assignments.bin", new_course.course_name);
    replace_spaces(new_course.file_name, '_');
 
    /* Get save or discard choice */
@@ -1539,16 +1539,16 @@ void display_courses(course *p_courses, int number_of_elements, int reassign_ids
          if (course_grade >= 90.0f) /* A */
             current_color = COLOR_GREEN;
          else
-         if (course_grade >= 80.0f) /* B */
-            current_color = COLOR_BLUE;
-         else
-         if (course_grade >= 70.0f) /* C */
-            current_color = COLOR_RESET;
-         else
-         if (course_grade >= 60.0f) /* D */
-            current_color = COLOR_ORANGE;
-         else
-            current_color = COLOR_RED;
+            if (course_grade >= 80.0f) /* B */
+               current_color = COLOR_BLUE;
+            else
+               if (course_grade >= 70.0f) /* C */
+                  current_color = COLOR_RESET;
+               else
+                  if (course_grade >= 60.0f) /* D */
+                     current_color = COLOR_ORANGE;
+                  else
+                     current_color = COLOR_RED;
 
          /* Assign IDs */
          if (reassign_ids)
@@ -1612,20 +1612,19 @@ void edit_courses()
          do
          {
             display_courses(p_editing_course, 1, false);
-      
-            printf(  "\nHow would you like to edit the course?");
-            printf("\n\n  A - Change the Course Name");
-            printf(  "\n  B - Change Instructor");
-            printf(  "\n  C - Change Course Number");
-            printf(  "\n  D - Delete Course");
-            printf(  "\n  E - Stop Editing");
-            printf("\n\n >> ");
+            printf         (  "\nHow would you like to edit the course?");
+            printf         ("\n\n  A - Change the Course Name");
+            printf         (  "\n  B - Change Instructor");
+            printf         (  "\n  C - Change Course Number");
+            printf         (  "\n  D - Delete Course");
+            printf         (  "\n  E - Stop Editing");
+            printf         ("\n\n >> ");
             get_user_option(&user_choice);
-            printf("\n");
+            printf         ("\n");
             switch (user_choice)
             {
                case 'A':
-                  printf("Enter the new course name (Enter \"cancel\" to cancel): ");
+                  printf    ("Enter the new course name (Enter \"cancel\" to cancel): ");
                   get_string(new_course_name, sizeof(new_course_name));
                   if (strcmp(new_course_name, "cancel") != 0)
                   {
@@ -1635,7 +1634,7 @@ void edit_courses()
                   break;
 
                case 'B':
-                  printf("Enter the new instructor name (Enter \"cancel\" to cancel): ");
+                  printf    ("Enter the new instructor name (Enter \"cancel\" to cancel): ");
                   get_string(new_instructor, sizeof(new_instructor));
                   if (strcmp(new_instructor, "cancel") != 0)
                   {
@@ -1645,7 +1644,7 @@ void edit_courses()
                   break;
 
                case 'C':
-                  printf("Enter the new course number name (Enter \"cancel\" to cancel): ");
+                  printf    ("Enter the new course number name (Enter \"cancel\" to cancel): ");
                   get_string(new_course_number, sizeof(new_course_number));
                   if (strcmp(new_course_number, "cancel") != 0)
                   {
@@ -1663,9 +1662,9 @@ void edit_courses()
                      {
                         case 'Y':
                            delete_course(p_courses, &number_courses, id);
-                           printf("\ncourse deleted successfully.\n");
-                           save_courses(p_courses, number_courses);
-                           free(p_courses);
+                           printf       ("\ncourse deleted successfully.\n");
+                           save_courses (p_courses, number_courses);
+                           free         (p_courses);
                            return;
 
                         case 'N':
@@ -1707,7 +1706,7 @@ void edit_courses()
       }
       
       save_courses(p_courses, number_courses);
-      free(p_courses);
+      free        (p_courses);
    }
 
    return;
@@ -1716,15 +1715,13 @@ void edit_courses()
 /* Delete a course from a course array */
 void delete_course(course *p_course_list, int *p_number_courses, int target_id)
 {
-   course *p_course;        /* Points to every course in the list */
-   course *p_course_target; /* Points to the course to be deleted */
+   course *p_course,        /* Points to every course in the list */
+          *p_course_target; /* Points to the course to be deleted */
 
    p_course_target = get_course_by_id(p_course_list, *p_number_courses, target_id);
 
    for (p_course = p_course_target; (p_course - p_course_list) < *p_number_courses - 1; p_course++)
-   {
       *p_course = *(p_course + 1);
-   }
 
    (*p_number_courses)--;
    return;
