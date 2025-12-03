@@ -2152,7 +2152,7 @@ char **courses_to_strings(course *p_courses, int number_courses)
             
          /* Grade: format as " 99.00%" */
          char grade_field[8];
-         snprintf(grade_field, sizeof(grade_field), "  %5.2f%%", grade);
+         snprintf(grade_field, sizeof(grade_field), " %5.2f%%", grade);
             
          /* Combine all fields */
          snprintf(course_strings[index], 71, "%s %s %s %s", 
