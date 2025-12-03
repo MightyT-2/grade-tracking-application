@@ -148,37 +148,37 @@ assignment get_assignment()
    max_day = assignment.completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", assignment.completion_date.month) != NULL ? 30 : 31;
    do
    {
-      printf("    Day of Completion Date: ");
+      printf("\n    Day of Completion Date: ");
       if ((input_valid = get_int(&assignment.completion_date.day)))
       {
          if (!(input_valid = assignment.completion_date.day > 0 && assignment.completion_date.day <= max_day))
-            printf("    Invalid day: Expected between 1 and %d.\n", max_day);
+            printf("    Invalid day: Expected between 1 and %d.", max_day);
       }
       else
-         printf("    Invalid number.\n");
+         printf("    Invalid number.");
    }
    while (!input_valid);
 
    /* Prompt and receive the assignment value in points */
    do
    {
-      printf("    Total Points of the Assignment: ");
+      printf("\n    Total Points of the Assignment: ");
       if ((input_valid = get_float(&assignment.total_points)))
       {
          if (!(input_valid = assignment.total_points > 0.0f))
-            printf("    Total points must be greater than 0.\n");
+            printf("    Total points must be greater than 0.");
       }
       else
-         printf("    Invalid number.\n");
+         printf("    Invalid number.");
    }
    while (!input_valid);
 
    /* Prompt and receive the points earned on the assignment */
    do
    {
-      printf("    Points Earned on the Assignment (negative if uncompleted): ");
+      printf("\n    Points Earned on the Assignment (negative if uncompleted): ");
       if (!(input_valid = get_float(&assignment.earned_points)))
-         printf("    Invalid number.\n");
+         printf("    Invalid number.");
    }
    while (!input_valid);
 
@@ -332,7 +332,7 @@ void list_assignments(const char *p_assignments_filename)
    num_assignments = count_assignments(p_assignments_filename);
    if (num_assignments < 1)
    {
-      printf("\nYou have no saved assignments.\n");
+      printf("\nYou have no saved assignments.");
       return;
    }
    
@@ -374,7 +374,7 @@ void list_assignments(const char *p_assignments_filename)
    
    do
    {
-      printf(  "\nHow would you like to sort the assignments?");
+      printf("\n\nHow would you like to sort the assignments?");
       printf("\n\n  A - Title");
       printf(  "\n  B - Date");
       printf(  "\n  C - Grade");
@@ -385,7 +385,7 @@ void list_assignments(const char *p_assignments_filename)
       /* Do not sort by the same parameter twice */
       if (strchr(selected, list_selection) != NULL)
       {
-         printf("\nYou already selected this parameter.\n");
+         printf("\nYou already selected this parameter.");
          continue;
       }
       
@@ -733,7 +733,7 @@ assignment *get_file_assignments(const char *p_assignments_filename)
       {
          printf("\n\nERROR: An error occurred in get_file_assignments().");
          printf(  "\n       Unable to allocate memory for the assignment list.");
-         printf(  "         Program is aborting.");
+         printf(  "\n       Program is aborting.");
          exit  (EXIT_FAILURE);
       }
    
@@ -849,7 +849,7 @@ course *get_courses()
       {
          printf("\n\nERROR: An error occurred in get_courses().");
          printf(  "\n       Unable to allocate memory for the course list.");
-         printf(  "         Program is aborting.");
+         printf(  "\n       Program is aborting.");
          exit  (EXIT_FAILURE);
       }
    
@@ -1006,7 +1006,7 @@ void calculate_points_needed(const char *p_assignments_filename)
                         /* Loop until the user gives a valid ID number                 */
                         do
                         {
-                           printf("Enter the ID of the assignment you wish to use: ");
+                           printf("\nEnter the ID of the assignment you wish to use: ");
                            if ((input_valid = get_int(&asgmt_id)))
                            {
                               target_assignment = get_assignment_by_id(asgmt_id, p_assignments, 
@@ -1014,10 +1014,10 @@ void calculate_points_needed(const char *p_assignments_filename)
                               if ((input_valid = target_assignment.id > 0))
                                  asgmt_point_value = target_assignment.total_points;
                               else
-                                 printf("There is no assignment with the id %d.\n", asgmt_id);
+                                 printf("There is no assignment with the id %d.", asgmt_id);
                            }
                            else
-                              printf("Invalid number.\n");
+                              printf("Invalid number.");
                         }
                         while (!input_valid);
                      }
@@ -1033,14 +1033,14 @@ void calculate_points_needed(const char *p_assignments_filename)
                      /* Use an unsaved assignment                                      */
                      do
                      {
-                        printf("Enter the number of points the assignment is worth: ");
+                        printf("\nEnter the number of points the assignment is worth: ");
                         if ((input_valid = get_float(&asgmt_point_value)))
                         {
                            if (!(input_valid = asgmt_point_value > 0))
-                              printf("Assignment points must be greater than 0.\n");
+                              printf("Assignment points must be greater than 0.");
                         }
                         else
-                           printf("Invalid number.\n");
+                           printf("Invalid number.");
                      }
                      while (!input_valid);
                      break;
@@ -1079,14 +1079,14 @@ void calculate_points_needed(const char *p_assignments_filename)
                      /* Manually input the remaining point in the course                */
                      do
                      {
-                        printf("Enter the number of points remaining in the course: ");
+                        printf("\nEnter the number of points remaining in the course: ");
                         if ((input_valid = get_float(&points_remaining)))
                         {
                            if (!(input_valid = points_remaining > 0))
-                              printf("Remaining points must be greater than 0.\n");
+                              printf("Remaining points must be greater than 0.");
                         }
                         else
-                           printf("Invalid number.\n");
+                           printf("Invalid number.");
                      }
                      while (!input_valid);
                      break;
@@ -1231,7 +1231,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the assignment filter.");
-      printf(  "         Program is aborting.");
+      printf(  "\n       Program is aborting.");
       exit  (EXIT_FAILURE);
    }
    
@@ -1251,7 +1251,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the filtered assignments.");
-      printf(  "         Program is aborting.");
+      printf(  "\n       Program is aborting.");
       exit  (EXIT_FAILURE);
    }
    
@@ -1405,7 +1405,8 @@ int coursenamecmp(const void *course1, const void *course2)
 
 float calculate_current_grade(const char *p_assignments_filename, int print_output)
 {
-   int        number_assignments;
+   int        assignment_index,
+              number_assignments;
    assignment *assignment_array;
    float      total_earned = 0.0f,
               total_possible = 0.0f,
@@ -1429,7 +1430,7 @@ float calculate_current_grade(const char *p_assignments_filename, int print_outp
       else
       {
          /* Sum all earned and total points */
-         for (int assignment_index = 0; assignment_index < number_assignments; assignment_index++)
+         for (assignment_index = 0; assignment_index < number_assignments; assignment_index++)
          {
             total_earned   += assignment_array[assignment_index].earned_points;
             total_possible += assignment_array[assignment_index].total_points;
