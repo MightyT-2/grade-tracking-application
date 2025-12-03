@@ -440,19 +440,19 @@ void list_assignments(const char *p_assignments_filename)
 /* Edit an assignment */
 void edit_assignments(const char *p_assignments_filename)
 {
-   assignment *assignment_array;
-   assignment editing_assignment;
-   char       menu_choice;
-   char       delete = 'N';
-   char       repeat = 'A';
-   char       new_name[31];
-   char       completion_status;
-   float      new_earned_points;
-   float      new_total_points;
+   assignment *assignment_array,
+              editing_assignment;
+   char       completion_status,
+              delete = 'N',
+              menu_choice,
+              new_name[31],
+              repeat = 'A';
+   float      new_earned_points,
+              new_total_points;
    date       new_completion_date;        
-   int        array_length;
-   int        id;
-   int        input_valid;
+   int        array_length,
+              id,
+              input_valid;
    
    assignment_array = get_file_assignments(p_assignments_filename);
    array_length     = count_assignments(p_assignments_filename);
@@ -491,11 +491,10 @@ void edit_assignments(const char *p_assignments_filename)
          printf("\n\n >> ");
          get_user_option(&menu_choice);
          
-         printf("\n");
          switch (menu_choice)
          {
             case 'A':
-               printf("Enter the new assignment name (Enter \"cancel\" to cancel): ");
+               printf("\nEnter the new assignment name (Enter \"cancel\" to cancel): ");
                get_string(new_name, sizeof(new_name));
                if (strcmp(new_name, "cancel") != 0)
                {
@@ -507,30 +506,30 @@ void edit_assignments(const char *p_assignments_filename)
                break;
             
             case 'B':
-               printf("Enter the new assignment completion date: ");
+               printf("\nEnter the new assignment completion date: ");
                do
                {
-                  printf("    Enter the new month: ");
+                  printf("\n    Enter the new month: ");
                   if ((input_valid = get_int(&new_completion_date.month)))
                   {
                      if (!(input_valid = (new_completion_date.month > 0 && new_completion_date.month <= 12)))
-                        printf("    Invalid month: Expected between 1 and 12.\n");
+                        printf("    Invalid month: Expected between 1 and 12.");
                   }
                   else
-                     printf("    Invalid number.\n");
+                     printf("    Invalid number.");
                }
                while (!input_valid);
                int max_day = new_completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", new_completion_date.month) != NULL ? 30 : 31;
                do
                {
-                  printf("    Enter the new day: ");
+                  printf("\n    Enter the new day: ");
                   if ((input_valid = get_int(&new_completion_date.day)))
                   {
                      if (!(input_valid = (new_completion_date.day > 0 && new_completion_date.day <= max_day)))
-                        printf("    Invalid day: Expected between 1 and %d.\n", max_day);
+                        printf("    Invalid day: Expected between 1 and %d.", max_day);
                   }
                   else
-                     printf("    Invalid number.\n");
+                     printf("    Invalid number.");
                }
                while (!input_valid);
                edit_completion_date(&editing_assignment, new_completion_date);
@@ -539,14 +538,14 @@ void edit_assignments(const char *p_assignments_filename)
             case 'C':
                do
                {
-                  printf("Enter the new assignment earned points: ");
+                  printf("\nEnter the new assignment earned points: ");
                   if ((input_valid = get_float(&new_earned_points)))
                   {
                      if (!(input_valid = new_earned_points >= 0))
-                        printf("Earned points must be non-negative.\n");
+                        printf("Earned points must be non-negative.");
                   }
                   else
-                     printf("Invalid number.\n");
+                     printf("Invalid number.");
                }
                while (!input_valid);
                /* editing_assignment = Jonathan's getter function */
@@ -558,14 +557,14 @@ void edit_assignments(const char *p_assignments_filename)
             case 'D':
                do
                {
-                  printf("Enter the new assignment total points: ");
+                  printf("\nEnter the new assignment total points: ");
                   if ((input_valid = get_float(&new_total_points)))
                   {
                      if (!(input_valid = new_total_points > 0.0f))
-                        printf("Total points must be greater than 0.\n");
+                        printf("Total points must be greater than 0.");
                   }
                   else
-                     printf("    Invalid number.\n");
+                     printf("    Invalid number.");
                }
                while (!input_valid);
                /* editing_assignment = Jonathan's getter function */
@@ -575,7 +574,7 @@ void edit_assignments(const char *p_assignments_filename)
             case 'E':
                do
                {
-                  printf("Has this assignment been completed? (Y/N): ");
+                  printf("\nHas this assignment been completed? (Y/N): ");
                   get_user_option(&completion_status);
                   
                   switch (completion_status)
@@ -603,18 +602,18 @@ void edit_assignments(const char *p_assignments_filename)
             case 'G':
                do
                {
-                  printf("Are you sure you want to delete the assignment? (Y/N): ");
+                  printf("\nAre you sure you want to delete the assignment? (Y/N): ");
                   get_user_option(&delete);
       
                   switch (delete)
                   {
                      case 'Y':
                         delete_assignment(p_assignments_filename, editing_assignment.name);
-                        printf("\nAssignment deleted successfully.\n");
+                        printf("Assignment deleted successfully.");
                         break;;
             
                      case 'N':
-                        printf("\nDeletion canceled\n");
+                        printf("Deletion canceled");
                         break;
                      
                      default:
@@ -628,7 +627,7 @@ void edit_assignments(const char *p_assignments_filename)
                break;
                
             default:
-               printf("\nInvalid menu option.\n");
+               printf("\nInvalid menu option.");
                continue;
          }
          if (strchr("AGH", menu_choice) == NULL) /* Renaming and deleting manage saving differently */
@@ -654,7 +653,7 @@ void edit_assignments(const char *p_assignments_filename)
                printf("\n\n >> ");
                get_user_option(&repeat);
                if (!(input_valid = strchr("AB", repeat) != NULL))
-                  printf("\nInvalid menu option.\n");
+                  printf("\nInvalid menu option.");
             }
             while (!input_valid);
          }
@@ -753,10 +752,10 @@ assignment *get_file_assignments(const char *p_assignments_filename)
 /* deletion was successful.                                                   */
 int delete_assignment(const char *p_assignments_filename, const char *p_assignment_name)
 {
-   FILE       *asgmt_file;        /* Points to assignments save file          */
-   FILE       *temp_asgmt_file;   /* Temporary assignment file                */
-   int        delete_success = 1; /* Tells if the deletion was successful     */
-   int        number_deleted = 0; /* Number of assignments deleted            */
+   FILE       *asgmt_file,        /* Points to assignments save file          */
+              *temp_asgmt_file;   /* Temporary assignment file                */
+   int        delete_success = 1, /* Tells if the deletion was successful     */
+              number_deleted = 0; /* Number of assignments deleted            */
    assignment asgmt;              /* Each assignment in the file              */
    char       temp_file_name[] = "temp-assignments.bin";
                                   /* Name of the temporary file               */
