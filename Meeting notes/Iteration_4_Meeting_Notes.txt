@@ -1,0 +1,46 @@
+Iteration 4 Meeting Notes
+
+Meeting 1 - 11/18
+	• Time: 9pm
+	• Type: In person
+	• Attendance: All present
+	• Agenda
+		○ Iteration 3 Retrospective
+		○ Plan for iteration 4
+Meeting 2 - 11/19
+	• Time: 5pm
+	• Type: Teams call
+	• Attendance: All present
+	• Agenda
+		○ Quick scrum
+		○ Most members focused on research on ncurses
+Meeting 3 - 11/21
+	• Time: 11am
+	• Type: In class
+	• Attendance: All present
+	• Agenda
+		○ More thoroughly planned the UI look and divided tasks
+Meeting 4 - 11/30
+	• Time: 9:30pm
+	• Type: Teams call
+	• Attendance: All present
+	• Agenda
+		○ Quick scrum
+		○ Most members had not done much over break
+		○ We discussed how to move forward and when we could continue working
+Meeting 5 - 12/1
+	• Time: 9:30pm
+	• Type: In person
+	• Attendance: All present
+	• Agenda
+		○ Quick scrum
+		○ I demoed the beginning stages of my menu
+		○ Aaron and Davyn had met and fixed some coding style
+Meeting 6 - 12/2
+	• Time: 8:30pm
+	• Type: In person
+	• Attendance: All present
+	• Agenda
+		○ Looked at/showed current menu progress
+		○ Pair programmed on each piece of the project
+		○ Discussed final touches needed for presentation
