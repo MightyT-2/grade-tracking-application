@@ -1881,7 +1881,7 @@ int create_course_menu()
    box_window = newwin(height, width, 0, 0);
    keypad(box_window, TRUE);
    init_pair(TITLE_COLOR_PAIR, COLOR_YELLOW, COLOR_BLACK);
-   init_pair(HEADER_COLOR_PAIR, BLUE, COLOR_BLACK);
+   init_pair(HEADER_COLOR_PAIR, COLOR_BLUE, COLOR_BLACK);
 
    do
    {
@@ -2014,7 +2014,7 @@ int create_assignment_menu(course *p_course)
    box_window = newwin(height, width, 0, 0);
    keypad(box_window, TRUE);
    init_pair(TITLE_COLOR_PAIR, COLOR_YELLOW, COLOR_BLACK);
-   init_pair(HEADER_COLOR_PAIR, BLUE, COLOR_BLACK);
+   init_pair(HEADER_COLOR_PAIR, COLOR_BLUE, COLOR_BLACK);
 
    do
    {
@@ -2130,35 +2130,34 @@ char **courses_to_strings(course *p_courses, int number_courses)
             free_strings(course_strings, index);
             return NULL;
          }
+         p_courses[index].id = current_id++;
+   
+         /* Name: left-aligned in 30 characters */
+         char name_field[31];
+         snprintf(name_field, sizeof(name_field), "%-30s", 
+                                                         p_courses[index].course_name);
+            
+         /* Course number: left-aligned in 10 characters */
+         char number_field[11];
+         snprintf(number_field, sizeof(number_field), "%-10s", 
+                                                         p_courses[index].course_number);
+            
+         /* Instructor: left-aligned in 20 characters */
+         char instructor_field[21];
+         snprintf(instructor_field, sizeof(instructor_field), "%-20s", 
+                                                            p_courses[index].instructor);
+            
+         /* Calculate the course grade */
+         float grade = calculate_current_grade(p_courses[index].file_name, 0);
+            
+         /* Grade: format as " 99.00%" */
+         char grade_field[8];
+         snprintf(grade_field, sizeof(grade_field), "  %5.2f%%", grade);
+            
+         /* Combine all fields */
+         snprintf(course_strings[index], 71, "%s %s %s %s", 
+                  name_field, number_field, instructor_field, grade_field);
       }
-
-      p_courses[i].id = current_id++;
-
-      /* Name: left-aligned in 30 characters */
-      char name_field[31];
-      snprintf(name_field, sizeof(name_field), "%-30s", 
-                                                      p_courses[i].course_name);
-         
-      /* Course number: left-aligned in 10 characters */
-      char number_field[11];
-      snprintf(number_field, sizeof(number_field), "%-10s", 
-                                                      p_courses[i].course_number);
-         
-      /* Instructor: left-aligned in 20 characters */
-      char instructor_field[21];
-      snprintf(instructor_field, sizeof(instructor_field), "%-20s", 
-                                                         p_courses[i].instructor);
-         
-      /* Calculate the course grade */
-      float grade = calculate_current_grade(p_courses[i].file_name, 0);
-         
-      /* Grade: format as " 99.00%" */
-      char grade_field[8];
-      snprintf(grade_field, sizeof(grade_field), "  %5.2f%%", grade);
-         
-      /* Combine all fields */
-      snprintf(course_strings[i], 71, "%s %s %s %s", 
-               name_field, number_field, instructor_field, grade_field);
    }
    
    return course_strings;
@@ -2173,7 +2172,7 @@ char **assignments_to_strings(assignment *p_assignments, int assignments_count, 
    float      current_grade;
    char       *completed,
               *current_color,
-              *date_str;
+              date_str[6];
 
    /* Allocate memory for array of string pointers */
    char **assignment_strings = (char **)malloc(assignments_count * sizeof(char *));
