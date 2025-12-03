@@ -5,6 +5,10 @@
 #include <ctype.h>
 #include "gtlib.h"
 
+/******************************************************************************/
+/* Symbolic Constants                                                         */
+/******************************************************************************/
+
 #define COLOR_BLUE          "\x1b[34m"
 #define COLOR_GREEN         "\x1b[32m"
 #define COLOR_ORANGE        "\x1b[33m"
