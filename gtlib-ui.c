@@ -7,25 +7,6 @@
 #include <ncursesw/curses.h>
 #include "gtlib.h"
 
-#define TGT_GRADE_FILE_NAME "save-files/target-grade.bin"
-#define COURSE_FILE_NAME    "save-files/courses.bin"
-
-#define TITLE_COLOR_PAIR  1
-#define HEADER_COLOR_PAIR 2
-#define GREEN_COLOR_PAIR  3
-#define BLUE_COLOR_PAIR   4
-#define YELLOW_COLOR_PAIR 5
-#define RED_COLOR_PAIR    6
-
-#define RED    "\x1b[31m"
-#define GREEN  "\x1b[32m"
-#define ORANGE "\x1b[33m"
-#define BLUE   "\x1b[34m"
-#define COLOR_RESET  "\x1b[0m"
-
-#define PREFERRED_MENU_WIDTH 80
-#define PREFERRED_MENU_HEIGHT 25
-
 int create_course_menu ()
 {
     // --- Layout Constants (Replaces hardcoded numbers) ---
