@@ -214,4 +214,16 @@ int create_assignment_menu (course *p_course);
 
 void m_create_course();
 void m_edit_course(int course_index);
+
+void       quicksort (      assignment *p_low,         assignment *p_high,
+                      compare_function *p_compars,            int cmplen);
+   /* Recursive quicksort algorithm function */
+assignment *partition(      assignment *p_low,         assignment *p_high,
+                      compare_function *p_compars,            int cmplen);
+   /* Partition array for recursion */
+void       swap      (      assignment *p_assignment1, assignment *p_assignment2);
+   /* Swap two assignments */
+int        compare   (      assignment *p_assignment1, assignment *p_assignment2,
+                      compare_function *p_compars,            int cmplen);
+   /* Compare two assignments */
 #endif

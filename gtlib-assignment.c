@@ -590,3 +590,457 @@ void edit_assignments(const char *p_assignments_filename)
    
    return;
 }
+
+/* Save a new assignment to the file. Returns whether the save was successful.*/
+int save_file_assignment(const char *p_assignments_filename,
+                         assignment new_assignment)
+{
+   FILE *asgmt_file;  /* Points to assignments save file                      */
+   int  save_success; /* Tells if the data was successfully added to the file */
+   
+   /* Open the assignments save file in append mode */
+   asgmt_file = fopen(p_assignments_filename, "ab");
+   if (asgmt_file == NULL)
+   {
+      printf("\n\nERROR: Error writing to %s. Program aborting.", p_assignments_filename);
+      exit  (EXIT_FAILURE);
+   }
+
+   /* Add the new assignment                                                  */
+   save_success = fwrite(&new_assignment, sizeof(assignment), 1, asgmt_file);
+
+   /* Close the file and return the success flag                              */
+   fclose(asgmt_file);
+   return save_success == 1;
+}
+
+/* Get the number of assignments being stored in the file                     */
+int count_assignments(const char *p_assignments_filename)
+{
+   FILE *asgmt_file;        /* Points to assignments save file                */
+   long file_size;          /* Length of the save file                        */
+   int  number_assignments; /* Number of assignments in the file              */
+
+   /* Open the assignments save file in read mode */
+   if ((asgmt_file = fopen(p_assignments_filename, "rb")) == NULL)
+      return 0;
+
+   /* Count the number of assignments */
+   fseek(asgmt_file, 0, SEEK_END);
+   file_size = ftell(asgmt_file);
+   fclose(asgmt_file);
+   if (sizeof(assignment) == 0)
+   {
+      number_assignments = 0;
+   }
+   else
+   {
+      number_assignments = (int)file_size / sizeof(assignment);
+   }
+
+   return number_assignments;
+}
+
+/* Returns a pointer to a new array containing all assignments from the file  */
+assignment *get_file_assignments(const char *p_assignments_filename)
+{
+   FILE       *asgmt_file;        /* Points to assignments save file          */
+   int        number_assignments; /* Number of assignments in the file        */
+   assignment *p_assignments;     /* Points to the list of assignments        */
+
+   number_assignments = count_assignments(p_assignments_filename);
+
+   if (number_assignments == 0)
+   {
+      return NULL;
+   }
+
+   /* Allocate memory for the list of assignments                             */
+   if ((p_assignments = (assignment*)malloc(number_assignments * sizeof(assignment))) == NULL)
+   {
+      printf("\n\nERROR: An error occurred in get_file_assignments().");
+      printf(  "\n       Unable to allocate memory for the assignment list.");
+      printf(  "         Program is aborting.");
+      exit  (EXIT_FAILURE);
+   }
+
+   /* Load the data from the file into the assignments list                   */
+   asgmt_file = fopen(p_assignments_filename, "rb");
+   if (asgmt_file == NULL)
+   {
+      printf("\n\nERROR: File \"%s\" not found. Program aborting.", p_assignments_filename);
+      exit  (EXIT_FAILURE);
+   }
+   fread (p_assignments, sizeof(assignment), number_assignments, asgmt_file);
+   fclose(asgmt_file);
+   return p_assignments;
+}
+
+/* Delete an assignment of a given name from the file. Returns whether the    */
+/* deletion was successful.                                                   */
+int delete_assignment(const char *p_assignments_filename, const char *p_assignment_name)
+{
+   FILE       *asgmt_file;        /* Points to assignments save file          */
+   FILE       *temp_asgmt_file;   /* Temporary assignment file                */
+   int        delete_success = 1; /* Tells if the deletion was successful     */
+   int        number_deleted = 0; /* Number of assignments deleted            */
+   assignment asgmt;              /* Each assignment in the file              */
+   char       temp_file_name[] = "temp-assignments.bin";
+                                  /* Name of the temporary file               */
+
+   /* Open the assignment save file in read mode and the temporary file in    */
+   /* write mode                                                              */
+   asgmt_file      = fopen(p_assignments_filename, "rb");
+   if (asgmt_file == NULL)
+   {
+      printf("\n\nERROR: File \"%s\" not found. Program aborting.", p_assignments_filename);
+      exit  (EXIT_FAILURE);
+   }
+   temp_asgmt_file = fopen(temp_file_name, "wb");
+   if (temp_asgmt_file == NULL)
+   {
+      printf("\n\nERROR: File \"%s\" not found. Program aborting.", temp_file_name);
+      exit  (EXIT_FAILURE);
+   }
+
+   /* Loop through the assignments file until the end is reached, copying all */
+   /* assignments except the deleted one into the temporary file              */
+   while (fread(&asgmt, sizeof(assignment), 1, asgmt_file))
+   {
+      if (strcmp(asgmt.name, p_assignment_name) != 0)
+      {
+         delete_success *= fwrite(&asgmt, sizeof(assignment), 1, temp_asgmt_file);
+      }
+      else
+      {
+         number_deleted += 1;
+      }
+   }
+   if (number_deleted == 0)
+   {
+      printf("\n\nWARNING: No assignment named %s found.", p_assignment_name);
+   }
+   if (number_deleted > 1)
+   {
+      printf("\n\nWARNING: Multiple assignments named %s deleted.", p_assignment_name);
+   }
+   fclose(asgmt_file);
+   fclose(temp_asgmt_file);
+
+   /* Delete the temporary file */
+   if (remove(p_assignments_filename) != 0)
+   {
+      printf("\n\nERROR: Unable to delete %s file", p_assignments_filename);
+   }
+
+   /* Rename the temporary file */
+   if (rename(temp_file_name, p_assignments_filename))
+   {
+      printf("\n\nERROR: Unable to rename file %s.", temp_file_name);
+      printf(  "\n       Program aborting.");
+   }
+
+   return delete_success;
+   
+}
+
+/* Get the index of an assignment with the given ID. If there is no matching  */
+/* assignment, return an assignment with index -1.                            */
+assignment get_assignment_by_id(int id, assignment *p_assignments, 
+                                                            int num_assignments)
+{
+   int        asgmt_index;       /* Index of each assignment                  */
+   assignment target_assignment; /* Assignment being searched                 */
+
+   for (asgmt_index = 0; asgmt_index < num_assignments; asgmt_index++)
+   {
+      if (id == p_assignments[asgmt_index].id)
+      {
+         return p_assignments[asgmt_index];
+      }
+   }
+   target_assignment.id = -1;
+   return target_assignment;
+}
+
+/* Get the total number of points received so far in the course               */
+float get_all_points_received(assignment *p_assignments, int num_assignments)
+{
+   float points_received;
+   int   asgmt_index;
+
+   for (asgmt_index = 0; asgmt_index < num_assignments; asgmt_index++)
+   {
+      if (p_assignments[asgmt_index].completed == 1)
+      {
+         points_received += p_assignments[asgmt_index].earned_points;
+      }
+   }
+   return points_received;
+}
+
+/* Get the total number of points available in the course so far              */
+float get_all_points_possible(assignment *p_assignments, int num_assignments)
+{
+   float possible_points;
+   int   asgmt_index;
+
+   for (asgmt_index = 0; asgmt_index < num_assignments; asgmt_index++)
+   {
+      if (p_assignments[asgmt_index].completed == 1)
+      {
+         possible_points += p_assignments[asgmt_index].total_points;
+      }
+   }
+   return possible_points;
+}
+
+/* Calculate the number of points available in uncompleted assignments        */
+float calculate_uncompleted_points(assignment *p_assignments, int num_assignments)
+{
+   float uncompleted_points = 0.0f; /* Number of uncompleted points           */
+   int   asgmt_index;               /* Index of each assignment               */
+
+   for (asgmt_index = 0; asgmt_index < num_assignments; asgmt_index++)
+   {
+      if (!p_assignments[asgmt_index].completed)
+      {
+         uncompleted_points += p_assignments[asgmt_index].total_points;
+      }
+   }
+   return uncompleted_points;
+}
+
+void edit_name(assignment *p_edit_assignment, const char *new_name)
+{
+   /* Change the assigment's name. */
+   strncpy(p_edit_assignment->name, new_name, sizeof(p_edit_assignment->name) - 1);
+   p_edit_assignment->name[sizeof(p_edit_assignment->name) - 1] = '\0';
+   return;
+}
+
+void edit_completion_date(assignment *p_edit_assignment, date new_date)
+{
+   /* Change the assignment's completion date. */
+   p_edit_assignment->completion_date.month = new_date.month;
+   p_edit_assignment->completion_date.day   = new_date.day;
+   return;
+}
+
+void edit_earned_points(assignment *p_edit_assignment, float new_earned_points)
+{
+   /* Change the assignment's earned points. */
+   p_edit_assignment->earned_points = new_earned_points;
+   return;
+}
+
+void edit_total_points(assignment *p_edit_assignment, float new_total_points)
+{
+   /* Change the assignment's total points. */
+   p_edit_assignment->total_points = new_total_points;
+   return;
+}
+
+void delete_assignments(assignment *p_edit_assignment, int length)
+{
+   /* Call Jonathan's remove function without returning the assignment. */
+   if (p_edit_assignment == NULL)
+      return;
+   memset(p_edit_assignment, 0, length);
+}
+
+assignment *assignment_filter(assignment *p_assignment_array, int array_length, int is_complete, int *p_filtered_count)
+{
+   assignment *p_current_assignment;
+   assignment *p_filtered_assignment_array;
+   assignment *p_current_filtered_assignment;
+   int        *p_filter_array;
+   int        *p_current_filter;
+
+   /* Allocate memory for the list of assignments */
+   if ((p_filter_array = (int *)malloc((array_length * sizeof(int)))) == NULL)
+   {
+      printf("\n\nERROR: An error occurred in get_file_assignments().");
+      printf(  "\n       Unable to allocate memory for the assignment filter.");
+      printf(  "         Program is aborting.");
+      exit  (EXIT_FAILURE);
+   }
+   
+   /* Get the filtered assignments */
+   p_current_filter = p_filter_array;
+   for (p_current_assignment = p_assignment_array;
+        p_current_assignment - p_assignment_array < array_length;
+        p_current_assignment++, p_current_filter++)
+   {
+      *p_current_filter = p_current_assignment->completed == is_complete;
+      if ((p_current_assignment->completed == 0) == (is_complete == 0))
+         (*p_filtered_count)++;
+   }
+   
+   /* Allocate memory for the list of assignments */
+   if ((p_filtered_assignment_array = (assignment *)malloc(((*p_filtered_count) * sizeof(assignment)))) == NULL)
+   {
+      printf("\n\nERROR: An error occurred in get_file_assignments().");
+      printf(  "\n       Unable to allocate memory for the filtered assignments.");
+      printf(  "         Program is aborting.");
+      exit  (EXIT_FAILURE);
+   }
+   
+   p_current_filtered_assignment = p_filtered_assignment_array;
+   
+   /* Get the filtered assignments */
+   for (p_current_assignment = p_assignment_array, p_current_filter = p_filter_array;
+        p_current_assignment - p_assignment_array < array_length;
+        p_current_assignment++, p_current_filter++)
+   {
+      {
+      if (*p_current_filter)
+      {
+         *p_current_filtered_assignment = *p_current_assignment;
+         p_current_filtered_assignment++;
+      }
+      }
+   }
+
+   free(p_filter_array);
+
+   /* Return filtered assignment list */
+   return p_filtered_assignment_array;
+}
+
+void sort(assignment *p_assignment_array, int number_elements, compare_function *p_compars, int cmplen)
+{
+   /* Quicksort the array */
+   quicksort(p_assignment_array, p_assignment_array + number_elements - 1, p_compars, cmplen);
+}
+
+void quicksort(assignment *p_low, assignment *p_high, compare_function *p_compars, int cmplen)
+{
+   /* Keep recursing when low bound is less than high bound */
+   if (p_low < p_high)
+   {
+      /* Get the pivot */
+      assignment *p_pivot = partition(p_low, p_high, p_compars, cmplen);
+
+      /* Recursively sort to the left and the right of the pivot */
+      quicksort(p_low, p_pivot - 1, p_compars, cmplen);
+      quicksort(p_pivot + 1, p_high, p_compars, cmplen);
+   }
+}
+
+assignment *partition(assignment *p_low, assignment *p_high, compare_function *p_compars, int cmplen)
+{
+   assignment *p_left = p_low;
+   for (assignment *p_right = p_low; p_right < p_high; p_right++)
+      /* Swap elements if value of j compares less than value of high */
+      if (compare(p_right, p_high, p_compars, cmplen) <= 0)
+         swap(p_left++, p_right);
+
+   /* Swap the pivot to its sorted position */
+   swap(p_left, p_high);
+   return p_left;
+}
+
+void swap(assignment *p_assignment1, assignment *p_assignment2)
+{
+   assignment temp; /* Temporary holder for original first value when swapping */
+
+   temp           = *p_assignment1;
+   *p_assignment1 = *p_assignment2;
+   *p_assignment2 = temp;
+}
+
+int compare(assignment *p_assignment1, assignment *p_assignment2, compare_function *p_compars, int cmplen)
+{
+   int result = 0; /* Store compare result */
+
+   /* Loop processing compare functions until non-zero result or functions exhausted */
+   for (compare_function *p_function = p_compars; result == 0 && (*p_function) != NULL && p_function - p_compars < cmplen; p_function++)
+      result = (*p_function)(p_assignment1, p_assignment2);
+   
+   return result;
+}
+
+/* Get an array of output strings corresponding to a assignments list */
+char **assignments_to_strings(assignment *p_assignments, int assignments_count, const char *p_filename)
+{
+   int current_assignment = 0;
+   assignment *p_assignment;
+   char *current_color;
+   char *completed;
+   float current_grade;
+   char *date_str;
+
+   // Allocate memory for array of string pointers
+   char **assignment_strings = (char **)malloc(assignments_count * sizeof(char *));
+   if (assignment_strings == NULL) {
+       return NULL;
+   }
+    
+   for (int i = 0; i < assignments_count; i++)
+   {
+      // Allocate memory for the string
+      assignment_strings[i] = (char *)malloc(71 * sizeof(char));
+      if (assignment_strings[i] == NULL) {
+         // Free previously allocated memory on failure
+         for (int j = 0; j < i; j++) {
+             free(assignment_strings[j]);
+         }
+         free(assignment_strings);
+         return NULL;
+      }
+   }
+
+   for (p_assignment = p_assignments; p_assignment - p_assignments < assignments_count; p_assignment++)
+   {
+      /* Display yes or no based on completed flag */
+      if (p_assignment->completed == true)
+         completed = "Yes";
+      else
+         completed = "No";
+
+      /* Determine color of grade record */
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 90.0f) /* A */
+         current_color = GREEN;
+      else
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 80.0f) /* B */
+         current_color = BLUE;
+      else
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 70.0f) /* C */
+         current_color = COLOR_RESET;
+      else
+      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 60.0f) /* D */
+         current_color = ORANGE;
+      else
+         current_color = RED;
+      
+      /* Create date string */
+      snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.month, p_assignment->completion_date.day);
+
+      /* Avoid dividing by zero */
+      if (p_assignment->total_points <= 0.0f)
+         current_grade = 0.0f;
+      else 
+         current_grade = (p_assignment->earned_points / p_assignment->total_points) * 100.0f;
+
+      snprintf(assignment_strings[current_assignment], 71, "%5s %-30s %6.2f/%6.2f (%6.2f%%) %-3s",
+               date_str,  /* Date */
+               p_assignment->name,  /* Name */
+               p_assignment->earned_points, p_assignment->total_points,
+                  current_grade,  /* Score */
+               completed);
+
+      current_assignment++;
+
+      // /* Print the assignment rows */
+      // printf("\n| %s%2d%s | %s%5s%s | %s%-30s%s | %s%6.2f/%6.2f (%6.2f%%)%s | %s%-3s%s       |",
+      //  current_color, p_assignment->id,   COLOR_RESET,  /* ID */
+      //  current_color, date_str,           COLOR_RESET,  /* Date */
+      //  current_color, p_assignment->name, COLOR_RESET,  /* Name */
+      //  current_color, p_assignment->earned_points, p_assignment->total_points,
+      //     current_grade, COLOR_RESET,                   /* Score */
+      //  current_color, completed,          COLOR_RESET); /* Completed */
+   }
+    
+   return assignment_strings;
+}
