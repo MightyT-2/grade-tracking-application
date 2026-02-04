@@ -8,13 +8,14 @@
 
 int main()
 {
-   initscr();
-   cbreak();  
-   noecho();
-   curs_set(0);
+   initscr    ();
+   cbreak     ();
+   noecho     ();
+   curs_set   (0);
    start_color();
-   create_course_menu();
-   endwin(); /* End ncurses */
+   create_course_menu
+              ();
+   endwin     (); /* End ncurses */
 
    return 0;
 }

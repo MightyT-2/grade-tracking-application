@@ -1,6 +1,26 @@
 #ifndef GTLIB_H
 #define GTLIB_H
 
+#define TGT_GRADE_FILE_NAME "save-files/target-grade.bin"
+#define COURSE_FILE_NAME    "save-files/courses.bin"
+
+#define TITLE_COLOR_PAIR  1
+#define HEADER_COLOR_PAIR 2
+#define GREEN_COLOR_PAIR  3
+#define BLUE_COLOR_PAIR   4
+#define YELLOW_COLOR_PAIR 5
+#define RED_COLOR_PAIR    6
+
+#define RED    "\x1b[31m"
+#define GREEN  "\x1b[32m"
+#define ORANGE "\x1b[33m"
+#define BLUE   "\x1b[34m"
+#define COLOR_RESET \
+               "\x1b[0m"
+
+#define PREFERRED_MENU_WIDTH  80
+#define PREFERRED_MENU_HEIGHT 25
+
 #define true  1
 #define false 0
 
@@ -214,4 +234,16 @@ int create_assignment_menu (course *p_course);
 
 void m_create_course();
 void m_edit_course(int course_index);
+
+void       quicksort (      assignment *p_low,         assignment *p_high,
+                      compare_function *p_compars,            int cmplen);
+   /* Recursive quicksort algorithm function */
+assignment *partition(      assignment *p_low,         assignment *p_high,
+                      compare_function *p_compars,            int cmplen);
+   /* Partition array for recursion */
+void       swap      (      assignment *p_assignment1, assignment *p_assignment2);
+   /* Swap two assignments */
+int        compare   (      assignment *p_assignment1, assignment *p_assignment2,
+                      compare_function *p_compars,            int cmplen);
+   /* Compare two assignments */
 #endif
