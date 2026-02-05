@@ -51,14 +51,12 @@ This program is a console program, so it runs in a terminal window and accepts a
 
 ## Team Members
 
-* Aaron Schell
+* Ethan Black
 
-* Carter Whitaker
-
-* David Kim
-
-* Davyn Khouw
-
-* Jonathan Tyler
+* Hannah Eniola
 
 * Timothy Powell
+
+* Joseph McCurdy
+
+Last Update: February 4, 2026
