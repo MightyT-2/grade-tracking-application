@@ -1,0 +1,20 @@
+Meeting Notes 02-04-26
+
+Agenda:
+- Post Iteration 1 Issues in Gitlab. This includes time estimates, prerequisites, deadlines, and who is assigned to each issue. - Done
+- Create a plan for NCurses implementation. - Done
+- Update the readme. - Done
+- Close leftover branches from team 7/last semester. - Done
+
+Extra things if we have time:
+- Pipeline issues
+- GitLab/Development Policies - done
+- Schedule pair programming times
+- also rewriting the library file as three separate files progress update. - done
+
+Current Plan
+- Refactoring / QA - Joe
+- Ncurses - Tim, Hannah, Ethan
+- Reviewers - Ethan, Joe
+
+- Next standup meeting: Virtual Meeting @ 9:00 pm, Saturday, February 7th.
