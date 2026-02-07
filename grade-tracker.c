@@ -8,14 +8,27 @@
 
 int main()
 {
-   initscr    ();
-   cbreak     ();
-   noecho     ();
-   curs_set   (0);
-   start_color();
-   create_course_menu
-              ();
-   endwin     (); /* End ncurses */
+   /* Initialize the curses screen */
+   initscr           ();
+   
+   /* Disable line buffering       */
+   cbreak            ();
+   
+   /* Disable key press echo       */
+   noecho            ();
+   
+   /* Make the cursor invisible    */
+   curs_set          (0);
+   
+   /* Enable terminal colors       */
+   start_color       ();
+   
+   /* Create the course menu       */
+   create_course_menu();
+   
+   /* end the curses screen        */
+   endwin            ();
 
+   /* Terminate the program        */
    return 0;
 }

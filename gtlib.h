@@ -25,72 +25,72 @@
 #define false 0
 
 /******************************************************************************/
-/* Program types                                                              */
+/*                              Program Structs                               */
 /******************************************************************************/
-/* A course */
+/* A course                                                                   */
 typedef struct
 {
-   int  id;
-   char course_name[31];
-   char file_name[60];
-   char instructor[21];
-   char course_number[11];
+   int  id;                /* Course's ID number                              */
+   char course_name[31],   /* Course's name                                   */
+        file_name[60],     /* Name of the course's save file                  */
+        instructor[21],    /* Name of the course's instructor                 */
+        course_number[11]; /* Course's course number                          */
 }
 course;
 
-/* A date in MM/DD format */
+/* A date in MM/DD format                                                     */
 typedef struct
 {
-   int month;
-   int day;
+   int month; /* Month in numbered date format                                */
+   int day;   /* day in numbered date format                                  */
 }
 date;
 
-/* An assignment */
+/* An assignment                                                              */
 typedef struct
 {
-   int   id;
-   date  completion_date;
-   char  name[31];
-   float earned_points;
-   float total_points;
-   int   completed;
+   int   id;              /* Assignment's ID number                           */
+   date  completion_date; /* Date that the assignment is due                  */
+   char  name[31];        /* Assignment's name                                */
+   float earned_points;   /* Points that were earned                          */
+   float total_points;    /* Points that are possible to earn                 */
+   int   completed;       /* Assignment completion status (0 = No, 1 = Yes)   */
 }
 assignment;
 
-/* Pointer to a comparison function */
+/* Pointer to a comparison function                                           */
 typedef int (*compare_function)(assignment*, assignment*);
 
 /******************************************************************************/
-/* Helper functions                                                           */
+/*                              Helper functions                              */
 /******************************************************************************/
 assignment create_assignment( int id,      int month,          int day,
                              char *name, float earned_points,float total_points);
-   /* Create an assignment */
+   /* Create an assignment                                                    */
 char       *trim_spaces     (char *p_name);
-   /* Trim leading and trailing spaces from a string */
+   /* Trim leading and trailing spaces from a string                          */
 char       *replace_spaces  (char *str,   char sub);
-   /* Replace spaces with secified character */
+   /* Replace spaces with secified character                                  */
 
 /******************************************************************************/
-/* Input functions                                                            */
+/*                              Input functions                               */
 /******************************************************************************/
-void get_user_option( char *in);
-   /* Get char user option */
-int  get_int        (  int *in);
-   /* Get int from user */
-int  get_float      (float *in);
-   /* Get float from user */
-char *get_string    ( char *in, int max_len);
-   /* Get string from user */
-char *get_user_string(int string_length, int y_cord, int x_cord);
-   /* Get a string of a specific size */
+void get_user_option ( char *in);
+   /* Get character user option                                               */
+int  get_int         (  int *in);
+   /* Get an integer from the user                                            */
+int  get_float       (float *in);
+   /* Get a floating point number from the user                               */
+char *get_string     ( char *in, int max_len);
+   /* Get a string of characters from the user                                */
+char *get_user_string(  int string_length, int y_cord, int x_cord);
+   /* Get a string of a specific size from the user                           */
 
 /******************************************************************************/
 /* Data retrieval and display                                                 */
 /******************************************************************************/
 assignment get_assignment     ();
-   /* Get assignment from user */
+   /* Get an assignment from the user                                         */
 void       display_assignments(assignment *p_assignments, int number_elements,
                                                           int reassign_ids);
    /* Display a table of the assignemnts */
