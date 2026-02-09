@@ -131,7 +131,9 @@ int set_target_grade()
    return success_flag;
 }
 
-/* Get the user's target grade percentage                                     */
+/******************************************************************************/
+/*                   Get the user's target grade percentage                   */
+/******************************************************************************/
 float get_target_grade()
 {
    float target_grade;     /* The user's target grade                         */
@@ -143,27 +145,29 @@ float get_target_grade()
    return target_grade;
 }
 
-/* Calculate the number of points needed to achieve the target grade          */
+/*********************************************************************************/
+/*       Calculate the number of points needed to achieve the target grade       */
+/*********************************************************************************/
 void calculate_points_needed(const char *p_assignments_filename)
 {
-   int   input_valid;
-   char  menu_selection;    /* Any of the user's menu selections              */
-   int   asgmt_id;          /* ID of the assignment in question               */
-   float asgmt_point_value; /* Number of points the assigment is worth        */
-   float points_remaining;  /* Number of points remaining in the course       */
-   float points_needed;     /* Number of points needed for the target grade   */
-   float current_total;     /* Number of points achieved in the course so far */
-   float current_possible;  /* Number of possible points in the course so far */
+   int   input_valid;       /* User input validation flag                        */
+   char  menu_selection;    /* Any of the user's menu selections                 */       
+   int   asgmt_id;          /* ID of the assignment in question                  */
+   float asgmt_point_value; /* Number of points the assigment is worth           */
+   float points_remaining;  /* Number of points remaining in the course          */
+   float points_needed;     /* Number of points needed for the target grade      */
+   float current_total;     /* Number of points achieved in the course so far    */
+   float current_possible;  /* Number of possible points in the course so far    */
 
    assignment target_assignment;
    assignment *p_assignments = get_file_assignments(p_assignments_filename); 
-                            /* Points to the list of assignments              */
+                            /* Points to the list of assignments                 */
    int        number_asgmts  = count_assignments(p_assignments_filename);
-                            /* Number of saved assignments                    */
+                            /* Number of saved assignments                       */
    float      target_grade   = get_target_grade() / 100.0f;
-                            /* Student's grade goal as a decimal              */
+                            /* Student's grade goal as a decimal                 */
 
-   /* Calculate the number of points possible and points achieved so far      */
+   /* Calculate the number of points possible and points achieved so far         */
    current_total    = get_all_points_received(p_assignments, number_asgmts);
    current_possible = get_all_points_possible(p_assignments, number_asgmts);
 
@@ -178,8 +182,8 @@ void calculate_points_needed(const char *p_assignments_filename)
       switch (menu_selection)
       {
       case 'A':
-         /* Calculate the points needed for one assignment                       */
-         /* Loop until the user gives a valid answer                             */
+         /* Calculate the points needed for one assignment;                      */
+         /*    Loop until the user gives a valid answer                          */
          do
          {
             printf("\nHave you already saved the assignment? (Y/N): ");
@@ -240,7 +244,7 @@ void calculate_points_needed(const char *p_assignments_filename)
          while (strchr("YN", menu_selection) == NULL);
    
          /* Calculate and print the number of points needed for this             */
-         /* assignment to achieve the target grade                               */
+         /*    assignment to achieve the target grade                            */
          points_needed = (target_grade * (current_possible + asgmt_point_value))
                                                                   - current_total;
          printf("\nIn order to maintain your target grade of %.2f, you will need", 
@@ -264,7 +268,7 @@ void calculate_points_needed(const char *p_assignments_filename)
                break;
             
             case 'N':
-               /* Manually input the remaining point in the course                */
+               /* Manually input the remaining point in the course               */
                do
                {
                   printf("Enter the number of points remaining in the course: ");
@@ -286,7 +290,7 @@ void calculate_points_needed(const char *p_assignments_filename)
          while (strchr("YN", menu_selection) == NULL);
    
          /* Calculate and return the number of points needed for the rest of     */
-         /* the semester to achieve the target grade                             */
+         /*    the semester to achieve the target grade                          */
          points_needed = (target_grade * (current_possible + points_remaining))
                                                                   - current_total;
          printf("\nIn order to maintain your target grade of %.2f, you will need", 
@@ -301,65 +305,87 @@ void calculate_points_needed(const char *p_assignments_filename)
       }
       break; /* Exit loop on valid menu option */
    }
+   return;
 }
-
+/******************************************************************************/
+/*                        Compare two assignment IDs                          */
+/******************************************************************************/
 int idcmp(assignment *p_assignment1, assignment *p_assignment2)
 {
-   /* Compare id */
    return p_assignment1->id - p_assignment2->id;
 }
 
+/******************************************************************************/
+/*                       Compare two assignment names                         */
+/******************************************************************************/
 int namecmp(assignment *p_assignment1, assignment *p_assignment2)
 {
-   /* Compare name */
    return strcmp(p_assignment1->name, p_assignment2->name);
 }
 
+/******************************************************************************/
+/*                        Compare two assignment dates                        */
+/******************************************************************************/
 int datecmp(assignment *p_assignment1, assignment *p_assignment2)
 {
-   int result; /* Store compare result */
+   int result; /* Store compare result                                        */
 
-   /* Compare month first and if zero then compare day */
+   /* Compare month first and if zero then compare day                        */
    return (result = p_assignment1->completion_date.month - p_assignment2->completion_date.month) != 0 ? 
            result : p_assignment1->completion_date.day   - p_assignment2->completion_date.day;
 }
 
+/******************************************************************************/
+/*                   Compare two assignment earned points                     */
+/******************************************************************************/
 int gradecmp(assignment *p_assignment1, assignment *p_assignment2)
 {
-   /* Compare grade */
    return p_assignment1->earned_points - p_assignment2->earned_points;
 }
 
+/******************************************************************************/
+/*                 Compare two assignment total point values                  */
+/******************************************************************************/
 int pointvaluecmp(assignment *p_assignment1, assignment *p_assignment2)
 {
-   /* Compare point value */
    return p_assignment1->total_points - p_assignment2->total_points;
 }
 
+/******************************************************************************/
+/*                  Compare two assignment grade percentages                  */
+/******************************************************************************/
 int gradepcmp(assignment *p_assignment1, assignment *p_assignment2)
 {
-   float grade1 = p_assignment1->earned_points / p_assignment1->total_points; /* Grade percent for first assignment */
-   float grade2 = p_assignment2->earned_points / p_assignment2->total_points; /* Grade percent for second assignment */
+   float grade1 = p_assignment1->earned_points / p_assignment1->total_points; 
+      /* Grade percent for first assignment */
+   float grade2 = p_assignment2->earned_points / p_assignment2->total_points; 
+      /* Grade percent for second assignment */
 
-   /* Compare grade percent */
    return grade1 < grade2 ? -1 : grade1 > grade2 ? 1 : 0;
 }
 
+/******************************************************************************/
+/*                          Compare two course names                          */
+/******************************************************************************/
 int coursenamecmp(const void *course1, const void *course2)
 {
    return strcmp(((course*)course1)->course_name, ((course*)course2)->course_name);
 }
 
+/******************************************************************************/
+/*                    Calculate current grade for a course                    */
+/******************************************************************************/
 float calculate_current_grade(const char *p_assignments_filename, int print_output)
 {
-   int        number_assignments;
-   assignment *assignment_array;
-   float      total_earned = 0.0f;
-   float      total_possible = 0.0f;
-   float      percentage;
+   int        number_assignments;    /* Total assignments in a course         */
+   assignment *assignment_array;     /* Points to an array of assignments     */
+   float      total_earned   = 0.0f; /* Total points earned in a course       */
+   float      total_possible = 0.0f; /* Total possible points in a course     */
+   float      percentage;            /* Course grade as a percentage          */
 
    number_assignments = count_assignments(p_assignments_filename);
-
+   
+   /* Check if there are no assignments in the course                         */
    if (number_assignments == 0)
    {
       if (print_output)
@@ -369,6 +395,7 @@ float calculate_current_grade(const char *p_assignments_filename, int print_outp
       return 0;
    }
 
+   /* Load assignments from a file into an array                              */
    assignment_array = get_file_assignments(p_assignments_filename);
    if (assignment_array == NULL)
    {
@@ -379,7 +406,7 @@ float calculate_current_grade(const char *p_assignments_filename, int print_outp
       return 0;
    }
 
-   /* Sum all earned and total points */
+   /* Sum all earned and total points                                         */
    for (int i = 0; i < number_assignments; i++)
    {
       total_earned  += assignment_array[i].earned_points;
@@ -398,12 +425,11 @@ float calculate_current_grade(const char *p_assignments_filename, int print_outp
       return 0;
    }
 
-   /* Calculate percentage */
+   /* Calculate course grade percentage                                        */
    percentage = (total_earned / total_possible) * 100.0f;
 
    if (print_output)
    {
-      /* Display results */
       printf("\n Total Earned Points : %.2f", total_earned);
       printf("\n Total Possible Points : %.2f", total_possible);
       printf("\n Current Grade : %.2f \n\n", percentage);
@@ -415,7 +441,9 @@ float calculate_current_grade(const char *p_assignments_filename, int print_outp
    return percentage;
 }
 
-// Helper function to free the allocated memory
+/******************************************************************************/
+/*                   Free the allocated memeory of a string                   */
+/******************************************************************************/
 void free_strings(char **strings, int number_strings)
 {
    if (free_strings == NULL) return;
