@@ -7,43 +7,46 @@
 #include <ncursesw/curses.h>
 #include "gtlib.h"
 
-/* Remove leading and trailing spaces from a string. */
-/* Returns the pointer passed in. */
+/**********************************************************************/
+/*          Remove leading and trailing spaces from a string.         */
+/**********************************************************************/
 char *trim_spaces(char *p_name) {
    char *start = p_name;
    char *end;
 
-   /* Skip leading spaces */
+   /* Skip leading spaces                                             */
    while (isspace((unsigned char)*start))
    {
       start++;
    }
 
-   /* If all characters are spaces, make it an empty string */
+   /* If all characters are spaces, make it an empty string           */
    if (*start == '\0') 
    {
       *p_name = '\0';
    }
    else
    {
-      /* Find the end of the string */
+      /* Find the end of the string                                   */
       end = start + strlen(start) - 1;
       while (end > start && isspace((unsigned char)*end))
       {
          end--;
       }
    
-      /* Create a new null terminator */
+      /* Create a new null terminator                                 */
       *(end + 1) = '\0';
    
-      /* Move nonspaces to the beginning of the string */
+      /* Move nonspaces to the beginning of the string                */
       memmove(p_name, start, end - start + 2);
    }
 
    return p_name;
 }
 
-/* Replace spaces with secified character. Returns the passed in string. */
+/**********************************************************************/
+/*              Replace spaces with a specified character             */
+/**********************************************************************/
 char *replace_spaces(char *str, char sub)
 {
    char *c;
@@ -53,17 +56,20 @@ char *replace_spaces(char *str, char sub)
 
    return str;
 }
-
-/* Get char user option */
+/**********************************************************************/
+/*                      Get character user option                     */
+/**********************************************************************/
 void get_user_option(char *in)
 {
-   char buffer[10]; /* Input buffer */
+   char buffer[10]; /* Input buffer                                   */
 
    sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", in);
    *in = toupper(*in);
 }
 
-/* Get int from user. Returns whether an int was successfully read. */
+/**********************************************************************/
+/*  Get int from user. Returns whether an int was successfully read   */
+/**********************************************************************/
 int get_int(int *in)
 {
    char buffer[20]; /* Input buffer */
@@ -71,30 +77,36 @@ int get_int(int *in)
    return sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", in);
 }
 
-/* Get float from user. Returns whether a float was successfully read. */
+/**********************************************************************/
+/* Get float from user. Returns whether a float was successfully read */
+/**********************************************************************/
 int get_float(float *in)
 {
-   char buffer[20]; /* Input buffer */
+   char buffer[20]; /* Input buffer                                   */
 
    return sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", in);
 }
 
-/* Get string from user. Returns the passed in string. */
+/**********************************************************************/
+/*         Get string from user. Returns the passed in string         */
+/**********************************************************************/
 char *get_string(char *in, int max_len)
 {
-   char buffer[200]; /* Input buffer */
+   char buffer[200]; /* Input buffer                                  */
 
    trim_spaces(fgets(buffer, sizeof(buffer), stdin))[max_len - 1] = '\0';
    return strncpy(in, buffer, max_len - 1);
 }
 
-/* Get the user's target grade and save it into a file                        */
+/**********************************************************************/
+/*        Get the user's target grade and save it into a file         */
+/**********************************************************************/
 int set_target_grade()
 {
-   float target_grade;     /* The user's target grade                         */
-   FILE  *tgt_grade_file;  /* Points to the file storing the target grade     */
-   int   success_flag = 0; /* Tells if the target grade was saved successfully*/
-   int   input_valid;
+   float target_grade;     /* The user's target grade                 */
+   FILE  *tgt_grade_file;  /* Points to target grade file             */
+   int   success_flag = 0; /* Tells if the grade was saved or not     */
+   int   input_valid;      /* Target grade input from the user        */
 
    printf("\n\n");
    do
