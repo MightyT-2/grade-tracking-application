@@ -452,4 +452,5 @@ void free_strings(char **strings, int number_strings)
       free(strings[i]);
    }
    free(strings);
+   return;
 }
