@@ -246,4 +246,33 @@ void       swap      (      assignment *p_assignment1, assignment *p_assignment2
 int        compare   (      assignment *p_assignment1, assignment *p_assignment2,
                       compare_function *p_compars,            int cmplen);
    /* Compare two assignments */
+
+/***************************************************************/
+/*                        TUI Functions                        */
+/***************************************************************/
+
+date curses_get_date(WINDOW *wind, int ycord, int xcord, char *prompt);
+   /* Get a date from the user */
+void curses_edit_date(WINDOW *wind, int ycord, int xcord, char *prompt, date *edit_date);
+   /* Get a date from the user */
+char *curses_get_string(WINDOW *wind, int ycord, int xcord, const char *prompt, int string_len);
+   /* Get a string from the user */
+void curses_edit_string(WINDOW *wind, int ycord, int xcord, const char *prompt, int string_len, char *edit_string);
+   /* Allow the user to edit a string */
+int curses_get_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int max_int, bool allow_zero);
+   /* Get an integer from the user */ //32,767
+void curses_edit_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int max_int, int *edit_int, bool allow_zero);
+   /* Get an integer from the user */ //32,767
+float curses_get_float(WINDOW *wind, int ycord, int xcord, const char *prompt, float max_float, int max_decimal);
+   /* Get a float from the user */
+void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, float max_float, int max_decimal, float *edit_float);
+   /* Get a float from the user */
+assignment curses_create_assignment(WINDOW *wind);
+   /* Gets the specifications for a new assignment from the user */
+void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment);
+   /* Edits the specifications for an assignment from the user */
+course curses_create_course();
+   /* Gets the specifications for a new course from the user */
+void curses_edit_course();
+   /* Edits the specifications for a course from the user*/
 #endif
