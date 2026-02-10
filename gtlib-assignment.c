@@ -7,9 +7,13 @@
 #include <ncursesw/curses.h>
 #include "gtlib.h"
 
-assignment create_assignment(int id, int month, int day, char *name, float earned_points, float total_points)
+/******************************************************************************/
+/*                             Create an assignment                           */
+/******************************************************************************/
+assignment create_assignment(int id, int month, int day, char *name, float earned_points, 
+                                                                     float total_points)
 {
-   assignment assignment;
+   assignment assignment; /* The newly created assignment                     */
 
    assignment.id                    = id;
    assignment.completion_date.month = month;
@@ -21,24 +25,28 @@ assignment create_assignment(int id, int month, int day, char *name, float earne
    return assignment;
 }
 
+/******************************************************************************/
+/*                       Get an assignment from the user                      */
+/******************************************************************************/
 assignment get_assignment()
 {
-   assignment assignment;  /* Local assignment variable  */
-   int        max_day,     /* Max days in selected month */
-              input_valid; /* Verify user input */
+   assignment assignment;  /* Local assignment variable                       */
+   int        max_day,     /* Max days in selected month                      */
+              input_valid; /* Verify user input                               */
 
-   /* Prompt the user for the assignment name */
+   /* Prompt the user for the assignment name                                 */
    printf("\nPlease enter the following information:\n");
    printf("    Assignment Name: ");
    get_string(assignment.name, sizeof(assignment.name));
 
-   /* Prompt and receive the completion month number */
+   /* Prompt and receive the completion month number                          */
    do
    {
       printf("    Month of Completion Date (number, not name): ");
       if ((input_valid = get_int(&assignment.completion_date.month)))
       {
-         if (!(input_valid = assignment.completion_date.month > 0 && assignment.completion_date.month <= 12))
+         if (!(input_valid = assignment.completion_date.month >  0 && 
+                             assignment.completion_date.month <= 12))
             printf("    Invalid month: Expected between 1 and 12.\n");
       }
       else
@@ -46,14 +54,16 @@ assignment get_assignment()
    }
    while (!input_valid);
 
-   /* Prompt and receive the completion day number */
-   max_day = assignment.completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", assignment.completion_date.month) != NULL ? 30 : 31;
+   /* Prompt and receive the completion day number                            */
+   max_day = assignment.completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", 
+      assignment.completion_date.month) != NULL ? 30 : 31;
    do
    {
       printf("    Day of Completion Date: ");
       if ((input_valid = get_int(&assignment.completion_date.day)))
       {
-         if (!(input_valid = assignment.completion_date.day > 0 && assignment.completion_date.day <= max_day))
+         if (!(input_valid = assignment.completion_date.day  > 0 && 
+                             assignment.completion_date.day <= max_day))
             printf("    Invalid day: Expected between 1 and %d.\n", max_day);
       }
       else
@@ -61,7 +71,7 @@ assignment get_assignment()
    }
    while (!input_valid);
 
-   /* Prompt and receive the assignment value in points */
+   /* Prompt and receive the assignment value in points                       */
    do
    {
       printf("    Total Points of the Assignment: ");
@@ -75,7 +85,7 @@ assignment get_assignment()
    }
    while (!input_valid);
 
-   /* Prompt and receive the points earned on the assignment */
+   /* Prompt and receive the points earned on the assignment                  */
    do
    {
       printf("    Points Earned on the Assignment (negative if uncompleted): ");
@@ -84,23 +94,26 @@ assignment get_assignment()
    }
    while (!input_valid);
 
-   /* Mark whether the assignment was completed */
+   /* Mark whether the assignment was completed                               */
    assignment.completed = assignment.earned_points >= 0;
    if (!assignment.completed)
       assignment.earned_points = 0.0f;
 
-   /* Return the assignment to the calling function */
+   /* Return the assignment to the calling function                           */
    return assignment;
 }
 
+/******************************************************************************/
+/*                      Display all assignments in a list                     */
+/******************************************************************************/
 void display_assignments(assignment *p_assignments, int number_elements, int reassign_ids)
 {
-   assignment *p_assignment;  /* Assignment being printed            */
-   char       *completed;     /* String indicating completion status */
-   char       date_str[10];   /* Date in string form                 */
-   char       *current_color; /* Current color based on grade        */
-   int        current_id = 1; /* Id for each assignment line         */
-   float      current_grade;  /* Percent grade for assignment        */
+   assignment *p_assignment;  /* Assignment being printed                     */
+   char       *completed;     /* String indicating completion status          */
+   char       date_str[10];   /* Date in string form                          */
+   char       *current_color; /* Current color based on grade                 */
+   int        current_id = 1; /* Id for each assignment line                  */
+   float      current_grade;  /* Percent grade for assignment                 */
    
    printf("\n+----+-------+--------------------------------+-------------------------+-----------+");
    printf("\n| ID | Date  | Name                           | Grade                   | Completed |");
@@ -108,17 +121,17 @@ void display_assignments(assignment *p_assignments, int number_elements, int rea
 
    for (p_assignment = p_assignments; p_assignment - p_assignments < number_elements; p_assignment++)
    {
-      /* Assign IDs before displaying */
+      /* Assign IDs before displaying                                         */
       if (reassign_ids)
          p_assignment->id = current_id++;
 
-      /* Display yes or no based on completed flag */
+      /* Display yes or no based on completed flag                            */
       if (p_assignment->completed == true)
          completed = "Yes";
       else
          completed = "No";
 
-      /* Determine color of grade record */
+      /* Determine color of grade record                                      */
       if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 90.0f) /* A */
          current_color = GREEN;
       else
@@ -133,16 +146,16 @@ void display_assignments(assignment *p_assignments, int number_elements, int rea
       else
          current_color = RED;
       
-      /* Create date string */
+      /* Create date string                                                   */
       snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.month, p_assignment->completion_date.day);
 
-      /* Avoid dividing by zero */
+      /* Avoid dividing by zero                                               */
       if (p_assignment->total_points <= 0.0f)
          current_grade = 0.0f;
       else 
          current_grade = (p_assignment->earned_points / p_assignment->total_points) * 100.0f;
 
-      /* Print the assignment rows */
+      /* Print the assignment rows                                            */
       printf("\n| %s%2d%s | %s%5s%s | %s%-30s%s | %s%6.2f/%6.2f (%6.2f%%)%s | %s%-3s%s       |",
        current_color, p_assignment->id,   COLOR_RESET,  /* ID */
        current_color, date_str,           COLOR_RESET,  /* Date */
@@ -153,12 +166,16 @@ void display_assignments(assignment *p_assignments, int number_elements, int rea
    }
 
    printf("\n+----+-------+--------------------------------+-------------------------+-----------+\n\n");
+
+   return;
 }
 
-/* Manage grades for a course */
+/******************************************************************************/
+/*                         Manage grades for a course                         */
+/******************************************************************************/
 void manage_grades(const char *p_assignments_filename)
 {
-   char menu_selection; /* Menu option from user */
+   char menu_selection; /* Menu option from the user                          */
 
    do
    {
@@ -176,19 +193,19 @@ void manage_grades(const char *p_assignments_filename)
       switch (menu_selection)
       {
       case 'A':
-         /* Prompt and receive assignment name and values */
+         /* Prompt and receive assignment name and values                     */
          save_file_assignment(p_assignments_filename, get_assignment());
          printf("\nYay! It saved!");
          printf("\n\n");
          break;
 
       case 'B':
-         /* Edit an existing assignment */
+         /* Edit an existing assignment                                       */
          edit_assignments(p_assignments_filename);
          break;
 
       case 'C':
-         /* List assignments menu */
+         /* List assignments menu                                             */
          list_assignments(p_assignments_filename);
          break;
 
@@ -197,13 +214,13 @@ void manage_grades(const char *p_assignments_filename)
          break;
 
       case 'E':
-         /* Set the target grade for the course */
+         /* Set the target grade for the course                               */
          set_target_grade();
          printf("Target grade is now set to %.2f%%\n", get_target_grade());
          break;
 
       case 'F':
-         /* Determine how many points are necessary to achieve the target grade */
+         /* Determine how many points are needed to achieve the target grade  */
          calculate_points_needed(p_assignments_filename);
          break; 
 
@@ -215,22 +232,26 @@ void manage_grades(const char *p_assignments_filename)
       }
    }
    while (menu_selection != 'G');
+
+   return;
 }
 
-/* Process filtering, sorting and printing assignments */
+/**************************************************************************************/
+/*                List sorted and/or filtered assignments in a course                 */
+/**************************************************************************************/
 void list_assignments(const char *p_assignments_filename)
 {
-   char             list_selection;               /* The list option from the user */
-   compare_function compars[2];                   /* Array of compare functions */
+   char             list_selection;               /* The list option from the user    */
+   compare_function compars[2];                   /* Array of compare functions       */
    int              cmplen = 0;                   /* Length of compare function array */
    char             selected[] = {'\0', '\0'};    /* Already selected sort parameters */
-   assignment       *p_assignments;               /* Array of assignments */
-   assignment       *p_filtered_assignments;      /* Filtered array of assignments */
-   int              num_assignments;              /* Assignments in original array */
-   int              num_filtered_assignments = 0; /* Assignments in filtered array */
-   int              input_valid;
+   assignment       *p_assignments;               /* Array of assignments             */
+   assignment       *p_filtered_assignments;      /* Filtered array of assignments    */
+   int              num_assignments;              /* Assignments in original array    */
+   int              num_filtered_assignments = 0; /* Assignments in filtered array    */
+   int              input_valid;                  /* User input validation flag       */
 
-   /* Return if there are no assignments to list */
+   /* Return if there are no assignments to list                                      */
    num_assignments = count_assignments(p_assignments_filename);
    if (num_assignments < 1)
    {
@@ -251,19 +272,21 @@ void list_assignments(const char *p_assignments_filename)
       switch (list_selection)
       {
       case 'A':
-         /* Do not filter assignments */
+         /* Do not filter assignments                                                 */
          p_filtered_assignments = p_assignments;
          num_filtered_assignments = num_assignments;
          break;
       
       case 'B':
-         /* Filter assignments by status completed */
-         p_filtered_assignments = assignment_filter(p_assignments, num_assignments, 1, &num_filtered_assignments);
+         /* Filter assignments by status completed                                    */
+         p_filtered_assignments = assignment_filter(p_assignments, num_assignments, 1, 
+                                                    &num_filtered_assignments);
          break;
 
       case 'C':
-         /* Filter assingments by status incompleted */
-         p_filtered_assignments = assignment_filter(p_assignments, num_assignments, 0, &num_filtered_assignments);
+         /* Filter assingments by status incompleted                                  */
+         p_filtered_assignments = assignment_filter(p_assignments, num_assignments, 0,
+                                                    &num_filtered_assignments);
          break;
 
       default:
@@ -284,7 +307,7 @@ void list_assignments(const char *p_assignments_filename)
       printf("\n\n >> ");
       get_user_option(&list_selection);
 
-      /* Do not sort by the same parameter twice */
+      /* Do not sort by the same parameter twice                                      */
       if (strchr(selected, list_selection) != NULL)
       {
          printf("\nYou already selected this parameter.\n");
@@ -294,22 +317,22 @@ void list_assignments(const char *p_assignments_filename)
       switch (list_selection)
       {
       case 'A':
-         /* Compare by name */
+         /* Compare by name                                                           */
          compars[cmplen] = namecmp;
          break;
       
       case 'B':
-         /* Compare by date */
+         /* Compare by date                                                           */
          compars[cmplen] = datecmp;
          break;
       
       case 'C':
-         /* Compare by grade */
+         /* Compare by grade                                                          */
          compars[cmplen] = gradepcmp;
          break;
       
       case 'D':
-         /* Compare by point value */
+         /* Compare by point value                                                    */
          compars[cmplen] = pointvaluecmp;
          break;
       
@@ -323,7 +346,7 @@ void list_assignments(const char *p_assignments_filename)
       if (cmplen >= 2)
          break;
       
-      /* Prompt user to to sort for a second parameter */
+      /* Prompt user to to sort for a second parameter                                */
       do
       {
          printf("\nWould you like to add another sorting parameter? (Y/N): ");
@@ -335,15 +358,17 @@ void list_assignments(const char *p_assignments_filename)
    }
    while (list_selection != 'N');
 
-   /* Sort the array and display the assignments */
+   /* Sort the array and display the assignments                                       */
    sort(p_filtered_assignments, num_filtered_assignments, compars, cmplen);
    display_assignments(p_filtered_assignments, num_filtered_assignments, true);
 
    free(p_filtered_assignments);
+   return;
 }
 
-
-/* Edit an assignment */
+/******************************************************************************/
+/*                        Edit assignments from a list                        */
+/******************************************************************************/
 void edit_assignments(const char *p_assignments_filename)
 {
    char       menu_choice;
@@ -382,7 +407,7 @@ void edit_assignments(const char *p_assignments_filename)
    {
       editing_assignment = get_assignment_by_id(id, assignment_array, array_length);
    
-      /* Loop the assignment editing menu */
+      /* Loop the assignment editing menu                                     */
       do
       {
          printf(  "\nHow would you like to edit the assignment?");
@@ -455,7 +480,7 @@ void edit_assignments(const char *p_assignments_filename)
                   printf("Invalid number.\n");
             }
             while (!input_valid);
-            /* editing_assignment = Jonathan's getter function */
+            /* editing_assignment = Jonathan's getter function                */
             editing_assignment.earned_points = new_earned_points;
             if (!editing_assignment.completed)
                editing_assignment.completed = true;
@@ -474,7 +499,7 @@ void edit_assignments(const char *p_assignments_filename)
                   printf("    Invalid number.\n");
             }
             while (!input_valid);
-            /* editing_assignment = Jonathan's getter function */
+            /* editing_assignment = Jonathan's getter function                */
             edit_total_points(&editing_assignment, new_total_points);
             break;
          
