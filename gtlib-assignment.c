@@ -981,9 +981,8 @@ char **assignments_to_strings(assignment *p_assignments, int assignments_count, 
 
    // Allocate memory for array of string pointers
    if ((assignment_strings = (char **)malloc(assignments_count * sizeof(char *))) == NULL) {
-      perror("ERROR: OOM in assignments_to_strings");
+      perror("ERROR: Cannot allocate memory in assignments_to_strings");
       abort();
-      return NULL;
    }
 
    for (int i = 0; i < assignments_count; i++)
