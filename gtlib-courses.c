@@ -75,6 +75,7 @@ course *get_courses()
    fclose(p_course_file);
    return p_courses;
 }
+
 /******************************************************************************/
 /*       Save a list of courses to a file (overwrites pre-existing data)      */
 /******************************************************************************/
@@ -245,7 +246,6 @@ void display_courses(course *p_courses, int number_of_elements, int reassign_ids
 /******************************************************************************/
 /*                           Edit courses in a list                           */
 /******************************************************************************/
-/* Make any changes to the courses                                            */
 void edit_courses(int id)
 {
    char   continue_str,          /* User choice to continue or quit editing   */
