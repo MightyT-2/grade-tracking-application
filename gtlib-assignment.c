@@ -970,19 +970,22 @@ int compare(assignment *p_assignment1, assignment *p_assignment2, compare_functi
 /* Get an array of output strings corresponding to a assignments list */
 char **assignments_to_strings(assignment *p_assignments, int assignments_count, const char *p_filename)
 {
-   int current_assignment = 0;
-   assignment *p_assignment;
+   assignment *p_assignment; /* Pointer to current assignment being   */
+                             /* handled                               */
    char *current_color;
-   char *completed;
+   char *completed;          /* Pointer to a string saying whether    */
+                             /* the current assignment is complete    */
    float current_grade;
-   char *date_str;
+   char *date_str; // TODO: is this used before it is allocated?
+   char **assignment_strings;
 
    // Allocate memory for array of string pointers
-   char **assignment_strings = (char **)malloc(assignments_count * sizeof(char *));
-   if (assignment_strings == NULL) {
-       return NULL;
+   if ((assignment_strings = (char **)malloc(assignments_count * sizeof(char *))) == NULL) {
+      perror("ERROR: OOM in assignments_to_strings");
+      abort();
+      return NULL;
    }
-    
+
    for (int i = 0; i < assignments_count; i++)
    {
       // Allocate memory for the string
@@ -990,7 +993,7 @@ char **assignments_to_strings(assignment *p_assignments, int assignments_count, 
       if (assignment_strings[i] == NULL) {
          // Free previously allocated memory on failure
          for (int j = 0; j < i; j++) {
-             free(assignment_strings[j]);
+            free(assignment_strings[j]);
          }
          free(assignment_strings);
          return NULL;
@@ -1000,7 +1003,7 @@ char **assignments_to_strings(assignment *p_assignments, int assignments_count, 
    for (p_assignment = p_assignments; p_assignment - p_assignments < assignments_count; p_assignment++)
    {
       /* Display yes or no based on completed flag */
-      if (p_assignment->completed == true)
+      if (p_assignment->completed)
          completed = "Yes";
       else
          completed = "No";
@@ -1019,7 +1022,7 @@ char **assignments_to_strings(assignment *p_assignments, int assignments_count, 
          current_color = ORANGE;
       else
          current_color = RED;
-      
+
       /* Create date string */
       snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.month, p_assignment->completion_date.day);
 
@@ -1029,14 +1032,12 @@ char **assignments_to_strings(assignment *p_assignments, int assignments_count, 
       else 
          current_grade = (p_assignment->earned_points / p_assignment->total_points) * 100.0f;
 
-      snprintf(assignment_strings[current_assignment], 71, "%5s %-30s %6.2f/%6.2f (%6.2f%%) %-3s",
+      snprintf(assignment_strings[p_assignment - p_assignments], 71, "%5s %-30s %6.2f/%6.2f (%6.2f%%) %-3s",
                date_str,  /* Date */
                p_assignment->name,  /* Name */
                p_assignment->earned_points, p_assignment->total_points,
                   current_grade,  /* Score */
                completed);
-
-      current_assignment++;
 
       // /* Print the assignment rows */
       // printf("\n| %s%2d%s | %s%5s%s | %s%-30s%s | %s%6.2f/%6.2f (%6.2f%%)%s | %s%-3s%s       |",
