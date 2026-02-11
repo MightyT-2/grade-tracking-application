@@ -24,6 +24,8 @@
 #define true  1
 #define false 0
 
+#include <ncursesw/ncurses.h>
+
 /******************************************************************************/
 /* Program types                                                              */
 /******************************************************************************/
@@ -116,7 +118,7 @@ int        count_assignments    (const char *p_assignments_filename);
 assignment *get_file_assignments(const char *p_assignments_filename);
    /* Get a pointer to an array of assignments from the file */
 int        delete_assignment    (const char *p_assignments_filename,
-                                 const char *p_assignment_name);
+                                 int        assignment_id);
    /* Delete the assignment with the given name from the file */
 
 /******************************************************************************/
@@ -267,9 +269,9 @@ float curses_get_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
    /* Get a float from the user */
 void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, float max_float, int max_decimal, float *edit_float);
    /* Get a float from the user */
-assignment curses_create_assignment(WINDOW *wind);
+void curses_create_assignment(WINDOW *wind, char *file_name);
    /* Gets the specifications for a new assignment from the user */
-void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment);
+void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment, char *file_name);
    /* Edits the specifications for an assignment from the user */
 course curses_create_course(WINDOW *wind);
    /* Gets the specifications for a new course from the user */

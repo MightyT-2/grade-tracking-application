@@ -912,11 +912,13 @@ void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
 }
 
 /* Gets the specifications for a new assignment from the user */
-assignment curses_create_assignment(WINDOW *wind)
+void curses_create_assignment(WINDOW *wind, char *file_name)
 {
-    assignment new_assignment;       /* The generated assignment to be returned */
+    assignment new_assignment,       /* The generated assignment to be returned */
+               *assignment_list = get_file_assignments(file_name);
     int        maxx = getmaxx(wind), /* Maximum window width */
-               maxy = getmaxy(wind); /* Maximum window height */
+               maxy = getmaxy(wind), /* Maximum window height */
+               assignment_count = count_assignments(file_name);
     char debug[10];
     
     /* Prepare the window for the menu */
@@ -928,6 +930,8 @@ assignment curses_create_assignment(WINDOW *wind)
 
     /* Populate the values of the new assignment */
     new_assignment.id = curses_get_int(wind, 4, 2, "Enter the id number: ", 9999, FALSE);
+    while (get_assignment_by_id(new_assignment.id, assignment_list, assignment_count).id != -1)
+        curses_edit_int(wind, 4, 2, "Enter the id number: ", 9999, &(new_assignment.id), FALSE);
     new_assignment.completion_date = curses_get_date(wind, 6, 2, "Enter the due date: ");
     strcpy(new_assignment.name, curses_get_string(wind, 8, 2, "Enter the name: ", 31));
     new_assignment.total_points = curses_get_float(wind, 10, 2, "Enter total points for the assignment: ", 100.0f, 2);
@@ -937,53 +941,58 @@ assignment curses_create_assignment(WINDOW *wind)
     new_assignment.completed = curses_get_int(wind, 14, 2, "Is it completed (0 - no, 1 - yes): ", 1, TRUE);
     wclear(wind);
     
-    /* Return the assignment */
-    return new_assignment;
+    /* Save the assignment and exit the function */
+    free(assignment_list);
+    save_file_assignment(file_name, new_assignment);
+    return;
 }
 
-/* Edits the specifications for an assignment from the user */
-void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment)
+/* Edit a user's assignment */
+void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment, char *file_name)
 {
-    int  maxx = getmaxx(wind), /* Maximum window width */
-    maxy = getmaxy(wind), /* Maximum window height */
-    user_selection = 0,   /*  */
-    user_input;
-    char edit_id[23],
-    edit_date[34],
-    edit_name[37],
-    edit_total[30],
-    edit_earned[30],
-    edit_complete[15];
-    char debug[10] = "here\0";
+    int        maxx = getmaxx(wind), /* Maximum window width */
+               maxy = getmaxy(wind), /* Maximum window height */
+               user_selection = 0,   /*  */
+               user_input,
+               assignment_count = count_assignments(file_name),
+               original_id = edit_assignment->id;
+    char       edit_id[23],
+               edit_date[34],
+               edit_name[37],
+               edit_total[30],
+               edit_earned[30],
+               edit_complete[15];
+    assignment *assignment_list = get_file_assignments(file_name);
+    char       debug[10] = "here\0";
     
     /* Prepare the window for the menu */
     wclear(wind);
     wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
         ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
-        mvwaddstr(wind, 2, 2, "Edit Assignments");
-        mvwaddstr(wind, maxy - 2, 2, "[enter] - Select value  [q] - quit");
+    mvwaddstr(wind, 2, 2, "Edit Assignments");
+    mvwaddstr(wind, maxy - 2, 2, "[enter] - Select value  [q] - quit");
+    
+    /* Prepare option strings */
+    sprintf(edit_id, "ID Number: %4d", edit_assignment->id);
+    sprintf(edit_date, "Due Date: %02d/%02d", edit_assignment->completion_date.month, edit_assignment->completion_date.day);
+    sprintf(edit_name, "Name: %s", edit_assignment->name);
+    sprintf(edit_total, "Total Points: %-5.2f", edit_assignment->total_points);
+    sprintf(edit_earned, "Earned Points: %-5.2f", edit_assignment->earned_points);
+    sprintf(edit_complete, "Is Complete: %1d", edit_assignment->completed);
+    
+    /* Print option strings */
+    wattron  (wind, COLOR_PAIR(8));
+    mvwaddstr(wind, 4, 2, edit_id);
+    wattroff (wind, COLOR_PAIR(8));
+    mvwaddstr(wind, 6, 2, edit_date);
+    mvwaddstr(wind, 8, 2, edit_name);
+    mvwaddstr(wind, 10, 2, edit_total);
+    mvwaddstr(wind, 12, 2, edit_earned);
+    mvwaddstr(wind, 14, 2, edit_complete);
         
-        /* Prepare option strings */
-        sprintf(edit_id, "ID Number: %4d", edit_assignment->id);
-        sprintf(edit_date, "Due Date: %02d/%02d", edit_assignment->completion_date.month, edit_assignment->completion_date.day);
-        sprintf(edit_name, "Name: %s", edit_assignment->name);
-        sprintf(edit_total, "Total Points: %-5.2f", edit_assignment->total_points);
-        sprintf(edit_earned, "Earned Points: %-5.2f", edit_assignment->earned_points);
-        sprintf(edit_complete, "Is Complete: %1d", edit_assignment->completed);
-        
-        /* Print option strings */
-        wattron  (wind, COLOR_PAIR(8));
-        mvwaddstr(wind, 4, 2, edit_id);
-        wattroff (wind, COLOR_PAIR(8));
-        mvwaddstr(wind, 6, 2, edit_date);
-        mvwaddstr(wind, 8, 2, edit_name);
-        mvwaddstr(wind, 10, 2, edit_total);
-        mvwaddstr(wind, 12, 2, edit_earned);
-        mvwaddstr(wind, 14, 2, edit_complete);
-        
-        /* Handle user input */
-        while ((user_input = mvwgetch(wind, 4 + 2 * user_selection, 2)) != 279 && user_input != (int) 'q')
-        {
+    /* Handle user input */
+    while ((user_input = mvwgetch(wind, 4 + 2 * user_selection, 2)) != 279 && user_input != (int) 'q')
+    {
             
         /* Handle selection */
         if (user_input == 10)
@@ -993,6 +1002,8 @@ void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment)
             if (user_selection == 0)
             {
                 curses_edit_int(wind, 4, 2, "ID number: ", 9999, &(edit_assignment->id), FALSE);
+                while (get_assignment_by_id(edit_assignment->id, assignment_list, assignment_count).id != -1 && edit_assignment->id != original_id)
+                    curses_edit_int(wind, 4, 2, "ID number: ", 9999, &(edit_assignment->id), FALSE);
                 sprintf(edit_id, "ID Number: %4d", edit_assignment->id);
             }
             
@@ -1129,15 +1140,21 @@ void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment)
         }
     }
     
+    /* Save the edited assignment */
+    delete_assignment(file_name, original_id);
+    save_file_assignment(file_name, *edit_assignment);
+
     return;
 }
 
 /* Gets the specifications for a new course from the user */
 course curses_create_course(WINDOW *wind)
 {
-    course new_course;       /* The generated assignment to be returned */
+    course new_course,       /* The generated assignment to be returned */
+           *course_list = get_courses();
     int    maxx = getmaxx(wind), /* Maximum window width */
-           maxy = getmaxy(wind); /* Maximum window height */
+           maxy = getmaxy(wind), /* Maximum window height */
+           course_count = count_courses();
     char   debug[10];
     
 //    int  id;
@@ -1149,12 +1166,14 @@ course curses_create_course(WINDOW *wind)
     /* Prepare the window for the menu */
     wclear(wind);
     wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
-                  ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
+        ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
     mvwaddstr(wind, 2, 2, "Create New Course");
     mvwaddstr(wind, maxy - 2, 2, "[enter] - Submit Value");
-    
+        
     /* Populate the values of the new assignment */
     new_course.id = curses_get_int(wind, 4, 2, "Enter the id number: ", 9999, FALSE);
+    while (get_course_by_id(course_list, course_count, new_course.id) != NULL)
+        curses_edit_int(wind, 4, 2, "Enter the id number: ", 9999, &(new_course.id), FALSE);
     strcpy(new_course.course_name, curses_get_string(wind, 6, 2, "Enter the name: ", 31));
     sprintf(new_course.file_name, "save-files/%s-assignments.bin", new_course.course_name);
     strcpy(new_course.instructor, curses_get_string(wind, 8, 2, "Enter the instructor: ", 21));
@@ -1165,18 +1184,21 @@ course curses_create_course(WINDOW *wind)
     return new_course;
 }
 
-/* Edits the specifications for a course from the user*/
+/* Edit a user's course */
 void curses_edit_course(WINDOW *wind, course *edit_course)
 {
-    int  maxx = getmaxx(wind), /* Maximum window width */
-    maxy = getmaxy(wind), /* Maximum window height */
-    user_selection = 0,   /*  */
-    user_input;
-    char edit_id[23],
-    edit_name[37],
-    edit_instructor[38],
-    edit_course_number[30];
-    char debug[10] = "here\0";
+    int     maxx = getmaxx(wind), /* Maximum window width */
+            maxy = getmaxy(wind), /* Maximum window height */
+            user_selection = 0,   /*  */
+            user_input,
+            course_count = count_courses,
+            original_id = edit_course->id;
+    char    edit_id[23],
+            edit_name[37],
+            edit_instructor[38],
+            edit_course_number[30];
+    course *course_list = get_courses();
+    char   debug[10] = "here\0";
     
     /* Prepare the window for the menu */
     wclear(wind);
@@ -1184,7 +1206,7 @@ void curses_edit_course(WINDOW *wind, course *edit_course)
         ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
     mvwaddstr(wind, 2, 2, "Edit Course");
     mvwaddstr(wind, maxy - 2, 2, "[enter] - Select value  [q] - quit");
-    
+        
     /* Prepare option strings */
     sprintf(edit_id, "ID Number: %-4d", edit_course->id);
     sprintf(edit_name, "Name: %s", edit_course->course_name);
@@ -1212,10 +1234,12 @@ void curses_edit_course(WINDOW *wind, course *edit_course)
             if (user_selection == 0)
             {
                 curses_edit_int(wind, 4, 2, "ID number: ", 9999, &(edit_course->id), FALSE);
+                while (get_course_by_id(course_list, course_count, edit_course->id) != NULL && edit_course->id != original_id)
+                    curses_edit_int(wind, 4, 2, "ID number: ", 9999, &(edit_course->id), FALSE);
                 sprintf(edit_id, "ID Number: %-4d", edit_course->id);
             }
             
-            /* Edit due date*/
+            /* Edit course name */
             if (user_selection == 1)
             {
                 curses_edit_string(wind, 6, 2, "Name: ", 31, edit_course->course_name);
@@ -1223,18 +1247,18 @@ void curses_edit_course(WINDOW *wind, course *edit_course)
                 // sprintf(new_course.file_name, "save-files/%s-assignments.bin", new_course.course_name);
             }
             
-            /* Edit name */
+            /* Edit instructor */
             if (user_selection == 2)
             {
                 curses_edit_string(wind, 8, 2, "Instructor Name: ", 21, edit_course->instructor);
                 sprintf(edit_instructor, "Instructor Name: %s", edit_course->instructor);
             }
             
-            /* Edit total points */
+            /* Edit course number */
             if (user_selection == 3)
             {
                 curses_edit_string(wind, 10, 2, "Course Number: ", 7, edit_course->course_number);
-                sprintf(edit_instructor, "Instructor Name: %s", edit_course->course_number);
+                sprintf(edit_course_number, "Course Number: %s", edit_course->course_number);
             }
             mvwaddstr(wind, maxy - 2, 2, "[enter] - Select value  [q] - quit");
         }

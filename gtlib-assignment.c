@@ -659,7 +659,7 @@ assignment *get_file_assignments(const char *p_assignments_filename)
 
 /* Delete an assignment of a given name from the file. Returns whether the    */
 /* deletion was successful.                                                   */
-int delete_assignment(const char *p_assignments_filename, const char *p_assignment_name)
+int delete_assignment(const char *p_assignments_filename, int assignment_id)
 {
    FILE       *asgmt_file;        /* Points to assignments save file          */
    FILE       *temp_asgmt_file;   /* Temporary assignment file                */
@@ -688,7 +688,7 @@ int delete_assignment(const char *p_assignments_filename, const char *p_assignme
    /* assignments except the deleted one into the temporary file              */
    while (fread(&asgmt, sizeof(assignment), 1, asgmt_file))
    {
-      if (strcmp(asgmt.name, p_assignment_name) != 0)
+      if (asgmt.id, assignment_id)
       {
          delete_success *= fwrite(&asgmt, sizeof(assignment), 1, temp_asgmt_file);
       }
@@ -697,29 +697,31 @@ int delete_assignment(const char *p_assignments_filename, const char *p_assignme
          number_deleted += 1;
       }
    }
-   if (number_deleted == 0)
-   {
-      printf("\n\nWARNING: No assignment named %s found.", p_assignment_name);
-   }
-   if (number_deleted > 1)
-   {
-      printf("\n\nWARNING: Multiple assignments named %s deleted.", p_assignment_name);
-   }
+   // if (number_deleted == 0)
+   // {
+   //    printf("\n\nWARNING: No assignment named %d found.", assignment_id);
+   // }
+   // if (number_deleted > 1)
+   // {
+   //    printf("\n\nWARNING: Multiple assignments named %d deleted.", assignment_id);
+   // }
    fclose(asgmt_file);
    fclose(temp_asgmt_file);
 
    /* Delete the temporary file */
-   if (remove(p_assignments_filename) != 0)
-   {
-      printf("\n\nERROR: Unable to delete %s file", p_assignments_filename);
-   }
+   remove(p_assignments_filename);
+   // if (remove(p_assignments_filename) != 0)
+   // {
+   //    printf("\n\nERROR: Unable to delete %s file", p_assignments_filename);
+   // }
 
    /* Rename the temporary file */
-   if (rename(temp_file_name, p_assignments_filename))
-   {
-      printf("\n\nERROR: Unable to rename file %s.", temp_file_name);
-      printf(  "\n       Program aborting.");
-   }
+   rename(temp_file_name, p_assignments_filename);
+   // if (rename(temp_file_name, p_assignments_filename))
+   // {
+   //    printf("\n\nERROR: Unable to rename file %s.", temp_file_name);
+   //    printf(  "\n       Program aborting.");
+   // }
 
    return delete_success;
    
