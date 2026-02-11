@@ -447,5 +447,5 @@ void m_edit_course(int course_index)
 char *get_user_string(int string_length, int y_cord, int x_cord)
 {
    abort(); // FIXME
-   return;
+   return NULL;
 }
