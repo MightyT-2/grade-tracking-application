@@ -1,0 +1,42 @@
+Initialization Functions:
+
+initscr();
+cbreak();
+noecho();
+keypad(stdscr, TRUE);
+
+
+Useful Functions:
+
+wclear(WINDOW *screen)
+wrefresh(WINDOW *screen)
+mvwaddstr(WINDOW *screen, int ycord, int xcord, char *output_str)
+mvwaddch(WINDOW *screen, int ycord, int xcord, char output_ch)
+mvwgetch(WINDOW *screen, int ycord, int xcord)
+init_pair(short pair_num, short foreground, short background)
+wattron(WINDOW *screen, )
+wrefresh(WINDOW *screen)
+wrefresh(WINDOW *screen)
+
+Key Codes:
+
+tab          -- 9
+enter        -- 10
+
+Ascii values -- 32-126
+
+backspace    -- 127
+
+arrow down   -- 258
+arrow up     -- 259
+arrow left   -- 260
+arrow right  -- 261
+home         -- 262
+
+delete       -- 330
+insert       -- 331
+
+page down    -- 338
+page up      -- 339
+
+end          -- 360

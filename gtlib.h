@@ -271,8 +271,8 @@ assignment curses_create_assignment(WINDOW *wind);
    /* Gets the specifications for a new assignment from the user */
 void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment);
    /* Edits the specifications for an assignment from the user */
-course curses_create_course();
+course curses_create_course(WINDOW *wind);
    /* Gets the specifications for a new course from the user */
-void curses_edit_course();
+void curses_edit_course(WINDOW *wind, course *edit_course);
    /* Edits the specifications for a course from the user*/
 #endif
