@@ -1,0 +1,19 @@
+Meeting Notes 02-10-26
+
+Agenda Items:
+- UI design finalization - Done
+- Updated task - Done 
+- Priority reevaluation - Done
+
+Team checkup:
+- Ethan - Done
+- Hannah - Done
+- Joseph - Done
+- Tim - Done
+
+Deadlines/Progress:
+Course Menu - Feb 12
+Assignment Menu - Feb 12
+Assignment Manipulation and Grade Calculation - Feb 14
+
+Next Meeting: 02-11-26, 8:15 @ AC 222

@@ -1,0 +1,14 @@
+Meeting Notes 02-07-26
+
+Agenda:
+- Address Pipeline issues - Done
+- Address program compilation issues - Done
+- Check in on NCurses progress - Done
+- Check in on Howell-ification progress - Done
+- Check in with each team member
+    - Ethan - Done
+    - Hannah - Done
+    - Joseph - Done
+    - Tim - Done
+
+Next Meeting: Tuesday, February 10th, 7:00 pm

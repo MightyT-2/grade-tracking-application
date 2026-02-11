@@ -463,3 +463,15 @@ char **courses_to_strings(course *p_courses, int number_courses)
     
    return course_strings;
 }
+
+void m_edit_course(int course_index)
+{
+   abort(); // FIXME
+   return;
+}
+
+char *get_user_string(int string_length, int y_cord, int x_cord)
+{
+   abort(); // FIXME
+   return NULL;
+}
