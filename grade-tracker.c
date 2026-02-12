@@ -20,5 +20,6 @@ int main()
    curses_course_menu(stdscr);
    endwin     (); /* End ncurses */
 
+   /* Terminate the program        */
    return 0;
 }

@@ -7,7 +7,9 @@
 #include <ncursesw/curses.h>
 #include "gtlib.h"
 
-/* Count the courses in the save file                                         */
+/******************************************************************************/
+/*                     Count the courses in a save file                       */
+/******************************************************************************/
 int count_courses()
 {
    FILE *p_course_file;   /* Points to the courses save file                  */
@@ -37,7 +39,9 @@ int count_courses()
    return number_courses;
 }
 
-/* Get the list of courses from the file                                      */
+/******************************************************************************/
+/*                Get a list of courses from a course save file               */
+/******************************************************************************/
 course *get_courses()
 {
    FILE   *p_course_file; /* Points to the course save file                   */
@@ -72,11 +76,13 @@ course *get_courses()
    return p_courses;
 }
 
-/* Save a list of courses to the file, overwriting what was there before      */
+/******************************************************************************/
+/*       Save a list of courses to a file (overwrites pre-existing data)      */
+/******************************************************************************/
 void save_courses(course *p_course_list, int number_courses)
 {
    FILE   *p_course_file; /* Points to the course save file                   */
-   course *p_course; /* Points to every course in the list                    */
+   course *p_course;      /* Points to every course in the list               */
 
    /* Open the courses file in write mode                                     */
    p_course_file = fopen(COURSE_FILE_NAME, "wb");
@@ -99,7 +105,9 @@ void save_courses(course *p_course_list, int number_courses)
    return;
 }
 
-/* Get a pointer to the course with a given id in a list with the given id    */
+/******************************************************************************/
+/*                   Get a course from a list using its ID                    */
+/******************************************************************************/
 course *get_course_by_id(course *p_course_list, int num_courses, int target_id)
 {
    course *p_course; /* Points to each course in the course list              */
@@ -115,13 +123,16 @@ course *get_course_by_id(course *p_course_list, int num_courses, int target_id)
    return NULL;
 }
 
+/******************************************************************************/
+/*                              Create a course                               */
+/******************************************************************************/
 void create_course()
 {
-   course new_course,
-          *p_courses;
-   char   confirm_save;
-   int    course_count,
-          input_valid;
+   course new_course,   /* The newly created course                           */
+          *p_courses;   /* Points to a list of courses                        */
+   char   confirm_save; /* User choice to confirm saving the course           */
+   int    course_count, /* Counts the number of courses in the list           */
+          input_valid;  /* User input validation flag                         */
 
    printf("\n\nPlease enter the following information:");
 
@@ -134,11 +145,11 @@ void create_course()
    printf("  Course Number: ");
    get_string(new_course.course_number, sizeof(new_course.course_number));
 
-   /* Assign file name */
+   /* Assign file name                                                        */
    sprintf(new_course.file_name, "save-files/%s-assignments.bin", new_course.course_name);
    replace_spaces(new_course.file_name, '_');
 
-   /* Get save or discard choice */
+   /* Get the user choice to save or discard the course                       */
    do
    {
       printf("\nDo you want to save this course to your courses list? (Y/N): ");
@@ -149,7 +160,7 @@ void create_course()
    }
    while (!input_valid);
 
-   /* Save or discard depending on user selection */
+   /* Save or discard depending on user choice                                */
    if (confirm_save == 'Y')
    {
       p_courses    = get_courses();
@@ -167,14 +178,19 @@ void create_course()
    {
       printf("\nNew course has been discarded.");
    }
+   
+   return;
 }
 
+/******************************************************************************/
+/*                      Display the courses in a list                         */
+/******************************************************************************/
 void display_courses(course *p_courses, int number_of_elements, int reassign_ids)
 {
-   int    current_id = 1;
-   course *p_current_course;
-   char   *current_color;
-   float  course_grade;
+   int    current_id = 1;    /* Iterates through each course in the list      */
+   course *p_current_course; /* Points to the current course                  */
+   char   *current_color;    /* Grade color of the current course             */
+   float  course_grade;      /* Grade number of the current course            */
    
    qsort(p_courses, number_of_elements, sizeof(course), coursenamecmp);
 
@@ -188,7 +204,7 @@ void display_courses(course *p_courses, int number_of_elements, int reassign_ids
       {
          course_grade = calculate_current_grade(p_current_course->file_name, 0);
 
-         /* Determine color of grade record */
+         /* Determine color of grade record                                   */
          if (course_grade >= 90.0f) /* A */
             current_color = GREEN;
          else
@@ -203,11 +219,11 @@ void display_courses(course *p_courses, int number_of_elements, int reassign_ids
          else
             current_color = RED;
 
-         /* Assign IDs */
+         /* Assign IDs                                                        */
          if (reassign_ids)
             p_current_course->id = current_id++;
 
-         /* Print */
+         /* Print course data                                                 */
          printf("\n| %2d | %-30s | %-20s | %-10s | %s%-5.2f%%%s |",
             p_current_course->id,
             p_current_course->course_name,
@@ -223,20 +239,24 @@ void display_courses(course *p_courses, int number_of_elements, int reassign_ids
    {
       printf("\nThere are no courses to display.");
    }
+   
+   return;
 }
 
-/* Make any changes to the courses                                            */
+/******************************************************************************/
+/*                           Edit courses in a list                           */
+/******************************************************************************/
 void edit_courses(int id)
 {
-   char   continue_str,
-          new_course_name[31],
-          new_course_number[11],
-          new_instructor[21],
-          user_choice;    
-   course *p_courses,
-          *p_editing_course;
-   int    number_courses,
-          input_valid;
+   char   continue_str,          /* User choice to continue or quit editing   */
+          new_course_name[31],   /* Newly chosen name for a course            */
+          new_course_number[11], /* Newly chosen number for a course          */
+          new_instructor[21],    /* Newly chosen instructor for a class       */
+          user_choice;           /* User menu option flag                     */
+   course *p_courses,            /* Points to the list of courses             */
+          *p_editing_course;     /* Points to the course being edited         */
+   int    number_courses,        /* The number of courses in the list         */
+          input_valid;           /* User input validation flag                */
    
    p_courses  = get_courses();
    number_courses = count_courses();
@@ -261,7 +281,7 @@ void edit_courses(int id)
       {
          p_editing_course = get_course_by_id(p_courses, number_courses, id);
 
-         /* Loop editing courses until stop editing is selected */
+         /* Loop editing courses until stop editing is selected               */
          do
          {
             display_courses(p_editing_course, 1, false);
@@ -366,11 +386,13 @@ void edit_courses(int id)
    return;
 }
 
-/* Delete a course from a course array */
+/******************************************************************************/
+/*                    Delete a course for a list of courses                   */
+/******************************************************************************/
 void delete_course(course *p_course_list, int *p_number_courses, int target_id)
 {
-   course *p_course;        /* Points to every course in the list */
-   course *p_course_target; /* Points to the course to be deleted */
+   course *p_course;        /* Points to every course in the list             */
+   course *p_course_target; /* Points to the course to be deleted             */
 
    p_course_target = get_course_by_id(p_course_list, *p_number_courses, target_id);
 
@@ -380,6 +402,8 @@ void delete_course(course *p_course_list, int *p_number_courses, int target_id)
    }
 
    (*p_number_courses)--;
+
+   return;
 }
 
 // /* Get an array of output strings corresponding to a course list */
