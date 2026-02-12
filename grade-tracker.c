@@ -13,7 +13,7 @@ int main()
    initscr    ();
    cbreak     ();
    noecho     ();
-   curs_set   (0);
+   //curs_set   (0);
    start_color();
    keypad(stdscr, TRUE);
    init_pair(8, COLOR_BLACK, COLOR_WHITE);
