@@ -1491,7 +1491,7 @@ void curses_course_menu(WINDOW *wind)
 assignment *curses_filter_assignments(WINDOW *wind, assignment *p_assignment_list, int *p_assignment_count)
 {
     // put code for filtering assignments here. DO NOT REINVENT THE WHEEL, TRY TO USE THE PREEXISTING FUNCTIONS MENTIONED IN THE TASK'S DESCRIPTION
-    return;
+    return NULL;
 }
 
 /***********************************************************************/
@@ -1500,6 +1500,6 @@ assignment *curses_filter_assignments(WINDOW *wind, assignment *p_assignment_lis
 assignment *curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, int assignment_count)
 {
     // put code for sorting assignments here. DO NOT REINVENT THE WHEEL, TRY TO USE THE PREEXISTING FUNCTIONS MENTIONED IN THE TASK'S DESCRIPTION
-    return;
+    return NULL;
 }
 
