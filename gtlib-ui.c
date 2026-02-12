@@ -16,14 +16,12 @@ date curses_get_date(WINDOW *wind, int ycord, int xcord, char *prompt)
     /* parts: input and display. The only 3 valid forms of input (besides the enter */
     /* key at the end of input)*/
     date new_date = {0, 0};             /*  */
-    char keycode[4],                    /*  */
-         date_string[6] = "\0",         /*  */
+    char date_string[6] = "\0",         /*  */
          *cur_char = prompt;            /*  */
     int  user_input = 0,                /*  */
          digit_count = 0,               /*  */
          prompt_len = 0;                /*  */
-    bool is_day = FALSE,                /*  */
-         is_single_digit_month = FALSE, /*  */
+    bool is_single_digit_month = FALSE, /*  */
          is_single_digit_day = FALSE,   /*  */
          show_slash = FALSE;            /*  */
 
@@ -62,7 +60,7 @@ date curses_get_date(WINDOW *wind, int ycord, int xcord, char *prompt)
             else if ((is_single_digit_day && new_date.day == 0) ||  // single digit is specified, only add if day is 0
                     (!is_single_digit_day && new_date.day < 3) ||  // single digit is not specified and day is less than 3, add
                     (!is_single_digit_day && new_date.day == 3 &&  // single digit is not specified and day is 3 and
-                     (new_date.day != 2 && user_input == '0' ||  //   if month is not february, if input is 0 or
+                     ((new_date.day != 2 && user_input == '0') ||  //   if month is not february, if input is 0 or
                       (user_input == '1' && (new_date.month == 1 ||  // input is 1 and month is January or
                                              new_date.month == 3 ||  //                         March or
                                              new_date.month == 5 ||  //                         May or
@@ -180,14 +178,12 @@ void curses_edit_date(WINDOW *wind, int ycord, int xcord, char *prompt, date *ed
     /* the logic behind this is complicated. The main loop can be divided into two */
     /* parts: input and display. The only 3 valid forms of input (besides the enter */
     /* key at the end of input)*/
-    char keycode[4],                    /*  */
-         date_string[6] = "\0",         /*  */
+    char date_string[6] = "\0",         /*  */
          *cur_char = prompt;            /*  */
     int  user_input = 0,                /*  */
          digit_count = 0,               /*  */
          prompt_len = 0;                /*  */
-    bool is_day = FALSE,                /*  */
-         is_single_digit_month = FALSE, /*  */
+    bool is_single_digit_month = FALSE, /*  */
          is_single_digit_day = FALSE,   /*  */
          show_slash = FALSE;            /*  */
 
@@ -484,7 +480,6 @@ int curses_get_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int m
          user_input = 0,             /* Holds user's last key press                              */
          prompt_len = 0,             /* Tracks length of the input prompt                        */
          input_len = 0;              /* Length of the number being entered                       */
-    char debug[11];
 
     // sprintf(debug, "%10d", someint);
     // mvwaddstr(wind, 11, 15, debug);
@@ -548,7 +543,6 @@ void curses_edit_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int
     int  user_input = 0,             /* Holds user's last key press                              */
          prompt_len = 0,             /* Tracks length of the input prompt                        */
          input_len = 0;              /* Length of the number being entered                       */
-    char debug[11];
 
     /* Set the cursor to the correct spot */
     input_len = (int) log10((double) *edit_int) + 1;
@@ -622,10 +616,8 @@ float curses_get_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
           manipulate;
     int   user_input = 0,             /* Holds user's last key press                              */
           prompt_len = 0,             /* Tracks length of the input prompt                        */
-          input_len = 0,              /* Length of the number being entered                       */
-          digit_count;
+          input_len = 0;              /* Length of the number being entered                       */
     bool  has_decimal = FALSE;
-    char  debug[11];
 
     /* Prepare the output format string */
     sprintf(out_format, "%%%d.%df", (int) log10((double) max_float) + 1, max_decimal);
@@ -760,10 +752,8 @@ void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
           manipulate;
     int   user_input = 0,             /* Holds user's last key press                              */
           prompt_len = 0,             /* Tracks length of the input prompt                        */
-          input_len = 0,              /* Length of the number being entered                       */
-          digit_count;
+          input_len = 0;              /* Length of the number being entered                       */
     bool  has_decimal = FALSE;
-    char  debug[11];
     
     /* Prepare the output format string */
     sprintf(out_format, "%%%d.%df", (int) log10((double) max_float) + 1, max_decimal);
@@ -917,10 +907,8 @@ void curses_create_assignment(WINDOW *wind, char *file_name)
 {
     assignment new_assignment,       /* The generated assignment to be returned */
                *assignment_list = get_file_assignments(file_name);
-    int        maxx = getmaxx(wind), /* Maximum window width */
-               maxy = getmaxy(wind), /* Maximum window height */
+    int        maxy = getmaxy(wind), /* Maximum window height */
                assignment_count = count_assignments(file_name);
-    char debug[10];
     
     /* Prepare the window for the menu */
     wclear(wind);
@@ -951,8 +939,7 @@ void curses_create_assignment(WINDOW *wind, char *file_name)
 /* Edit a user's assignment */
 void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment, char *file_name)
 {
-    int        maxx = getmaxx(wind), /* Maximum window width */
-               maxy = getmaxy(wind), /* Maximum window height */
+    int        maxy = getmaxy(wind), /* Maximum window height */
                user_selection = 0,   /*  */
                user_input,
                assignment_count = count_assignments(file_name),
@@ -964,7 +951,6 @@ void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment, char *fil
                edit_earned[30],
                edit_complete[15];
     assignment *assignment_list = get_file_assignments(file_name);
-    char       debug[10] = "here\0";
     
     /* Prepare the window for the menu */
     wclear(wind);
@@ -1153,10 +1139,8 @@ course curses_create_course(WINDOW *wind)
 {
     course new_course,       /* The generated assignment to be returned */
            *course_list = get_courses();
-    int    maxx = getmaxx(wind), /* Maximum window width */
-           maxy = getmaxy(wind), /* Maximum window height */
+    int    maxy = getmaxy(wind), /* Maximum window height */
            course_count = count_courses();
-    char   debug[10];
     
 //    int  id;
 //    char course_name[31];
@@ -1188,8 +1172,7 @@ course curses_create_course(WINDOW *wind)
 /* Edit a user's course */
 void curses_edit_course(WINDOW *wind, course *edit_course)
 {
-    int     maxx = getmaxx(wind), /* Maximum window width */
-            maxy = getmaxy(wind), /* Maximum window height */
+    int     maxy = getmaxy(wind), /* Maximum window height */
             user_selection = 0,   /*  */
             user_input,
             course_count = count_courses(),
@@ -1199,7 +1182,6 @@ void curses_edit_course(WINDOW *wind, course *edit_course)
             edit_instructor[38],
             edit_course_number[30];
     course *course_list = get_courses();
-    char   debug[10] = "here\0";
     
     /* Prepare the window for the menu */
     wclear(wind);
@@ -1346,13 +1328,11 @@ void curses_course_menu(WINDOW *wind)
     int        user_input = 0,
                course_count = count_courses(),
                maxy = getmaxy(wind),
-               maxx = getmaxx(wind),
-               scroll_offset = 0,
-               assignment_count;
-    char       course_line[100],
-               debug[10],
-               original_name[60];
-    assignment *p_temp_assignment_list;
+               scroll_offset = 0;
+               // assignment_count; // To be implemented in edit when the file name changes
+    char       course_line[100];
+               // original_name[60]; // To be implemented in edit when the file name changes
+    // assignment *p_temp_assignment_list; // To be implemented in edit when the file name changes
 
 
     /* Prepare the screen */
@@ -1407,9 +1387,6 @@ void curses_course_menu(WINDOW *wind)
                 p_course_tracer_1 = p_course_list;
                 while (p_course_tracer_1 - p_course_list < course_count)
                 {
-                    sprintf(debug, "%d", p_course_tracer_1 - p_course_list);
-                    mvwaddstr(wind, 10, 10, debug);
-                    wrefresh(wind);
                     *p_course_tracer_2 = *p_course_tracer_1;
                     p_course_tracer_1++;
                     p_course_tracer_2++;
@@ -1428,6 +1405,7 @@ void curses_course_menu(WINDOW *wind)
         if (user_input == 10)
         {
             curses_assignment_menu(wind, p_current_course->file_name);
+            wclear(wind);
         }
 
         /* Edit course*/
@@ -1526,16 +1504,13 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
 {
     assignment *p_assignment_list = get_file_assignments(file_name),
                *p_assignment_tracer_1,
-               *p_assignment_tracer_2,
-               *p_current_assignment = p_assignment_list,
-               *p_temp_assignment_list;
+               *p_current_assignment = p_assignment_list;
     int        user_input = 0,
                assignment_count = count_assignments(file_name),
                maxy = getmaxy(wind),
-               maxx = getmaxx(wind),
+               // maxx = getmaxx(wind),
                scroll_offset = 0;
-    char       assignment_line[100],
-               debug[10];
+    char       assignment_line[100];
 
 
     /* Prepare the screen */
