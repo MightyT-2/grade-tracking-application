@@ -666,7 +666,7 @@ assignment *get_file_assignments(const char *p_assignments_filename)
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the assignment list.");
-      printf(  "         Program is aborting.");
+      printf(    "       Program is aborting.");
       exit  (EXIT_FAILURE);
    }
 
@@ -870,7 +870,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the assignment filter.");
-      printf(  "         Program is aborting.");
+      printf(    "       Program is aborting.");
       exit  (EXIT_FAILURE);
    }
    
@@ -890,7 +890,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the filtered assignments.");
-      printf(  "         Program is aborting.");
+      printf(    "       Program is aborting.");
       exit  (EXIT_FAILURE);
    }
    
