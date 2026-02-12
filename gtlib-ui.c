@@ -88,7 +88,7 @@ date curses_get_date(WINDOW *wind, int ycord, int xcord, char *prompt)
         }
 
         /* User hits backspace */
-        if (user_input == 127)
+        if (user_input == 127 || user_input == KEY_BACKSPACE || user_input == 8)
         {
 
             /* Remove from day */
@@ -294,7 +294,7 @@ void curses_edit_date(WINDOW *wind, int ycord, int xcord, char *prompt, date *ed
         }
 
         /* User hits backspace */
-        if (user_input == 127)
+        if (user_input == 127 || user_input == KEY_BACKSPACE || user_input == 8)
         {
 
             /* Remove from day */
@@ -419,7 +419,7 @@ char *curses_get_string(WINDOW *wind, int ycord, int xcord, const char *prompt, 
         }
 
         /* Handle backspace */
-        if (user_input == 127 && (int)(cur_char - new_string) > 0)
+        if ((user_input == 127  || user_input == KEY_BACKSPACE || user_input == 8) && (int)(cur_char - new_string) > 0)
         {
             mvwaddch(wind, ycord, xcord + prompt_len + (int)(cur_char - new_string) - 1, ' ');
             *--cur_char = '\0';
@@ -463,7 +463,7 @@ void curses_edit_string(WINDOW *wind, int ycord, int xcord, const char *prompt, 
             *cur_char = (char)user_input;
             *++cur_char = '\0';
         }
-        if (user_input == 127 && (int)(cur_char - edit_string) > 0)
+        if ((user_input == 127 || user_input == KEY_BACKSPACE || user_input == 8) && (int)(cur_char - edit_string) > 0)
         {
             mvwaddch(wind, ycord, xcord + prompt_len + (int)(cur_char - edit_string) - 1, ' ');
             *--cur_char = '\0';
@@ -512,7 +512,7 @@ int curses_get_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int m
         }
         
         /* Handle backspace */
-        if (user_input == 127 && new_int > 0)
+        if ((user_input == 127 || user_input == KEY_BACKSPACE || user_input == 8) && new_int > 0)
         {
             new_int -= new_int % 10;
             new_int /= 10;
@@ -579,7 +579,7 @@ void curses_edit_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int
         }
         
         /* Handle backspace */
-        if (user_input == 127 && edit_int > 0)
+        if ((user_input == 127 || user_input == KEY_BACKSPACE || user_input == 8) && edit_int > 0)
         {
             *edit_int -= *edit_int % 10;
             *edit_int /= 10;
@@ -677,7 +677,7 @@ float curses_get_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
         }
         
         /* Handle backspace */
-        if (user_input == 127)
+        if (user_input == 127 || user_input == KEY_BACKSPACE || user_input == 8)
         {
             
             /* Handle numbers after the decimal*/
@@ -839,7 +839,7 @@ void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
         }
         
         /* Handle backspace */
-        if (user_input == 127)
+        if (user_input == 127 || user_input == KEY_BACKSPACE || user_input == 8)
         {
             
             /* Handle numbers after the decimal*/
@@ -1369,7 +1369,7 @@ void curses_course_menu(WINDOW *wind)
             {
                 wattron(wind, COLOR_PAIR(8));
             }
-            sprintf(course_line, "%-4d   %-6s   %-30s   %s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
+            sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
             mvwaddstr(wind, 4 + p_course_tracer_1 - p_course_list, 2, course_line);
             if (p_course_tracer_1 == p_current_course)
             {
@@ -1381,7 +1381,7 @@ void curses_course_menu(WINDOW *wind)
 
     /* Get user input */
     wrefresh(wind);
-    while ((user_input = mvwgetch(wind, 2, 2)) != 'q')
+    while ((user_input = mvwgetch(wind, 4 + (p_current_course - p_course_list) - scroll_offset, 2)) != 'q')
     {
         
         /* Create course */
@@ -1435,13 +1435,27 @@ void curses_course_menu(WINDOW *wind)
         /* Move course selector up */
         if (user_input == 259)
         {
-            if (p_current_course - p_course_list > 0) --p_current_course;
+            if (p_current_course - p_course_list > 0)
+            {
+                p_current_course--;
+                if (p_current_course - p_course_list < scroll_offset)
+                {
+                    scroll_offset--;
+                }
+            }
         }
         
         /* Move course selector down */
         if (user_input == 258)
         {
-            if (p_current_course - p_course_list < course_count - 1) ++p_current_course;
+            if (p_current_course - p_course_list < course_count - 1)
+            {
+                p_current_course++;
+                if (p_current_course - p_course_list > maxy - 9 + scroll_offset)
+                {
+                    scroll_offset++;
+                }
+            }
         }
         
         /*
@@ -1462,24 +1476,24 @@ void curses_course_menu(WINDOW *wind)
         mvwaddstr(wind, 2, 2, "Course Menu");
         mvwaddstr(wind, maxy - 2, 2, "[enter] - Select course  [q] - quit  [c] - create  [e] - edit  [d] - delete");
 
-       p_course_tracer_1 = p_course_list;
-    if (p_course_list != NULL)
-    {
-        while (p_course_tracer_1 - p_course_list < maxy - 8 && p_course_tracer_1 - p_course_list < course_count)
+        p_course_tracer_1 = p_course_list + scroll_offset;
+        if (p_course_list != NULL)
         {
-            if (p_course_tracer_1 == p_current_course)
+            while (p_course_tracer_1 - p_course_list < maxy - 8 + scroll_offset && p_course_tracer_1 - p_course_list < course_count + scroll_offset)
             {
-                wattron(wind, COLOR_PAIR(8));
+                if (p_course_tracer_1 == p_current_course)
+                {
+                    wattron(wind, COLOR_PAIR(8));
+                }
+                sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
+                mvwaddstr(wind, 4 + p_course_tracer_1 - p_course_list - scroll_offset, 2, course_line);
+                if (p_course_tracer_1 == p_current_course)
+                {
+                    wattroff(wind, COLOR_PAIR(8));
+                }
+                p_course_tracer_1++;
             }
-            sprintf(course_line, "%-4d   %-6s   %-30s   %s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
-            mvwaddstr(wind, 4 + p_course_tracer_1 - p_course_list, 2, course_line);
-            if (p_course_tracer_1 == p_current_course)
-            {
-                wattroff(wind, COLOR_PAIR(8));
-            }
-            p_course_tracer_1++;
         }
-    }
        wrefresh(wind);
     }
     return;
