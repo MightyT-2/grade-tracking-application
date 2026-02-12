@@ -25,204 +25,200 @@
 #define false 0
 
 /******************************************************************************/
-/* Program types                                                              */
+/*                              Program Structs                               */
 /******************************************************************************/
-/* A course */
+/* A course                                                                   */
 typedef struct
 {
-   int  id;
-   char course_name[31];
-   char file_name[60];
-   char instructor[21];
-   char course_number[11];
+   int  id;                /* Course's ID number                              */
+   char course_name[31],   /* Course's name                                   */
+        file_name[60],     /* Name of the course's save file                  */
+        instructor[21],    /* Name of the course's instructor                 */
+        course_number[11]; /* Course's course number                          */
 }
 course;
 
-/* A date in MM/DD format */
+/* A date in MM/DD format                                                     */
 typedef struct
 {
-   int month;
-   int day;
+   int month; /* Month in numbered date format                                */
+   int day;   /* day in numbered date format                                  */
 }
 date;
 
-/* An assignment */
+/* An assignment                                                              */
 typedef struct
 {
-   int   id;
-   date  completion_date;
-   char  name[31];
-   float earned_points;
-   float total_points;
-   int   completed;
+   int   id;              /* Assignment's ID number                           */
+   date  completion_date; /* Date that the assignment is due                  */
+   char  name[31];        /* Assignment's name                                */
+   float earned_points;   /* Points that were earned                          */
+   float total_points;    /* Points that are possible to earn                 */
+   int   completed;       /* Assignment completion status (0 = No, 1 = Yes)   */
 }
 assignment;
 
-/* Pointer to a comparison function */
+/* Pointer to a comparison function                                           */
 typedef int (*compare_function)(assignment*, assignment*);
 
 /******************************************************************************/
-/* Helper functions                                                           */
+/*                              Helper functions                              */
 /******************************************************************************/
 assignment create_assignment( int id,      int month,          int day,
                              char *name, float earned_points,float total_points);
-   /* Create an assignment */
+   /* Create an assignment                                                    */
 char       *trim_spaces     (char *p_name);
-   /* Trim leading and trailing spaces from a string */
+   /* Trim leading and trailing spaces from a string                          */
 char       *replace_spaces  (char *str,   char sub);
-   /* Replace spaces with secified character */
+   /* Replace spaces with secified character                                  */
 
 /******************************************************************************/
-/* Input functions                                                            */
+/*                              Input functions                               */
 /******************************************************************************/
-void get_user_option( char *in);
-   /* Get char user option */
-int  get_int        (  int *in);
-   /* Get int from user */
-int  get_float      (float *in);
-   /* Get float from user */
-char *get_string    ( char *in, int max_len);
-   /* Get string from user */
-char *get_user_string(int string_length, int y_cord, int x_cord);
-   /* Get a string of a specific size */
+void get_user_option ( char *in);
+   /* Get character user option                                               */
+int  get_int         (  int *in);
+   /* Get an integer from the user                                            */
+int  get_float       (float *in);
+   /* Get a floating point number from the user                               */
+char *get_string     ( char *in, int max_len);
+   /* Get a string of characters from the user                                */
+char *get_user_string(  int string_length, int y_cord, int x_cord);
+   /* Get a string of a specific size from the user                           */
 
 /******************************************************************************/
-/* Data retrieval and display                                                 */
+/*                         Data retrieval and display                         */
 /******************************************************************************/
 assignment get_assignment     ();
-   /* Get assignment from user */
+   /* Get an assignment from the user                                         */
 void       display_assignments(assignment *p_assignments, int number_elements,
                                                           int reassign_ids);
-   /* Display a table of the assignemnts */
+   /* Display a table of the assignemnts                                      */
+float calculate_current_grade(const char *assignments_file, int print_output);
+   /* Calculate the average of current grade                                  */
 
 /******************************************************************************/
-/* Menus                                                                      */
+/*                                   Menus                                    */
 /******************************************************************************/
 void manage_grades   (const char *p_assignments_filename);
-   /* Manage grades for a course */
+   /* Manage grades for a course                                              */
 void list_assignments(const char *p_assignments_filename);
-   /* Process filtering, sorting and printing assignments */
+   /* Process filtering, sorting and printing assignments                     */
 void edit_assignments(const char *p_assignments_filename);
-   /* Edit an assignment */
+   /* Edit an assignment                                                      */
 
 /******************************************************************************/
-/* Save file management functions                                             */
+/*                       Save file management functions                       */
 /******************************************************************************/
 int        save_file_assignment (const char *p_assignments_filename,
                                  assignment new_assignment);
-   /* Save a new assignment to the file */
+   /* Save a new assignment to the file                                       */
 int        count_assignments    (const char *p_assignments_filename);
-   /* Get the number of assignments saved in the file */
+   /* Get the number of assignments saved in the file                         */
 assignment *get_file_assignments(const char *p_assignments_filename);
-   /* Get a pointer to an array of assignments from the file */
+   /* Get a pointer to an array of assignments from the file                  */
 int        delete_assignment    (const char *p_assignments_filename,
                                  const char *p_assignment_name);
-   /* Delete the assignment with the given name from the file */
+   /* Delete the assignment with the given name from the file                 */
 
 /******************************************************************************/
-/* Course file management functions                                           */
+/*                      Course file management functions                      */
 /******************************************************************************/
 int    count_courses    ();
-   /* Get the number of courses in the save file */
+   /* Get the number of courses in the save file                              */
 course *get_courses     ();
-   /* Get the list of courses from the file */
+   /* Get the list of courses from the file                                   */
 void   save_courses     (course *p_courses,     int number_courses);
-   /* Save the list of courses to the file */
+   /* Save the list of courses to the file                                    */
 course *get_course_by_id(course *p_course_list, int num_courses, int id);
-   /* Get a pointer to the course of a given id in a list of courses */
+   /* Get a pointer to the course of a given id in a list of courses          */
 
 /******************************************************************************/
-/* Target grade management functions                                          */
+/*                      Target grade management functions                     */
 /******************************************************************************/
 int        set_target_grade            ();
-   /* Save the user's target class grade */
+   /* Save the user's target class grade                                      */
 float      get_target_grade            ();
-   /* Get the user's target grade percentage */
+   /* Get the user's target grade percentage                                  */
 void       calculate_points_needed     (const char *p_assignments_filename);
-   /* Calculate how many points are needed to achieve the target grade */
+   /* Calculate how many points are needed to achieve the target grade        */
 assignment get_assignment_by_id        (       int id,
                                         assignment *p_assignments, 
                                                int num_assignments);
-   /* Finds the assignment with a given ID */
+   /* Find the assignment with a given ID                                     */
 float      get_all_points_received     (assignment *p_assignments,
                                                int num_assignments);
-   /* Get the total number of points received so far in the class */
+   /* Get the total number of points received so far in the class             */
 float      get_all_points_possible     (assignment *p_assignments,
                                                int num_assignments);
-   /* Get the total number of points possible so far in the class */
+   /* Get the total number of points possible so far in the class             */
 float      calculate_uncompleted_points(assignment *p_assignments,
                                                int num_assignments);
-   /* Get the number of points available in uncompleted assignments */
+   /* Get the number of points available in uncompleted assignments           */
 
 /******************************************************************************/
-/* Assignment editing functions                                               */
+/*                        Assignment editing functions                        */
 /******************************************************************************/
 void edit_name           (assignment *p_edit_assignment,
                           const char *new_name);
-   /* Edit assignment name */
+   /* Edit an assignment's name                                               */
 void edit_completion_date(assignment *p_edit_assignment,
                                 date new_date);
-   /* Edit assignment completion date */
+   /* Edit an assignment's completion date                                    */
 void edit_earned_points  (assignment *p_edit_assignment,
                                float new_earned_points);
-   /* Edit assignment earned points */
+   /* Edit an assignment's earned points                                      */
 void edit_total_points   (assignment *p_edit_assignment,
                                float new_total_points);
-   /* Edit assignment total points */
+   /* Edit an assignment's total points                                       */
 void delete_assignments  (assignment *p_edit_assignment,
                                  int length);
-   /* Delete assignments in array */
+   /* Delete an assignment in an array                                        */
 
 /******************************************************************************/
-/* Data manipulation functions                                                */
+/*                         Data manipulation functions                        */
 /******************************************************************************/
 assignment *assignment_filter(      assignment *p_assignment_array,
                                            int array_length,
                                            int is_complete,
                                            int *p_filtered_count);
-   /* Filter based on grade completion */
+   /* Filter assignments based on grade completion                            */
 void       sort              (      assignment *p_assignment_array,
                                            int number_elements,
                               compare_function *p_compars,
                                            int cmplen);
-   /* Sort array of assignments by an array of comparison functions */
+   /* Sort array of assignments by an array of comparison functions           */
 
 /******************************************************************************/
-/* Comparison functions                                                       */
+/*                            Comparison functions                            */
 /******************************************************************************/
 int idcmp        (assignment *p_assignment1, assignment *p_assignment2);
-   /* Compare assignments by id */
+   /* Compare assignments by id                                               */
 int namecmp      (assignment *p_assignment1, assignment *p_assignment2);
-   /* Compare assignments by name */
+   /* Compare assignments by name                                             */
 int datecmp      (assignment *p_assignment1, assignment *p_assignment2);
-   /* Compare assignments by due date */
+   /* Compare assignments by due date                                         */  
 int gradecmp     (assignment *p_assignment1, assignment *p_assignment2);
-   /* Compare assignments by earned grade */
+   /* Compare assignments by earned grade                                     */
 int pointvaluecmp(assignment *p_assignment1, assignment *p_assignment2);
-   /* Compare assignments by total point value */
+   /* Compare assignments by total point value                                */
 int gradepcmp    (assignment *p_assignment1, assignment *p_assignment2);
-   /* Compare assignments by grade percent */
+   /* Compare assignments by grade percent                                    */
 int coursenamecmp(const void *course1,       const void *course2);
-   /* Compare courses by name */
+   /* Compare courses by name                                                 */
 
 /******************************************************************************/
-/* Calculate current grade                                                    */
-/******************************************************************************/
-float calculate_current_grade(const char *assignments_file, int print_output);
-   /* calculate the average of current grade */
-
-/******************************************************************************/
-/* Courses                                                                    */
+/*                                  Courses                                   */
 /******************************************************************************/
 void create_course  ();
-   /* Uses promts to create a new course and produces the finished course */
+   /* Use promts to create a new course and produces the finished course      */
 void display_courses(course *p_courses,     int number_of_elements,
                                             int reassign_ids);
-   /* Displays the list of courses in a table format */
+   /* Display the list of courses in a table format                           */
 void edit_courses   (int id);
-   /* Edits courses  */
+   /* Edit courses                                                            */
 void delete_course  (course *p_course_list, int *p_number_courses, int target_id);
-   /* Deletes a course from an array. Don't forget to decrement the number of */
+   /* Delete a course from an array. Don't forget to decrement the number of  */
    /* assignments                                                             */
 
 
