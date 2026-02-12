@@ -30,9 +30,9 @@ assignment create_assignment(int id, int month, int day, char *name, float earne
 /******************************************************************************/
 assignment get_assignment()
 {
-   assignment assignment;  /* Local assignment variable                       */
-   int        max_day,     /* Max days in selected month                      */
-              input_valid; /* Verify user input                               */
+   assignment assignment;  /* An assignment                                   */
+   int        input_valid, /* Whether the input is valid                      */
+              max_day;     /* Max days in selected month                      */
 
    /* Prompt the user for the assignment name                                 */
    printf("\nPlease enter the following information:\n");
