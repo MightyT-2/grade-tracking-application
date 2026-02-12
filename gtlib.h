@@ -277,4 +277,5 @@ course curses_create_course(WINDOW *wind);
    /* Gets the specifications for a new course from the user */
 void curses_edit_course(WINDOW *wind, course *edit_course);
    /* Edits the specifications for a course from the user*/
+void curses_course_menu(WINDOW *wind);
 #endif

@@ -5,6 +5,7 @@
 #include <ctype.h>
 //#include <menu.h>
 #include <ncursesw/curses.h>
+#include <math.h>
 #include "gtlib.h"
 
 /* Get a date from the user */
@@ -1191,7 +1192,7 @@ void curses_edit_course(WINDOW *wind, course *edit_course)
             maxy = getmaxy(wind), /* Maximum window height */
             user_selection = 0,   /*  */
             user_input,
-            course_count = count_courses,
+            course_count = count_courses(),
             original_id = edit_course->id;
     char    edit_id[23],
             edit_name[37],
@@ -1332,4 +1333,139 @@ void curses_edit_course(WINDOW *wind, course *edit_course)
     }
     
     return;
+}
+
+/* Create a menu for the user to manipulate courses */
+void curses_course_menu(WINDOW *wind)
+{
+    course *p_course_list = get_courses(),
+           *p_course_tracer_1,
+           *p_course_tracer_2,
+           *p_current_course = p_course_list,
+           *p_temp_course_list;
+    int    user_input = 0,
+           course_count = count_courses(),
+           maxy = getmaxy(wind),
+           maxx = getmaxx(wind),
+           scroll_offset = 0;
+    char   course_line[100];
+
+
+    /* Prepare the screen */
+    wclear(wind);
+    wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
+        ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
+    mvwaddstr(wind, 2, 2, "Course Menu");
+    mvwaddstr(wind, maxy - 2, 2, "[enter] - Select course  [q] - quit  [c] - create  [e] - edit  [d] - delete");
+
+    /* Print course menu */
+    p_course_tracer_1 = p_course_list;
+    if (p_course_list != NULL)
+    {
+        while (p_course_tracer_1 - p_course_list < maxy - 8)
+        {
+            if (p_course_tracer_1 == p_current_course)
+            {
+                wattron(wind, COLOR_PAIR(8));
+            }
+            sprintf(course_line, "%-4d   %-6s   %-30s   %s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
+            //mvwaddstr(wind, 4 + , 2, course_line);
+            if (p_course_tracer_1 == p_current_course)
+            {
+                wattroff(wind, COLOR_PAIR(8));
+            }
+        }
+    }
+
+    /* Get user input */
+    wrefresh(wind);
+    while ((user_input = mvwgetch(wind, 2, 2)) != 10)
+    {
+        
+        /* Create course */
+        if (user_input == 'c')
+        {
+            
+            /* Allocate memory for the list of courses                                 */
+            if ((p_temp_course_list = (course *)malloc((course_count + 1) * sizeof(course))) == NULL)
+            {
+                endwin();
+                printf("\n\nERROR: An error occurred in curses_course_menu().");
+                printf(  "\n       Unable to allocate memory for the course list.");
+                printf(  "\n       Program is aborting.");
+                exit  (EXIT_FAILURE);
+            }
+            
+            p_course_tracer_1 = p_course_list;
+            p_course_tracer_2 = p_temp_course_list;
+            while (p_course_tracer_1 - p_course_list < course_count);
+            {
+                *p_course_tracer_2 = *p_course_tracer_1;
+                p_course_tracer_1++;
+                p_course_tracer_2++;
+            }
+            free(p_course_list);
+            *p_course_tracer_2 = curses_create_course(wind);
+            course_count++;
+            save_courses(p_temp_course_list, course_count);
+            p_course_list = p_temp_course_list;
+        }
+        
+        /* Edit course*/
+        if (user_input == 'e')
+        {
+            
+        }
+        
+        /* Create assignment */
+        if (user_input == 'C')
+        {
+            
+        }
+        
+        /* Edit assignment */
+        if (user_input == 'E')
+        {
+            
+        }
+        
+        /* Move course selector up */
+        if (user_input == 259)
+        {
+            
+        }
+        
+        /* Move course selector down */
+        if (user_input == 258)
+        {
+            
+        }
+        
+        /* Move assignment selector up */
+        if (user_input == 261)
+        {
+            
+        }
+        
+        /* Move assignment selector down */
+        if (user_input == 260)
+        {
+            
+        }
+        
+        return;
+        
+        /*
+        int count_courses();
+        course *get_courses();
+        void save_courses(course *p_courses, int number_courses);
+        course *get_course_by_id(course *p_course_list, int num_courses, int id);
+        
+        assignment get_assignment_by_id(int id, assignment *p_assignments, int num_assignments);
+        int save_file_assignment(const char *p_assignments_filename, assignment new_assignment);
+        int count_assignments(const char *p_assignments_filename);
+        assignment *get_file_assignments(const char *p_assignments_filename);
+        int delete_assignment(const char *p_assignments_filename, const char *p_assignment_name);
+        */
+    }
 }

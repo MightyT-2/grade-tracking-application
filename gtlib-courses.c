@@ -382,61 +382,61 @@ void delete_course(course *p_course_list, int *p_number_courses, int target_id)
    (*p_number_courses)--;
 }
 
-/* Get an array of output strings corresponding to a course list */
-char **courses_to_strings(course *p_courses, int number_courses)
-{
-   int current_id = 0;
+// /* Get an array of output strings corresponding to a course list */
+// char **courses_to_strings(course *p_courses, int number_courses)
+// {
+//    int current_id = 0;
 
-   // Allocate memory for array of string pointers
-   char **course_strings = (char **)malloc(number_courses * sizeof(char *));
-   if (course_strings == NULL) {
-       return NULL;
-   }
+//    // Allocate memory for array of string pointers
+//    char **course_strings = (char **)malloc(number_courses * sizeof(char *));
+//    if (course_strings == NULL) {
+//        return NULL;
+//    }
     
-   for (int i = 0; i < number_courses; i++)
-   {
-      // Allocate memory for the string
-      course_strings[i] = (char *)malloc(71 * sizeof(char));
-      if (course_strings[i] == NULL) {
-         // Free previously allocated memory on failure
-         for (int j = 0; j < i; j++) {
-             free(course_strings[j]);
-         }
-         free(course_strings);
-         return NULL;
-      }
+//    for (int i = 0; i < number_courses; i++)
+//    {
+//       // Allocate memory for the string
+//       course_strings[i] = (char *)malloc(71 * sizeof(char));
+//       if (course_strings[i] == NULL) {
+//          // Free previously allocated memory on failure
+//          for (int j = 0; j < i; j++) {
+//              free(course_strings[j]);
+//          }
+//          free(course_strings);
+//          return NULL;
+//       }
         
-      p_courses[i].id = current_id++;
+//       p_courses[i].id = current_id++;
 
-      // Name: left-aligned in 30 characters
-      char name_field[31];
-      snprintf(name_field, sizeof(name_field), "%-30s", 
-                                                      p_courses[i].course_name);
+//       // Name: left-aligned in 30 characters
+//       char name_field[31];
+//       snprintf(name_field, sizeof(name_field), "%-30s", 
+//                                                       p_courses[i].course_name);
         
-      // Course number: left-aligned in 10 characters
-      char number_field[11];
-      snprintf(number_field, sizeof(number_field), "%-10s", 
-                                                    p_courses[i].course_number);
+//       // Course number: left-aligned in 10 characters
+//       char number_field[11];
+//       snprintf(number_field, sizeof(number_field), "%-10s", 
+//                                                     p_courses[i].course_number);
         
-      // Instructor: left-aligned in 20 characters
-      char instructor_field[21];
-      snprintf(instructor_field, sizeof(instructor_field), "%-20s", 
-                                                       p_courses[i].instructor);
+//       // Instructor: left-aligned in 20 characters
+//       char instructor_field[21];
+//       snprintf(instructor_field, sizeof(instructor_field), "%-20s", 
+//                                                        p_courses[i].instructor);
         
-      // Calculate the course grade
-      float grade = calculate_current_grade(p_courses[i].file_name, 0);
+//       // Calculate the course grade
+//       float grade = calculate_current_grade(p_courses[i].file_name, 0);
         
-      // Grade: format as " 99.00%"
-      char grade_field[8];
-      snprintf(grade_field, sizeof(grade_field), "  %5.2f%%", grade);
+//       // Grade: format as " 99.00%"
+//       char grade_field[8];
+//       snprintf(grade_field, sizeof(grade_field), "  %5.2f%%", grade);
         
-      // Combine all fields
-      snprintf(course_strings[i], 71, "%s %s %s %s", 
-               name_field, number_field, instructor_field, grade_field);
-   }
+//       // Combine all fields
+//       snprintf(course_strings[i], 71, "%s %s %s %s", 
+//                name_field, number_field, instructor_field, grade_field);
+//    }
     
-   return course_strings;
-}
+//    return course_strings;
+// }
 
 void m_edit_course(int course_index)
 {

@@ -8,13 +8,16 @@
 
 int main()
 {
+
+   /* Initialize NCurses */
    initscr    ();
    cbreak     ();
    noecho     ();
    curs_set   (0);
    start_color();
-   create_course_menu
-              ();
+   keypad(stdscr, TRUE);
+   init_pair(8, COLOR_BLACK, COLOR_WHITE);
+   curses_course_menu(stdscr);
    endwin     (); /* End ncurses */
 
    return 0;

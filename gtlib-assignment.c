@@ -405,7 +405,7 @@ void edit_assignments(const char *p_assignments_filename)
             get_string(new_name, sizeof(new_name));
             if (strcmp(new_name, "cancel") != 0)
             {
-               delete_assignment(p_assignments_filename, editing_assignment.name);
+               delete_assignment(p_assignments_filename, editing_assignment.id);
                edit_name(&editing_assignment, new_name);
                save_file_assignment(p_assignments_filename, editing_assignment);
                printf("\nSuccess! The name was changed.");
@@ -515,7 +515,7 @@ void edit_assignments(const char *p_assignments_filename)
                switch (delete)
                {
                case 'Y':
-                  delete_assignment(p_assignments_filename, editing_assignment.name);
+                  delete_assignment(p_assignments_filename, editing_assignment.id);
                   printf("\nAssignment deleted successfully.\n");
                   break;;
       
@@ -539,7 +539,7 @@ void edit_assignments(const char *p_assignments_filename)
          }
          if (strchr("AGH", menu_choice) == NULL) /* Renaming and deleting manage saving differently */
          {
-            delete_assignment(p_assignments_filename, editing_assignment.name);
+            delete_assignment(p_assignments_filename, editing_assignment.id);
             save_file_assignment(p_assignments_filename, editing_assignment);
          }
    
