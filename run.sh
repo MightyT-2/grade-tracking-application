@@ -1,4 +1,5 @@
 #!/bin/bash
+# Builds and runs the program.
 
-gcc *.{c,h} -o grade-tracker -lm -lncurses -Wall && # -Werror
+./build.sh &&
 ./grade-tracker

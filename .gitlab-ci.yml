@@ -8,7 +8,7 @@ build-job:
   stage: build
   script:
     - echo "Compiling..."
-    - ./run.sh
+    - ./build.sh
     - echo "Compile complete."
   artifacts:
     paths:
