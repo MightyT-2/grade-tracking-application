@@ -5,472 +5,1467 @@
 #include <ctype.h>
 //#include <menu.h>
 #include <ncursesw/curses.h>
+#include <math.h>
 #include "gtlib.h"
 
-int create_course_menu ()
+/* Get a date from the user */
+date curses_get_date(WINDOW *wind, int ycord, int xcord, char *prompt)
 {
-    // --- Layout Constants (Replaces hardcoded numbers) ---
-    const int TOP_BORDER_ROW = 0;             // Row for the top border
-    const int TITLE_ROW = 2;                  // Row for the title
-    const int TITLE_LEFT_PADDING = 32;         // Column for the title
-    const int MENU_SEPARATOR_ROW = 4;         // Row for the separator line below the title
-    const int MENU_START_ROW = MENU_SEPARATOR_ROW + 2; // Row where the first menu item starts (5)
-    const int MENU_HEADERS_START = MENU_SEPARATOR_ROW + 1;
-    const int MENU_LEFT_PADDING = 2;          // Column for the menu items
-    const int FOOTER_TEXT_ROW_OFFSET = 1;     // Offset from height to print footer text
-    const int BOTTOM_BORDER_ROW_OFFSET = 3;   // Offset from height for the bottom border (height - 3)
-    const int LINE_VERTICAL_OFFSET = 2;       // Height reduction for vertical lines (height - 2)
-    const int LINE_HORIZONTAL_OFFSET = 2;     // Width reduction for horizontal lines (width - 2)
-    // ----------------------------------------------------
-                                        
-    WINDOW *box_window;
-    int choice = 0;
-    int highlight = 0;
-    int current_option;
-    int continue_picking = 1;
-    int width;
-    int height;
-    int top_option_index = 0;
-    int max_visible_options;
-    int option_index;
-    int    options_count  = count_courses();
-    int    row;
-    course *p_courses       = get_courses();
-    char   **menu_options = courses_to_strings(p_courses, options_count);
+    /* This will only take in valid dates according to the mm/dd format. As such */
+    /* the logic behind this is complicated. The main loop can be divided into two */
+    /* parts: input and display. The only 3 valid forms of input (besides the enter */
+    /* key at the end of input)*/
+    date new_date = {0, 0};             /*  */
+    char keycode[4],                    /*  */
+         date_string[6] = "\0",         /*  */
+         *cur_char = prompt;            /*  */
+    int  user_input = 0,                /*  */
+         digit_count = 0,               /*  */
+         prompt_len = 0;                /*  */
+    bool is_day = FALSE,                /*  */
+         is_single_digit_month = FALSE, /*  */
+         is_single_digit_day = FALSE,   /*  */
+         show_slash = FALSE;            /*  */
 
-    if (COLS > PREFERRED_MENU_WIDTH && LINES > PREFERRED_MENU_HEIGHT)
+    /* Print the prompt */
+    while (*cur_char != '\0')
     {
-       height = PREFERRED_MENU_HEIGHT;
-       width  = PREFERRED_MENU_WIDTH;
+        mvwaddch(wind, ycord, xcord + (int)(cur_char - prompt), *cur_char);
+        cur_char++;
+        prompt_len++;
+    }
+    
+    /*  */
+    wrefresh(wind);
+    while ((user_input = mvwgetch(wind, ycord, xcord + prompt_len + digit_count)) != '\n' || new_date.month == 0 || new_date.day == 0)
+    {
+
+        /* Handle digit input */
+        if (user_input >= 48 && user_input <= 57)
+        {
+
+            /* Add to the month */
+            if (((is_single_digit_month && new_date.month == 0) ||
+                 (!is_single_digit_month && new_date.month < 2)) &&
+                !(!is_single_digit_month && new_date.month == 1 && user_input > 50) &&
+                !show_slash)
+            {
+                new_date.month *= 10;
+                new_date.month += (int)(user_input - 48);
+                if (user_input == '0' && new_date.month == 0)
+                {
+                    is_single_digit_month = TRUE;
+                }
+            }
+
+            /* Add to the day */
+            else if ((is_single_digit_day && new_date.day == 0) ||  // single digit is specified, only add if day is 0
+                    (!is_single_digit_day && new_date.day < 3) ||  // single digit is not specified and day is less than 3, add
+                    (!is_single_digit_day && new_date.day == 3 &&  // single digit is not specified and day is 3 and
+                     (new_date.day != 2 && user_input == '0' ||  //   if month is not february, if input is 0 or
+                      (user_input == '1' && (new_date.month == 1 ||  // input is 1 and month is January or
+                                             new_date.month == 3 ||  //                         March or
+                                             new_date.month == 5 ||  //                         May or
+                                             new_date.month == 7 ||  //                         July or
+                                             new_date.month == 8 ||  //                         August or
+                                             new_date.month == 10 ||  //                        October or
+                                             new_date.month == 12))))) //                       December
+            {
+                new_date.day *= 10;
+                new_date.day += (int)(user_input - 48);
+                if (user_input == '0' && new_date.day == 0)
+                {
+                    is_single_digit_day = TRUE;
+                }
+            }
+        }
+
+        /* Handle backslash input */
+        if (user_input == '/')
+        {
+            if (new_date.month > 0 && new_date.day == 0 && !is_single_digit_day)
+               show_slash = TRUE;
+        }
+
+        /* User hits backspace */
+        if (user_input == 127)
+        {
+
+            /* Remove from day */
+            if ((is_single_digit_day && new_date.day == 0) ||
+                (new_date.day > 0))
+            {
+                if (new_date.day == 0)
+                {
+                    is_single_digit_day = FALSE;
+                }
+                new_date.day -= new_date.day % 10;
+                new_date.day /= 10;
+            }
+
+            /* Turn off slash */
+            else if (show_slash)
+            {
+                show_slash = FALSE;
+            }
+
+            /* Remove from month */
+            else if ((is_single_digit_month && new_date.month == 0) ||
+                     (new_date.month > 0))
+            {
+                if (new_date.month == 0)
+                {
+                    is_single_digit_month = FALSE;
+                }
+                new_date.month -= new_date.month % 10;
+                new_date.month /= 10;
+            }
+        }
+        
+        /* Print 5 digits */
+        if ((is_single_digit_day && new_date.day > 0) ||
+            (new_date.day > 3 || (new_date.day > 2 && new_date.month == 2)))
+        {
+            digit_count = 5;
+            sprintf(date_string, "%02d/%02d", new_date.month, new_date.day);
+        }
+        /* Print 4 digits */
+        else if ((is_single_digit_day && new_date.day == 0) ||
+                 ((!is_single_digit_day && new_date.day > 0)))
+        {
+            digit_count = 4;
+            sprintf(date_string, "%02d/%1d ", new_date.month, new_date.day);
+        }
+        /* Print 3 digits */
+        else if (new_date.day == 0 && !is_single_digit_day && show_slash)
+        {
+            digit_count = 3;
+            sprintf(date_string, "%02d/  ", new_date.month);
+        }
+        /* Print 2 digits */
+        else if ((is_single_digit_month && new_date.month > 0) ||
+                 (!is_single_digit_month && new_date.month > 1))
+        {
+            digit_count = 2;
+            sprintf(date_string, "%02d   ", new_date.month);
+        }
+        /* Print 1 digit */
+        else if ((is_single_digit_month && new_date.month == 0) ||
+                 (!is_single_digit_month && new_date.month == 1))
+        {
+            digit_count = 1;
+            sprintf(date_string, "%1d    ", new_date.month);
+        }
+        /* Print 0 digits*/
+        else
+        {
+            digit_count = 0;
+            sprintf(date_string, "     ");
+        }
+        mvwaddstr(wind, ycord, xcord + prompt_len, date_string);
+        wrefresh(wind);
+    }
+    
+    sprintf(date_string, "%02d/%02d", new_date.month, new_date.day);
+    mvwaddstr(wind, ycord, xcord + prompt_len, date_string);
+    
+    return new_date;
+    
+}
+
+/* Get a date from the user */
+void curses_edit_date(WINDOW *wind, int ycord, int xcord, char *prompt, date *edit_date)
+{
+    /* This will only take in valid dates according to the mm/dd format. As such */
+    /* the logic behind this is complicated. The main loop can be divided into two */
+    /* parts: input and display. The only 3 valid forms of input (besides the enter */
+    /* key at the end of input)*/
+    char keycode[4],                    /*  */
+         date_string[6] = "\0",         /*  */
+         *cur_char = prompt;            /*  */
+    int  user_input = 0,                /*  */
+         digit_count = 0,               /*  */
+         prompt_len = 0;                /*  */
+    bool is_day = FALSE,                /*  */
+         is_single_digit_month = FALSE, /*  */
+         is_single_digit_day = FALSE,   /*  */
+         show_slash = FALSE;            /*  */
+
+    /* Print the prompt */
+    while (*cur_char != '\0')
+    {
+        mvwaddch(wind, ycord, xcord + (int)(cur_char - prompt), *cur_char);
+        cur_char++;
+        prompt_len++;
+    }
+    
+    /* Print 5 digits */
+    if ((is_single_digit_day && edit_date->day > 0) ||
+        (edit_date->day > 3 || (edit_date->day > 2 && edit_date->month == 2)))
+    {
+        digit_count = 5;
+        sprintf(date_string, "%02d/%02d", edit_date->month, edit_date->day);
+    }
+    /* Print 4 digits */
+    else if ((is_single_digit_day && edit_date->day == 0) ||
+                ((!is_single_digit_day && edit_date->day > 0)))
+    {
+        digit_count = 4;
+        sprintf(date_string, "%02d/%1d ", edit_date->month, edit_date->day);
+    }
+    /* Print 3 digits */
+    else if (edit_date->day == 0 && !is_single_digit_day && show_slash)
+    {
+        digit_count = 3;
+        sprintf(date_string, "%02d/  ", edit_date->month);
+    }
+    /* Print 2 digits */
+    else if ((is_single_digit_month && edit_date->month > 0) ||
+                (!is_single_digit_month && edit_date->month > 1))
+    {
+        digit_count = 2;
+        sprintf(date_string, "%02d   ", edit_date->month);
+    }
+    /* Print 1 digit */
+    else if ((is_single_digit_month && edit_date->month == 0) ||
+                (!is_single_digit_month && edit_date->month == 1))
+    {
+        digit_count = 1;
+        sprintf(date_string, "%1d    ", edit_date->month);
+    }
+    /* Print 0 digits*/
+    else
+    {
+        digit_count = 0;
+        sprintf(date_string, "     ");
+    }
+    mvwaddstr(wind, ycord, xcord + prompt_len, date_string);
+    
+    /* Get user input */
+    wrefresh(wind);
+    while ((user_input = mvwgetch(wind, ycord, xcord + prompt_len + digit_count)) != '\n' || edit_date->month == 0 || edit_date->day == 0)
+    {
+
+        /* Handle digit input */
+        if (user_input >= 48 && user_input <= 57)
+        {
+
+            /* Add to the month */
+            if (((is_single_digit_month && edit_date->month == 0) ||
+                 (!is_single_digit_month && edit_date->month < 2)) &&
+                !(!is_single_digit_month && edit_date->month == 1 && user_input > 50) &&
+                !show_slash)
+            {
+                edit_date->month *= 10;
+                edit_date->month += (int)(user_input - 48);
+                if (user_input == '0' && edit_date->month == 0)
+                {
+                    is_single_digit_month = TRUE;
+                }
+            }
+
+            /* Add to the day */
+            else if ((is_single_digit_day && edit_date->day == 0) ||  // single digit is specified, only add if day is 0
+                    (!is_single_digit_day && edit_date->day < 3) ||  // single digit is not specified and day is less than 3, add
+                    (!is_single_digit_day && edit_date->day == 3 &&  // single digit is not specified and day is 3 and
+                     (edit_date->day != 2 && user_input == '0' ||  //   if month is not february, if input is 0 or
+                      (user_input == '1' && (edit_date->month == 1 ||  // input is 1 and month is January or
+                                             edit_date->month == 3 ||  //                         March or
+                                             edit_date->month == 5 ||  //                         May or
+                                             edit_date->month == 7 ||  //                         July or
+                                             edit_date->month == 8 ||  //                         August or
+                                             edit_date->month == 10 ||  //                        October or
+                                             edit_date->month == 12))))) //                       December
+            {
+                edit_date->day *= 10;
+                edit_date->day += (int)(user_input - 48);
+                if (user_input == '0' && edit_date->day == 0)
+                {
+                    is_single_digit_day = TRUE;
+                }
+            }
+        }
+
+        /* Handle backslash input */
+        if (user_input == '/')
+        {
+            if (edit_date->month > 0 && edit_date->day == 0 && !is_single_digit_day)
+               show_slash = TRUE;
+        }
+
+        /* User hits backspace */
+        if (user_input == 127)
+        {
+
+            /* Remove from day */
+            if ((is_single_digit_day && edit_date->day == 0) ||
+                (edit_date->day > 0))
+            {
+                if (edit_date->day == 0)
+                {
+                    is_single_digit_day = FALSE;
+                }
+                edit_date->day -= edit_date->day % 10;
+                edit_date->day /= 10;
+            }
+
+            /* Turn off slash */
+            else if (show_slash)
+            {
+                show_slash = FALSE;
+            }
+
+            /* Remove from month */
+            else if ((is_single_digit_month && edit_date->month == 0) ||
+                     (edit_date->month > 0))
+            {
+                if (edit_date->month == 0)
+                {
+                    is_single_digit_month = FALSE;
+                }
+                edit_date->month -= edit_date->month % 10;
+                edit_date->month /= 10;
+            }
+        }
+        
+        /* Print 5 digits */
+        if ((is_single_digit_day && edit_date->day > 0) ||
+            (edit_date->day > 3 || (edit_date->day > 2 && edit_date->month == 2)))
+        {
+            digit_count = 5;
+            sprintf(date_string, "%02d/%02d", edit_date->month, edit_date->day);
+        }
+        /* Print 4 digits */
+        else if ((is_single_digit_day && edit_date->day == 0) ||
+                 ((!is_single_digit_day && edit_date->day > 0)))
+        {
+            digit_count = 4;
+            sprintf(date_string, "%02d/%1d ", edit_date->month, edit_date->day);
+        }
+        /* Print 3 digits */
+        else if (edit_date->day == 0 && !is_single_digit_day && show_slash)
+        {
+            digit_count = 3;
+            sprintf(date_string, "%02d/  ", edit_date->month);
+        }
+        /* Print 2 digits */
+        else if ((is_single_digit_month && edit_date->month > 0) ||
+                 (!is_single_digit_month && edit_date->month > 1))
+        {
+            digit_count = 2;
+            sprintf(date_string, "%02d   ", edit_date->month);
+        }
+        /* Print 1 digit */
+        else if ((is_single_digit_month && edit_date->month == 0) ||
+                 (!is_single_digit_month && edit_date->month == 1))
+        {
+            digit_count = 1;
+            sprintf(date_string, "%1d    ", edit_date->month);
+        }
+        /* Print 0 digits*/
+        else
+        {
+            digit_count = 0;
+            sprintf(date_string, "     ");
+        }
+        mvwaddstr(wind, ycord, xcord + prompt_len, date_string);
+        wrefresh(wind);
+    }
+    
+    sprintf(date_string, "%02d/%02d", edit_date->month, edit_date->day);
+    mvwaddstr(wind, ycord, xcord + prompt_len, date_string);
+    
+    return;
+    
+}
+
+/* Get a string from the user */
+char *curses_get_string(WINDOW *wind, int ycord, int xcord, const char *prompt, int string_len)
+{
+    char *new_string,                /* Holds the string being received                          */
+         *cur_char = (char *)prompt; /* Points to the last character in the string being handled */
+         int  user_input = 0,             /* Holds user's last key press                              */
+         prompt_len = 0;             /* Tracks length of the input prompt                        */
+         
+         /* Attempt to allocate memory for the new string */
+         if ((new_string = (char *)malloc(string_len * sizeof(char))) == NULL)
+         {
+             printf("\n\nERROR: An error occurred in curses_get_string().");
+             printf(  "\n       Unable to allocate memory for the string.");
+             printf(  "\n       Program is aborting.");
+             exit  (EXIT_FAILURE);
+    }
+    *new_string = '\0';
+    
+    /* Print the prompt */
+    while (*cur_char != '\0')
+    {
+        mvwaddch(wind, ycord, xcord + (int)(cur_char - prompt), *cur_char);
+        cur_char++;
+        prompt_len++;
+    }
+    
+    /* Get user input */
+    wrefresh(wind);
+    cur_char = new_string;
+    while ((user_input = mvwgetch(wind, ycord, xcord + prompt_len + (int)(cur_char - new_string))) != '\n')
+    {
+
+        /* Handle valid characters */
+        if (user_input >= 32 && user_input <= 126 && (int)(cur_char - new_string) < string_len - 1)
+        {
+            *cur_char = (char)user_input;
+            *++cur_char = '\0';
+        }
+
+        /* Handle backspace */
+        if (user_input == 127 && (int)(cur_char - new_string) > 0)
+        {
+            mvwaddch(wind, ycord, xcord + prompt_len + (int)(cur_char - new_string) - 1, ' ');
+            *--cur_char = '\0';
+        }
+
+        /* Show user input progress */
+        mvwaddstr(wind, ycord, xcord + prompt_len, new_string);
+        wrefresh(wind);
+    }
+    
+    /* Return string */
+    return new_string;
+}
+
+/* Allow the user to edit a string */
+void curses_edit_string(WINDOW *wind, int ycord, int xcord, const char *prompt, int string_len, char *edit_string)
+{
+    char *cur_char = (char *)prompt; /*  */
+    int  user_input = 0,             /*  */
+         prompt_len = 0;             /*  */
+
+    while (*cur_char != '\0')
+    {
+        mvwaddch(wind, ycord, xcord + (int)(cur_char - prompt), *cur_char);
+        cur_char++;
+        prompt_len++;
+    }
+    
+    cur_char = edit_string;
+    while (*cur_char != '\0')
+    {
+        mvwaddch(wind, ycord, xcord + prompt_len + (int)(cur_char - edit_string), *cur_char);
+        cur_char++;
+    }
+    
+    wrefresh(wind);
+    while ((user_input = mvwgetch(wind, ycord, xcord + prompt_len + (int)(cur_char - edit_string))) != '\n')
+    {
+        if (user_input >= 32 && user_input <= 126 && (int)(cur_char - edit_string) < string_len - 1)
+        {
+            *cur_char = (char)user_input;
+            *++cur_char = '\0';
+        }
+        if (user_input == 127 && (int)(cur_char - edit_string) > 0)
+        {
+            mvwaddch(wind, ycord, xcord + prompt_len + (int)(cur_char - edit_string) - 1, ' ');
+            *--cur_char = '\0';
+        }
+        mvwaddstr(wind, ycord, xcord + prompt_len, edit_string);
+        wrefresh(wind);
+    }
+
+    return;
+}
+
+/* Get an integer from the user */
+int curses_get_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int max_int, bool allow_zero)
+{
+    char *cur_char = (char *)prompt, /* Points to the last character in the string being handled */
+         output[11];                 /* Holds the current new int and displays it to the user    */
+    int  new_int = 0,                /* Holds the integer being received                         */
+         user_input = 0,             /* Holds user's last key press                              */
+         prompt_len = 0,             /* Tracks length of the input prompt                        */
+         input_len = 0;              /* Length of the number being entered                       */
+    char debug[11];
+
+    // sprintf(debug, "%10d", someint);
+    // mvwaddstr(wind, 11, 15, debug);
+    // wrefresh(wind);
+    
+    /* Print the prompt */
+    while (*cur_char != '\0')
+    {
+        mvwaddch(wind, ycord, xcord + (int)(cur_char - prompt), *cur_char);
+        cur_char++;
+        prompt_len++;
+    }
+    
+    /* Get user input */
+    wrefresh(wind);
+    while ((user_input = mvwgetch(wind, ycord, xcord + prompt_len + input_len)) != '\n' || (new_int == 0 && !allow_zero))
+    {
+        
+        /* Handle valid digits */
+        if (user_input >= 48 && user_input <= 57 && new_int < max_int)
+        {
+            new_int *= 10;
+            new_int += user_input - 48;
+            input_len++;
+        }
+        
+        /* Handle backspace */
+        if (user_input == 127 && new_int > 0)
+        {
+            new_int -= new_int % 10;
+            new_int /= 10;
+            input_len--;
+        }
+
+        /* Fix the new integer exceeding the max integer */
+        if (new_int > max_int)
+        {
+            input_len = (int) log10((double) max_int) + 1;
+            new_int = max_int;
+        }
+        
+        /* Show user input progress */
+        mvwaddstr(wind, ycord, xcord + prompt_len, "      ");
+        if (new_int > 0 || allow_zero)
+        {
+            sprintf(output, "%d", new_int);
+            mvwaddstr(wind, ycord, xcord + prompt_len, output);
+        }
+        wrefresh(wind);
+    }
+    
+    /* Return integer */
+    return new_int;
+}
+
+/* Get an integer from the user */
+void curses_edit_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int max_int, int *edit_int, bool allow_zero)
+{
+    char *cur_char = (char *)prompt, /* Points to the last character in the string being handled */
+         output[11];                 /* Holds the current new int and displays it to the user    */
+    int  user_input = 0,             /* Holds user's last key press                              */
+         prompt_len = 0,             /* Tracks length of the input prompt                        */
+         input_len = 0;              /* Length of the number being entered                       */
+    char debug[11];
+
+    /* Set the cursor to the correct spot */
+    input_len = (int) log10((double) *edit_int) + 1;
+
+    /* Print the prompt */
+    while (*cur_char != '\0')
+    {
+        mvwaddch(wind, ycord, xcord + (int)(cur_char - prompt), *cur_char);
+        cur_char++;
+        prompt_len++;
+    }
+        
+    /* Show user input progress */
+    sprintf(output, "%d", *edit_int);
+    mvwaddstr(wind, ycord, xcord + prompt_len, output);
+    
+    /* Get user input */
+    wrefresh(wind);
+    while ((user_input = mvwgetch(wind, ycord, xcord + prompt_len + input_len)) != '\n' || (*edit_int == 0 && !allow_zero))
+    {
+        
+        /* Handle valid digits */
+        if (user_input >= 48 && user_input <= 57 && *edit_int < max_int)
+        {
+            *edit_int *= 10;
+            *edit_int += user_input - 48;
+            input_len++;
+        }
+        
+        /* Handle backspace */
+        if (user_input == 127 && edit_int > 0)
+        {
+            *edit_int -= *edit_int % 10;
+            *edit_int /= 10;
+            input_len--;
+            if (input_len < 0)
+            {
+                input_len = 0;
+            }
+        }
+        
+        /* Fix the integer exceeding the max integer */
+        if (*edit_int > max_int)
+        {
+            input_len = (int) log10((double) max_int) + 1;
+            *edit_int = max_int;
+        }
+        
+        /* Show user input progress */
+        mvwaddstr(wind, ycord, xcord + prompt_len, "      ");
+        if (*edit_int > 0 || allow_zero)
+        {
+            sprintf(output, "%d", *edit_int);
+            mvwaddstr(wind, ycord, xcord + prompt_len, output);
+        }
+        wrefresh(wind);
+    }
+    
+    /* Return integer */
+    return;
+}
+
+/* Get a float from the user */
+float curses_get_float(WINDOW *wind, int ycord, int xcord, const char *prompt, float max_float, int max_decimal)
+{
+    char  *cur_char = (char *)prompt, /* Points to the last character in the string being handled */
+          output[21],                 /* Holds the current new float and displays it to the user  */
+          out_format[26];             /* Holds the output format string                           */
+    float new_float = 0.0f,                  /* Holds the new float                                      */
+          current_decimal = 0.1f,
+          manipulate;
+    int   user_input = 0,             /* Holds user's last key press                              */
+          prompt_len = 0,             /* Tracks length of the input prompt                        */
+          input_len = 0,              /* Length of the number being entered                       */
+          digit_count;
+    bool  has_decimal = FALSE;
+    char  debug[11];
+
+    /* Prepare the output format string */
+    sprintf(out_format, "%%%d.%df", (int) log10((double) max_float) + 1, max_decimal);
+
+    /* Print the prompt */
+    while (*cur_char != '\0')
+    {
+        mvwaddch(wind, ycord, xcord + (int)(cur_char - prompt), *cur_char);
+        cur_char++;
+        prompt_len++;
+    }
+    
+    /* Show user input progress */
+    mvwaddstr(wind, ycord, xcord + prompt_len, "             ");
+    sprintf(output, out_format, new_float);
+    mvwaddstr(wind, ycord, xcord + prompt_len, output);
+    
+    /* Get user input */
+    wrefresh(wind);
+    while ((user_input = mvwgetch(wind, ycord, xcord + prompt_len + input_len)) != '\n')
+    {
+        
+        /* Handle digits */
+        if (user_input >= 48 && user_input <= 57)
+        {
+
+            /* Handle the digits after the decimal */
+            if(has_decimal)
+            {
+                if (current_decimal >= (float) pow(10.0, -max_decimal))
+                {
+                    new_float += (user_input - 48) * current_decimal;
+                    current_decimal /= 10;
+                }
+            }
+
+            /* Handle the digits before the decimal */
+            else
+            {
+                new_float *= 10;
+                new_float += user_input - 48;
+            }
+        }
+
+        /* Handle decimal place */
+        if (user_input == (int) '.')
+        {
+            has_decimal = TRUE;
+        }
+        
+        /* Handle backspace */
+        if (user_input == 127)
+        {
+            
+            /* Handle numbers after the decimal*/
+            if (has_decimal)
+            {
+                if(fmod(new_float, 1.0f) > 0.0f)
+                {
+                    current_decimal *= 10.0f;
+                    new_float -= fmod(new_float, current_decimal);
+                }
+                else
+                {
+                    has_decimal = FALSE;
+                }
+            }
+            
+            /* Handle numbers before the decimal*/
+            else
+            {
+                new_float -= fmod(new_float, 10.0f);
+                new_float /= 10.0f;
+            }
+        }
+        
+        /* Fix float exceeding max float */
+        if (new_float > max_float)
+        {
+            new_float = max_float;
+            current_decimal = 0.1f;
+            manipulate = (float) fmod((double) new_float, 0.0);
+            while (fmod(manipulate, 1.0f) > 0.0f)
+            {
+                current_decimal /= 10.0f;
+                manipulate *= 10.0f;
+            }
+        }
+        
+        /* Set input length */
+        if (new_float == 0.0f && !has_decimal)
+        {
+            input_len = 0;
+        }
+        else if (new_float == 0.0f && has_decimal)
+        {
+            input_len = 2;
+        }
+        else
+        {
+            input_len = (int) log10((double) new_float) + 1;
+            if (has_decimal)
+            {
+                input_len++;
+                manipulate = fmod(new_float, 1.0f);
+                while (fmod(manipulate, 1.0f) > 0.0f)
+                {
+                    input_len++;
+                    manipulate *= 10;
+                }
+            }
+        }
+
+        /* Show user input progress */
+        mvwaddstr(wind, ycord, xcord + prompt_len, "             ");
+        sprintf(output, out_format, new_float);
+        mvwaddstr(wind, ycord, xcord + prompt_len, output);
+        wrefresh(wind);
+    }
+    
+    /* Return integer */
+    return new_float;
+}
+
+/* Get a float from the user */
+void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, float max_float, int max_decimal, float *edit_float)
+{
+    char  *cur_char = (char *)prompt, /* Points to the last character in the string being handled */
+          output[21],                 /* Holds the current new float and displays it to the user  */
+          out_format[26];             /* Holds the output format string                           */
+    float current_decimal = 0.1f,
+          manipulate;
+    int   user_input = 0,             /* Holds user's last key press                              */
+          prompt_len = 0,             /* Tracks length of the input prompt                        */
+          input_len = 0,              /* Length of the number being entered                       */
+          digit_count;
+    bool  has_decimal = FALSE;
+    char  debug[11];
+    
+    /* Prepare the output format string */
+    sprintf(out_format, "%%%d.%df", (int) log10((double) max_float) + 1, max_decimal);
+    
+    /* Print the prompt */
+    while (*cur_char != '\0')
+    {
+        mvwaddch(wind, ycord, xcord + (int)(cur_char - prompt), *cur_char);
+        cur_char++;
+        prompt_len++;
+    }
+    
+    /* Show user input progress */
+    mvwaddstr(wind, ycord, xcord + prompt_len, "             ");
+    sprintf(output, out_format, *edit_float);
+    mvwaddstr(wind, ycord, xcord + prompt_len, output);
+    
+    /* Set input length */
+    if (*edit_float == 0.0f && !has_decimal)
+    {
+        input_len = 0;
+    }
+    else if (*edit_float == 0.0f && has_decimal)
+    {
+        input_len = 2;
     }
     else
     {
-       height = LINES;
-       width  = COLS;
-    }   
-
-    // Calculate the maximum number of options that can fit in the menu area
-    max_visible_options = height - MENU_START_ROW - BOTTOM_BORDER_ROW_OFFSET;
-
-    box_window = newwin(height, width, 0, 0);
-    keypad(box_window, TRUE);
-    init_pair(TITLE_COLOR_PAIR, COLOR_YELLOW, COLOR_BLACK);
-    init_pair(HEADER_COLOR_PAIR, COLOR_BLUE, COLOR_BLACK);
-
-    do
-    {
-       werase(box_window);
-       
-       /* Horizontal Lines (and the box itself) */
-       mvwhline (box_window, TOP_BORDER_ROW,                    0,                  ACS_HLINE, width);
-       wattron  (box_window, COLOR_PAIR(TITLE_COLOR_PAIR));
-       mvwprintw(box_window, TITLE_ROW,                         TITLE_LEFT_PADDING, "%s",      "MANAGE COURSES");
-       wattroff (box_window, COLOR_PAIR(TITLE_COLOR_PAIR));
-       mvwhline (box_window, MENU_SEPARATOR_ROW,                1,                  ACS_HLINE, width - MENU_LEFT_PADDING);
-       mvwhline (box_window, height - BOTTOM_BORDER_ROW_OFFSET, 0,                  ACS_HLINE, width);
-
-       /* Vertical Lines */
-       mvwvline (box_window, TOP_BORDER_ROW, 0,         ACS_VLINE, height - LINE_VERTICAL_OFFSET);
-       mvwvline (box_window, TOP_BORDER_ROW, width - 1, ACS_VLINE, height - LINE_VERTICAL_OFFSET);
-
-       /* Corners */
-       mvwaddch(box_window, TOP_BORDER_ROW,                    0,         ACS_ULCORNER);
-       mvwaddch(box_window, height - BOTTOM_BORDER_ROW_OFFSET, 0,         ACS_LLCORNER);
-       mvwaddch(box_window, TOP_BORDER_ROW,                    width - 1, ACS_URCORNER);
-       mvwaddch(box_window, height - BOTTOM_BORDER_ROW_OFFSET, width - 1, ACS_LRCORNER);
-
-       wattron  (box_window, COLOR_PAIR(HEADER_COLOR_PAIR));
-       mvwprintw(box_window, MENU_HEADERS_START, MENU_LEFT_PADDING, "NAME                           NUMBER     INSTRUCTOR             GRADE"); 
-       wattroff (box_window, COLOR_PAIR(HEADER_COLOR_PAIR));
-
-       mvwprintw(box_window, height - FOOTER_TEXT_ROW_OFFSET, MENU_LEFT_PADDING, "New: N    Edit: E    Manage: Enter    Delete: D    Quit: Q");
-
-
-       for (current_option = 0; 
-            current_option < max_visible_options && (top_option_index + current_option) < options_count; 
-            current_option++)
-       {
-           option_index = top_option_index + current_option;
-           
-           row = MENU_START_ROW + current_option; 
-           
-           /* Highlight the currently selected option */
-           if (option_index == highlight)
-           {
-             wattron  (box_window, A_REVERSE);
-             mvwprintw(box_window, row, MENU_LEFT_PADDING, menu_options[option_index]);
-             wattroff (box_window, A_REVERSE);
-           }
-           else
-           {
-             mvwprintw(box_window, row, MENU_LEFT_PADDING, menu_options[option_index]);
-           }
-       }
-       
-       wrefresh(box_window); 
-       choice = wgetch(box_window);
-
-       switch(toupper(choice))
-       {
-          case '\n':
-            create_assignment_menu(&p_courses[highlight]);
-            break;
-          case KEY_UP:
-             if (highlight > 0)
-             {
-                highlight--;
-                if (highlight < top_option_index) {
-                   top_option_index--;
-                }
-             }
-             break;
-          case KEY_DOWN:
-             if (highlight < options_count - 1)
-             {
-                highlight++;
-                if (highlight >= top_option_index + max_visible_options) {
-                   top_option_index++;
-                }
-             }
-             break;
-          case 'N':
-             m_create_course(); //$
-             break;
-          case 'E':
-             m_edit_course(highlight); //$
-             break;
-          case 'D':
-             free_strings(menu_options, options_count);
-             delete_course(p_courses, &options_count, highlight);
-             save_courses(p_courses, options_count);
-             menu_options = courses_to_strings(p_courses, options_count);
-             break;
-          case 'Q':
-             continue_picking = 0;
-             break; 
-          default:
-             choice = 0;
-             break;
-       }
-    } while (continue_picking);
-
-    delwin(box_window);
-    curs_set(1);
-    return choice;
-}
-
-int create_assignment_menu (course *p_course)
-{
-    // --- Layout Constants (Replaces hardcoded numbers) ---
-    const int TOP_BORDER_ROW = 0;             // Row for the top border
-    const int TITLE_ROW = 2;                  // Row for the title
-    const int TITLE_LEFT_PADDING = 32;         // Column for the title
-    const int MENU_SEPARATOR_ROW = 4;         // Row for the separator line below the title
-    const int MENU_START_ROW = MENU_SEPARATOR_ROW + 2; // Row where the first menu item starts (5)
-    const int MENU_HEADERS_START = MENU_SEPARATOR_ROW + 1;
-    const int MENU_LEFT_PADDING = 2;          // Column for the menu items
-    const int FOOTER_TEXT_ROW_OFFSET = 1;     // Offset from height to print footer text
-    const int BOTTOM_BORDER_ROW_OFFSET = 3;   // Offset from height for the bottom border (height - 3)
-    const int LINE_VERTICAL_OFFSET = 2;       // Height reduction for vertical lines (height - 2)
-    const int LINE_HORIZONTAL_OFFSET = 2;     // Width reduction for horizontal lines (width - 2)
-    // ----------------------------------------------------
-                                        
-    WINDOW *box_window;
-    int choice = 0;
-    int highlight = 0;
-    int current_option;
-    int continue_picking = 1;
-    int width;
-    int height;
-    int top_option_index = 0;
-    int max_visible_options;
-    int option_index;
-    int    options_count  = count_assignments(p_course->file_name);
-    int    row;
-    assignment *p_assignments = get_file_assignments(p_course->file_name);
-    getch();
-    char   **menu_options     = assignments_to_strings(p_assignments, options_count, p_course->file_name);
-    float grade;
-
-    if (COLS > PREFERRED_MENU_WIDTH && LINES > PREFERRED_MENU_HEIGHT)
-    {
-       height = PREFERRED_MENU_HEIGHT;
-       width  = PREFERRED_MENU_WIDTH;
+        input_len = (int) log10((double) *edit_float) + 1;
+        if (has_decimal)
+        {
+            input_len++;
+            manipulate = fmod(*edit_float, 1.0f);
+            while (fmod(manipulate, 1.0f) > 0.0f)
+            {
+                input_len++;
+                manipulate *= 10;
+            }
+        }
     }
-    else
+    
+    /* Get user input */
+    wrefresh(wind);
+    while ((user_input = mvwgetch(wind, ycord, xcord + prompt_len + input_len)) != '\n')
     {
-       height = LINES;
-       width  = COLS;
-    }   
-
-    // Calculate the maximum number of options that can fit in the menu area
-    max_visible_options = height - MENU_START_ROW - BOTTOM_BORDER_ROW_OFFSET;
-
-    box_window = newwin(height, width, 0, 0);
-    keypad(box_window, TRUE);
-    init_pair(TITLE_COLOR_PAIR, COLOR_YELLOW,  COLOR_BLACK);
-    init_pair(HEADER_COLOR_PAIR, COLOR_BLUE,   COLOR_BLACK);
-    //$
-    init_pair(GREEN_COLOR_PAIR,  COLOR_GREEN,  COLOR_BLACK);
-    init_pair(BLUE_COLOR_PAIR,   COLOR_BLUE,   COLOR_BLACK);
-    init_pair(YELLOW_COLOR_PAIR, COLOR_YELLOW, COLOR_BLACK);
-    init_pair(RED_COLOR_PAIR,     COLOR_RED,   COLOR_BLACK);
-    //$
-
-
-    do
-    {
-       werase(box_window);
-       
-       /* Horizontal Lines (and the box itself) */
-       mvwhline (box_window, TOP_BORDER_ROW,                    0,                  ACS_HLINE, width);
-       wattron  (box_window, COLOR_PAIR(TITLE_COLOR_PAIR));
-       mvwprintw(box_window, TITLE_ROW,                         TITLE_LEFT_PADDING, "%s",      "MANAGE ASSIGNMENTS");
-       wattroff (box_window, COLOR_PAIR(TITLE_COLOR_PAIR));
-       mvwhline (box_window, MENU_SEPARATOR_ROW,                1,                  ACS_HLINE, width - MENU_LEFT_PADDING);
-       mvwhline (box_window, height - BOTTOM_BORDER_ROW_OFFSET, 0,                  ACS_HLINE, width);
-
-       /* Vertical Lines */
-       mvwvline (box_window, TOP_BORDER_ROW, 0,         ACS_VLINE, height - LINE_VERTICAL_OFFSET);
-       mvwvline (box_window, TOP_BORDER_ROW, width - 1, ACS_VLINE, height - LINE_VERTICAL_OFFSET);
-
-       /* Corners */
-       mvwaddch(box_window, TOP_BORDER_ROW,                    0,         ACS_ULCORNER);
-       mvwaddch(box_window, height - BOTTOM_BORDER_ROW_OFFSET, 0,         ACS_LLCORNER);
-       mvwaddch(box_window, TOP_BORDER_ROW,                    width - 1, ACS_URCORNER);
-       mvwaddch(box_window, height - BOTTOM_BORDER_ROW_OFFSET, width - 1, ACS_LRCORNER);
-
-       wattron  (box_window, COLOR_PAIR(HEADER_COLOR_PAIR));
-       mvwprintw(box_window, MENU_HEADERS_START, MENU_LEFT_PADDING, "DATE  NAME                             GRADE                 COMPLETED"); //Date  | Name                           | Grade                   | Completed
-       wattroff (box_window, COLOR_PAIR(HEADER_COLOR_PAIR));
-
-       mvwprintw(box_window, height - FOOTER_TEXT_ROW_OFFSET, MENU_LEFT_PADDING, "New: N    Edit: ENTER    Delete: D    Quit: Q");
-
-
-       for (current_option = 0; 
-            current_option < max_visible_options && (top_option_index + current_option) < options_count; 
-            current_option++)
-       {
-            option_index = top_option_index + current_option;
-           
-            row = MENU_START_ROW + current_option; 
-
-            /* Set the color of the string based on an assignment grade       */
-            grade = p_assignments[option_index].earned_points / p_assignments[option_index].total_points;
-            if ((grade * 100.0f) >= 90.0f) /* A */
-               wattron(box_window, COLOR_PAIR(GREEN_COLOR_PAIR)); //$
-            else
-            if ((grade * 100.0f) >= 80.0f) /* B */
-               wattron(box_window, COLOR_PAIR(BLUE_COLOR_PAIR));
-            else
-            if ((grade * 100.0f) >= 70.0f); /* C */
-            else
-            if ((grade * 100.0f) >= 60.0f) /* D */
-               wattron(box_window, COLOR_PAIR(YELLOW_COLOR_PAIR));
-            else
-               wattron(box_window, COLOR_PAIR(RED_COLOR_PAIR));
-               
-           /* Highlight the currently selected option */
-           if (option_index == highlight)
-           {
-             wattron  (box_window, A_REVERSE);
-             mvwprintw(box_window, row, MENU_LEFT_PADDING, menu_options[option_index]);
-             wattroff (box_window, A_REVERSE);
-           }
-           else
-           {
-             mvwprintw(box_window, row, MENU_LEFT_PADDING, menu_options[option_index]);
-           }
-           //$ wattroff
-           //$ IF-ELSE like above
-           /* Stop coloring assignments by grade                              */
-           if ((grade * 100.0f) >= 90.0f) /* A */
-              wattroff(box_window, COLOR_PAIR(GREEN_COLOR_PAIR)); //$
-           else
-           if ((grade * 100.0f) >= 80.0f) /* B */
-              wattroff(box_window, COLOR_PAIR(BLUE_COLOR_PAIR));
-           else
-           if ((grade * 100.0f) >= 70.0f); /* C */
-           else
-           if ((grade * 100.0f) >= 60.0f) /* D */
-              wattroff(box_window, COLOR_PAIR(YELLOW_COLOR_PAIR));
-           else
-              wattroff(box_window, COLOR_PAIR(RED_COLOR_PAIR));
-       }
-       
-       wrefresh(box_window); 
-       choice = wgetch(box_window);
-
-       switch(toupper(choice))
-       {
-          case '\n':
-             break;
-          case KEY_UP:
-             if (highlight > 0)
-             {
-                highlight--;
-                if (highlight < top_option_index) {
-                   top_option_index--;
+        
+        /* Handle digits */
+        if (user_input >= 48 && user_input <= 57)
+        {
+    
+            /* Handle the digits after the decimal */
+            if(has_decimal)
+            {
+                if (current_decimal >= (float) pow(10.0, -max_decimal))
+                {
+                    *edit_float += (user_input - 48) * current_decimal;
+                    current_decimal /= 10;
                 }
-             }
-             break;
-          case KEY_DOWN:
-             if (highlight < options_count - 1)
-             {
-                highlight++;
-                if (highlight >= top_option_index + max_visible_options) {
-                   top_option_index++;
+            }
+    
+            /* Handle the digits before the decimal */
+            else
+            {
+                *edit_float *= 10;
+                *edit_float += user_input - 48;
+            }
+        }
+    
+        /* Handle decimal place */
+        if (user_input == (int) '.')
+        {
+            has_decimal = TRUE;
+        }
+        
+        /* Handle backspace */
+        if (user_input == 127)
+        {
+            
+            /* Handle numbers after the decimal*/
+            if (has_decimal)
+            {
+                if(fmod(*edit_float, 1.0f) > 0.0f)
+                {
+                    current_decimal *= 10.0f;
+                    *edit_float -= fmod(*edit_float, current_decimal);
                 }
-             }
-             break;
-          case 'N':
-             break;
-          case 'D':
-             free_strings(menu_options, options_count);
-             delete_assignment(p_course->file_name, p_assignments[highlight].name);
-             p_assignments = get_file_assignments(p_course->file_name);
-getch();
-             menu_options = assignments_to_strings(p_assignments, options_count - 1, p_course->file_name);
-             break;
-          case 'Q':
-             continue_picking = 0;
-             break; 
-          default:
-             choice = 0;
-             break;
-       }
-    } while (continue_picking);
-
-    delwin(box_window);
-    curs_set(1);
-    return choice;
+                else
+                {
+                    has_decimal = FALSE;
+                }
+            }
+            
+            /* Handle numbers before the decimal*/
+            else
+            {
+                *edit_float -= fmod(*edit_float, 10.0f);
+                *edit_float /= 10.0f;
+            }
+        }
+        
+        /* Fix float exceeding max float */
+        if (*edit_float > max_float)
+        {
+            *edit_float = max_float;
+            current_decimal = 0.1f;
+            manipulate = (float) fmod((double) *edit_float, 0.0);
+            while (fmod(manipulate, 1.0f) > 0.0f)
+            {
+                current_decimal /= 10.0f;
+                manipulate *= 10.0f;
+            }
+        }
+        
+        /* Set input length */
+        if (*edit_float == 0.0f && !has_decimal)
+        {
+            input_len = 0;
+        }
+        else if (*edit_float == 0.0f && has_decimal)
+        {
+            input_len = 2;
+        }
+        else
+        {
+            input_len = (int) log10((double) *edit_float) + 1;
+            if (has_decimal)
+            {
+                input_len++;
+                manipulate = fmod(*edit_float, 1.0f);
+                while (fmod(manipulate, 1.0f) > 0.0f)
+                {
+                    input_len++;
+                    manipulate *= 10;
+                }
+            }
+        }
+    
+        /* Show user input progress */
+        mvwaddstr(wind, ycord, xcord + prompt_len, "             ");
+        sprintf(output, out_format, *edit_float);
+        mvwaddstr(wind, ycord, xcord + prompt_len, output);
+        wrefresh(wind);
+    }
+    
+    /* Return integer */
+    return;
 }
 
-/* Uses promts to create a new course and produces the finished course */
-void m_create_course()
+/* Gets the specifications for a new assignment from the user */
+void curses_create_assignment(WINDOW *wind, char *file_name)
 {
-   const int TOP_BORDER_ROW = 0;             // Row for the top border
-   const int TITLE_ROW = 2;                  // Row for the title
-   const int TITLE_LEFT_PADDING = 32;         // Column for the title
-   const int MENU_SEPARATOR_ROW = 4;         // Row for the separator line below the title
-   const int MENU_START_ROW = MENU_SEPARATOR_ROW + 2; // Row where the first menu item starts (5)
-   const int MENU_HEADERS_START = MENU_SEPARATOR_ROW + 1;
-   const int MENU_LEFT_PADDING = 2;          // Column for the menu items
-   const int FOOTER_TEXT_ROW_OFFSET = 1;     // Offset from height to print footer text
-   const int BOTTOM_BORDER_ROW_OFFSET = 3;   // Offset from height for the bottom border (height - 3)
-   const int LINE_VERTICAL_OFFSET = 2;       // Height reduction for vertical lines (height - 2)
+    assignment new_assignment,       /* The generated assignment to be returned */
+               *assignment_list = get_file_assignments(file_name);
+    int        maxx = getmaxx(wind), /* Maximum window width */
+               maxy = getmaxy(wind), /* Maximum window height */
+               assignment_count = count_assignments(file_name);
+    char debug[10];
+    
+    /* Prepare the window for the menu */
+    wclear(wind);
+    wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
+        ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
+    mvwaddstr(wind, 2, 2, "Create New Assignment");
+    mvwaddstr(wind, maxy - 2, 2, "[enter] - Submit Value");
 
-   WINDOW *box_window;
-   int choice = 0;
-   int highlight = 0;
-   int current_option;
-   int continue_picking = 1;
-   int width;
-   int height;
-   int top_option_index = 0;
-   int max_visible_options;
-   int option_index;
-   int    options_count  = count_courses();
-   int    row;
-   course *p_courses       = get_courses();
-   char   **menu_options = courses_to_strings(p_courses, options_count);
+    /* Populate the values of the new assignment */
+    new_assignment.id = curses_get_int(wind, 4, 2, "Enter the id number: ", 9999, FALSE);
+    while (get_assignment_by_id(new_assignment.id, assignment_list, assignment_count).id != -1)
+        curses_edit_int(wind, 4, 2, "Enter the id number: ", 9999, &(new_assignment.id), FALSE);
+    new_assignment.completion_date = curses_get_date(wind, 6, 2, "Enter the due date: ");
+    strcpy(new_assignment.name, curses_get_string(wind, 8, 2, "Enter the name: ", 31));
+    new_assignment.total_points = curses_get_float(wind, 10, 2, "Enter total points for the assignment: ", 100.0f, 2);
+    while (new_assignment.total_points == 0.0f)
+        new_assignment.total_points = curses_get_float(wind, 10, 2, "Enter total points for the assignment: ", 100.0f, 2);
+    new_assignment.earned_points = curses_get_float(wind, 12, 2, "Enter earned points for the assignment: ", new_assignment.total_points, 2);
+    new_assignment.completed = curses_get_int(wind, 14, 2, "Is it completed (0 - no, 1 - yes): ", 1, TRUE);
+    wclear(wind);
+    
+    /* Save the assignment and exit the function */
+    free(assignment_list);
+    save_file_assignment(file_name, new_assignment);
+    return;
+}
 
-   course new_course;
-   char   confirm_save;
-   int    course_count,
-          input_valid;
+/* Edit a user's assignment */
+void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment, char *file_name)
+{
+    int        maxx = getmaxx(wind), /* Maximum window width */
+               maxy = getmaxy(wind), /* Maximum window height */
+               user_selection = 0,   /*  */
+               user_input,
+               assignment_count = count_assignments(file_name),
+               original_id = edit_assignment->id;
+    char       edit_id[23],
+               edit_date[34],
+               edit_name[37],
+               edit_total[30],
+               edit_earned[30],
+               edit_complete[15];
+    assignment *assignment_list = get_file_assignments(file_name);
+    char       debug[10] = "here\0";
+    
+    /* Prepare the window for the menu */
+    wclear(wind);
+    wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
+        ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
+    mvwaddstr(wind, 2, 2, "Edit Assignments");
+    mvwaddstr(wind, maxy - 2, 2, "[enter] - Select value  [q] - quit");
+    
+    /* Prepare option strings */
+    sprintf(edit_id, "ID Number: %4d", edit_assignment->id);
+    sprintf(edit_date, "Due Date: %02d/%02d", edit_assignment->completion_date.month, edit_assignment->completion_date.day);
+    sprintf(edit_name, "Name: %s", edit_assignment->name);
+    sprintf(edit_total, "Total Points: %-5.2f", edit_assignment->total_points);
+    sprintf(edit_earned, "Earned Points: %-5.2f", edit_assignment->earned_points);
+    sprintf(edit_complete, "Is Complete: %1d", edit_assignment->completed);
+    
+    /* Print option strings */
+    wattron  (wind, COLOR_PAIR(8));
+    mvwaddstr(wind, 4, 2, edit_id);
+    wattroff (wind, COLOR_PAIR(8));
+    mvwaddstr(wind, 6, 2, edit_date);
+    mvwaddstr(wind, 8, 2, edit_name);
+    mvwaddstr(wind, 10, 2, edit_total);
+    mvwaddstr(wind, 12, 2, edit_earned);
+    mvwaddstr(wind, 14, 2, edit_complete);
+        
+    /* Handle user input */
+    while ((user_input = mvwgetch(wind, 4 + 2 * user_selection, 2)) != 279 && user_input != (int) 'q')
+    {
+            
+        /* Handle selection */
+        if (user_input == 10)
+        {
+            
+            /* Edit ID number */
+            if (user_selection == 0)
+            {
+                curses_edit_int(wind, 4, 2, "ID number: ", 9999, &(edit_assignment->id), FALSE);
+                while (get_assignment_by_id(edit_assignment->id, assignment_list, assignment_count).id != -1 && edit_assignment->id != original_id)
+                    curses_edit_int(wind, 4, 2, "ID number: ", 9999, &(edit_assignment->id), FALSE);
+                sprintf(edit_id, "ID Number: %4d", edit_assignment->id);
+            }
+            
+            /* Edit due date*/
+            if (user_selection == 1)
+            {
+                curses_edit_date(wind, 6, 2, "Due Date: ", &(edit_assignment->completion_date));
+                sprintf(edit_date, "Due Date: %02d/%02d", edit_assignment->completion_date.month, edit_assignment->completion_date.day);
+            }
+            
+            /* Edit name */
+            if (user_selection == 2)
+            {
+                curses_edit_string(wind, 8, 2, "Name: ", 31, edit_assignment->name);
+                sprintf(edit_name, "Name: %s", edit_assignment->name);
+            }
+            
+            /* Edit total points */
+            if (user_selection == 3)
+            {
+                curses_edit_float(wind, 10, 2, "Total Points: ", 100.0f, 2, &(edit_assignment->total_points));
+                while (edit_assignment->total_points == 0.0f)
+                {
+                    curses_edit_float(wind, 10, 2, "Total Points: ", 100.0f, 2, &(edit_assignment->total_points));
+                }
+                sprintf(edit_total, "Total Points: %-5.2f", edit_assignment->total_points);
+            }
+            
+            /* Edit earned points */
+            if (user_selection == 4)
+            {
+                curses_edit_float(wind, 12, 2, "Earned Points: ", edit_assignment->total_points, 2, &(edit_assignment->earned_points));
+                sprintf(edit_earned, "Earned Points: %-5.2f", edit_assignment->earned_points);
+            }
+            
+            /* Edit completed status */
+            if (user_selection == 5)
+            {
+                edit_assignment->completed = curses_get_int(wind, 14, 2, "Is Complete: ", 1, TRUE);
+                sprintf(edit_complete, "Is Complete: %1d", edit_assignment->completed);
+            }
+            
+        }
+        
+        /* Handle up arrow */
+        if (user_input == 259)
+        {
+            if (user_selection > 0)
+            {
+                user_selection--;
+            }
+        }
+        
+        /* Handle down arrow */
+        if (user_input == 258)
+        {
+            if (user_selection < 5)
+            {
+                user_selection++;
+            }
+        }
+        
+        /* Fix earned points if greater than total points */
+        if (edit_assignment->earned_points > edit_assignment->total_points)
+        {
+            curses_edit_float(wind, 12, 2, "Earned Points: ", edit_assignment->earned_points, 2, &(edit_assignment->earned_points));
+            sprintf(edit_earned, "Earned Points: %-5.2f", edit_assignment->earned_points);
+        }
+        
+        /* Print ID number */
+        if (user_selection == 0)
+        {
+            wattron(wind, COLOR_PAIR(8));
+        }
+        mvwaddstr(wind, 4, 2, edit_id);
+        if (user_selection == 0)
+        {
+            wattroff(wind, COLOR_PAIR(8));
+        }
+        
+        /* Print date */
+        if (user_selection == 1)
+        {
+            wattron(wind, COLOR_PAIR(8));
+        }
+        mvwaddstr(wind, 6, 2, edit_date);
+        if (user_selection == 1)
+        {
+            wattroff(wind, COLOR_PAIR(8));
+        }
+        
+        /* Print name */
+        if (user_selection == 2)
+        {
+            wattron(wind, COLOR_PAIR(8));
+        }
+        mvwaddstr(wind, 8, 2, edit_name);
+        if (user_selection == 2)
+        {
+            wattroff(wind, COLOR_PAIR(8));
+        }
+        
+        /* Print total points */
+        if (user_selection == 3)
+        {
+            wattron(wind, COLOR_PAIR(8));
+        }
+        mvwaddstr(wind, 10, 2, edit_total);
+        if (user_selection == 3)
+        {
+            wattroff(wind, COLOR_PAIR(8));
+        }
+        
+        /* Print earned points */
+        if (user_selection == 4)
+        {
+            wattron(wind, COLOR_PAIR(8));
+        }
+        mvwaddstr(wind, 12, 2, edit_earned);
+        if (user_selection == 4)
+        {
+            wattroff(wind, COLOR_PAIR(8));
+        }
+        
+        /* Print completed status */
+        if (user_selection == 5)
+        {
+            wattron(wind, COLOR_PAIR(8));
+        }
+        mvwaddstr(wind, 14, 2, edit_complete);
+        if (user_selection == 5)
+        {
+            wattroff(wind, COLOR_PAIR(8));
+        }
+    }
+    
+    /* Save the edited assignment */
+    delete_assignment(file_name, original_id);
+    save_file_assignment(file_name, *edit_assignment);
 
-   if (COLS > PREFERRED_MENU_WIDTH && LINES > PREFERRED_MENU_HEIGHT)
-   {
-      height = PREFERRED_MENU_HEIGHT;
-      width  = PREFERRED_MENU_WIDTH;
-   }
-   else
-   {
-      height = LINES;
-      width  = COLS;
-   }
+    return;
+}
 
-   box_window = newwin(height, width, 0, 0);
-   keypad(box_window, TRUE);
+/* Gets the specifications for a new course from the user */
+course curses_create_course(WINDOW *wind)
+{
+    course new_course,       /* The generated assignment to be returned */
+           *course_list = get_courses();
+    int    maxx = getmaxx(wind), /* Maximum window width */
+           maxy = getmaxy(wind), /* Maximum window height */
+           course_count = count_courses();
+    char   debug[10];
+    
+//    int  id;
+//    char course_name[31];
+//    char file_name[60];
+//    char instructor[21];
+//    char course_number[11];
 
-   werase(box_window);
-      
-   /* Horizontal Lines (and the box itself) */
-   mvwhline (box_window, TOP_BORDER_ROW,                    0,                  ACS_HLINE, width);
-   wattron  (box_window, COLOR_PAIR(TITLE_COLOR_PAIR));
-   mvwprintw(box_window, TITLE_ROW,                         TITLE_LEFT_PADDING, "%s",      "CREATE COURSE");
-   wattroff (box_window, COLOR_PAIR(TITLE_COLOR_PAIR));
-   mvwhline (box_window, MENU_SEPARATOR_ROW,                1,                  ACS_HLINE, width - MENU_LEFT_PADDING);
-   mvwhline (box_window, height - BOTTOM_BORDER_ROW_OFFSET, 0,                  ACS_HLINE, width);
+    /* Prepare the window for the menu */
+    wclear(wind);
+    wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
+        ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
+    mvwaddstr(wind, 2, 2, "Create New Course");
+    mvwaddstr(wind, maxy - 2, 2, "[enter] - Submit Value");
+        
+    /* Populate the values of the new assignment */
+    new_course.id = curses_get_int(wind, 4, 2, "Enter the id number: ", 9999, FALSE);
+    while (get_course_by_id(course_list, course_count, new_course.id) != NULL)
+        curses_edit_int(wind, 4, 2, "Enter the id number: ", 9999, &(new_course.id), FALSE);
+    strcpy(new_course.course_name, curses_get_string(wind, 6, 2, "Enter the name: ", 31));
+    sprintf(new_course.file_name, "save-files/%s-assignments.bin", new_course.course_name);
+    strcpy(new_course.instructor, curses_get_string(wind, 8, 2, "Enter the instructor: ", 21));
+    strcpy(new_course.course_number, curses_get_string(wind, 10, 2, "Enter the course number: ", 7));
+    wclear(wind);
+    
+    /* Return the assignment */
+    return new_course;
+}
 
-   /* Vertical Lines */
-   mvwvline (box_window, TOP_BORDER_ROW, 0,         ACS_VLINE, height - LINE_VERTICAL_OFFSET);
-   mvwvline (box_window, TOP_BORDER_ROW, width - 1, ACS_VLINE, height - LINE_VERTICAL_OFFSET);
+/* Edit a user's course */
+void curses_edit_course(WINDOW *wind, course *edit_course)
+{
+    int     maxx = getmaxx(wind), /* Maximum window width */
+            maxy = getmaxy(wind), /* Maximum window height */
+            user_selection = 0,   /*  */
+            user_input,
+            course_count = count_courses(),
+            original_id = edit_course->id;
+    char    edit_id[23],
+            edit_name[37],
+            edit_instructor[38],
+            edit_course_number[30];
+    course *course_list = get_courses();
+    char   debug[10] = "here\0";
+    
+    /* Prepare the window for the menu */
+    wclear(wind);
+    wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
+        ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
+    mvwaddstr(wind, 2, 2, "Edit Course");
+    mvwaddstr(wind, maxy - 2, 2, "[enter] - Select value  [q] - quit");
+        
+    /* Prepare option strings */
+    sprintf(edit_id, "ID Number: %-4d", edit_course->id);
+    sprintf(edit_name, "Name: %s", edit_course->course_name);
+    sprintf(edit_instructor, "Instructor Name: %s", edit_course->instructor);
+    sprintf(edit_course_number, "Course Number: %s", edit_course->course_number);
+    
+    /* Print option strings */
+    wattron  (wind, COLOR_PAIR(8));
+    mvwaddstr(wind, 4, 2, edit_id);
+    wattroff (wind, COLOR_PAIR(8));
+    mvwaddstr(wind, 6, 2, edit_name);
+    mvwaddstr(wind, 8, 2, edit_instructor);
+    mvwaddstr(wind, 10, 2, edit_course_number);
+    
+    /* Handle user input */
+    while ((user_input = mvwgetch(wind, 4 + 2 * user_selection, 2)) != 279 && user_input != (int) 'q')
+    {
+        
+        /* Handle selection */
+        if (user_input == 10)
+        {
+            mvwaddstr(wind, maxy - 2, 2, "[enter] - Submit Value            ");
+            
+            /* Edit ID number */
+            if (user_selection == 0)
+            {
+                curses_edit_int(wind, 4, 2, "ID number: ", 9999, &(edit_course->id), FALSE);
+                while (get_course_by_id(course_list, course_count, edit_course->id) != NULL && edit_course->id != original_id)
+                    curses_edit_int(wind, 4, 2, "ID number: ", 9999, &(edit_course->id), FALSE);
+                sprintf(edit_id, "ID Number: %-4d", edit_course->id);
+            }
+            
+            /* Edit course name */
+            if (user_selection == 1)
+            {
+                curses_edit_string(wind, 6, 2, "Name: ", 31, edit_course->course_name);
+                sprintf(edit_name, "Name: %s", edit_course->course_name);
+                // sprintf(new_course.file_name, "save-files/%s-assignments.bin", new_course.course_name);
+            }
+            
+            /* Edit instructor */
+            if (user_selection == 2)
+            {
+                curses_edit_string(wind, 8, 2, "Instructor Name: ", 21, edit_course->instructor);
+                sprintf(edit_instructor, "Instructor Name: %s", edit_course->instructor);
+            }
+            
+            /* Edit course number */
+            if (user_selection == 3)
+            {
+                curses_edit_string(wind, 10, 2, "Course Number: ", 7, edit_course->course_number);
+                sprintf(edit_course_number, "Course Number: %s", edit_course->course_number);
+            }
+            mvwaddstr(wind, maxy - 2, 2, "[enter] - Select value  [q] - quit");
+        }
+        
+        mvwaddstr(wind, 4,  2, "                                                ");
+        mvwaddstr(wind, 6,  2, "                                                ");
+        mvwaddstr(wind, 8,  2, "                                                ");
+        mvwaddstr(wind, 10, 2, "                                                ");
 
-   /* Corners */
-   mvwaddch(box_window, TOP_BORDER_ROW,                    0,         ACS_ULCORNER);
-   mvwaddch(box_window, height - BOTTOM_BORDER_ROW_OFFSET, 0,         ACS_LLCORNER);
-   mvwaddch(box_window, TOP_BORDER_ROW,                    width - 1, ACS_URCORNER);
-   mvwaddch(box_window, height - BOTTOM_BORDER_ROW_OFFSET, width - 1, ACS_LRCORNER);
+        /* Handle up arrow */
+        if (user_input == 259)
+        {
+            if (user_selection > 0)
+            {
+                user_selection--;
+            }
+        }
+        
+        /* Handle down arrow */
+        if (user_input == 258)
+        {
+            if (user_selection < 3)
+            {
+                user_selection++;
+            }
+        }
+        
+        /* Print ID number */
+        if (user_selection == 0)
+        {
+            wattron(wind, COLOR_PAIR(8));
+        }
+        mvwaddstr(wind, 4, 2, edit_id);
+        if (user_selection == 0)
+        {
+            wattroff(wind, COLOR_PAIR(8));
+        }
+        
+        /* Print course name */
+        if (user_selection == 1)
+        {
+            wattron(wind, COLOR_PAIR(8));
+        }
+        mvwaddstr(wind, 6, 2, edit_name);
+        if (user_selection == 1)
+        {
+            wattroff(wind, COLOR_PAIR(8));
+        }
+        
+        /* Print instructor */
+        if (user_selection == 2)
+        {
+            wattron(wind, COLOR_PAIR(8));
+        }
+        mvwaddstr(wind, 8, 2, edit_instructor);
+        if (user_selection == 2)
+        {
+            wattroff(wind, COLOR_PAIR(8));
+        }
+        
+        /* Print course number */
+        if (user_selection == 3)
+        {
+            wattron(wind, COLOR_PAIR(8));
+        }
+        mvwaddstr(wind, 10, 2, edit_course_number);
+        if (user_selection == 3)
+        {
+            wattroff(wind, COLOR_PAIR(8));
+        }
+    }
+    
+    return;
+}
 
-   mvwprintw(box_window, MENU_SEPARATOR_ROW + 2, MENU_LEFT_PADDING, "Course Name:   ");
-   mvwprintw(box_window, MENU_SEPARATOR_ROW + 4, MENU_LEFT_PADDING, "Instructor:    ");
-   mvwprintw(box_window, MENU_SEPARATOR_ROW + 6, MENU_LEFT_PADDING, "Course Number: ");
-   
-   wrefresh(box_window);
-   
-   strncpy(new_course.course_name,   get_user_string(sizeof(new_course.course_name),   MENU_SEPARATOR_ROW + 2, MENU_LEFT_PADDING + 15), sizeof(new_course.course_name));
-   strncpy(new_course.instructor,    get_user_string(sizeof(new_course.instructor),    MENU_SEPARATOR_ROW + 4, MENU_LEFT_PADDING + 15), sizeof(new_course.instructor));
-   strncpy(new_course.course_number, get_user_string(sizeof(new_course.course_number), MENU_SEPARATOR_ROW + 6, MENU_LEFT_PADDING + 15), sizeof(new_course.course_number));
+/* Create a menu for the user to manipulate courses */
+void curses_course_menu(WINDOW *wind)
+{
+    course *p_course_list = get_courses(),
+           *p_course_tracer_1,
+           *p_course_tracer_2,
+           *p_current_course = p_course_list,
+           *p_temp_course_list;
+    int    user_input = 0,
+           course_count = count_courses(),
+           maxy = getmaxy(wind),
+           maxx = getmaxx(wind),
+           scroll_offset = 0;
+    char   course_line[100];
 
-   /* Assign file name */
-   sprintf(new_course.file_name, "save-files/%s-assignments.bin", new_course.course_name);
-   replace_spaces(new_course.file_name, '_');
 
-   werase(box_window);
-   
-   /* Horizontal Lines (and the box itself) */
-   mvwhline (box_window, TOP_BORDER_ROW,                    0,                  ACS_HLINE, width);
-   wattron  (box_window, COLOR_PAIR(TITLE_COLOR_PAIR));
-   mvwprintw(box_window, TITLE_ROW,                         TITLE_LEFT_PADDING, "%s",      "CREATE COURSE");
-   wattroff (box_window, COLOR_PAIR(TITLE_COLOR_PAIR));
-   mvwhline (box_window, MENU_SEPARATOR_ROW,                1,                  ACS_HLINE, width - MENU_LEFT_PADDING);
-   mvwhline (box_window, height - BOTTOM_BORDER_ROW_OFFSET, 0,                  ACS_HLINE, width);
-   
-   /* Vertical Lines */
-   mvwvline (box_window, TOP_BORDER_ROW, 0,         ACS_VLINE, height - LINE_VERTICAL_OFFSET);
-   mvwvline (box_window, TOP_BORDER_ROW, width - 1, ACS_VLINE, height - LINE_VERTICAL_OFFSET);
-   
-   /* Corners */
-   mvwaddch(box_window, TOP_BORDER_ROW,                    0,         ACS_ULCORNER);
-   mvwaddch(box_window, height - BOTTOM_BORDER_ROW_OFFSET, 0,         ACS_LLCORNER);
-   mvwaddch(box_window, TOP_BORDER_ROW,                    width - 1, ACS_URCORNER);
-   mvwaddch(box_window, height - BOTTOM_BORDER_ROW_OFFSET, width - 1, ACS_LRCORNER);
-   
-   mvwprintw(box_window, MENU_SEPARATOR_ROW + 2, MENU_LEFT_PADDING, "Do you want to save this course to your courses list? (Y/N): ");
-   
-   wrefresh(box_window);
+    /* Prepare the screen */
+    wclear(wind);
+    wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
+        ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
+    mvwaddstr(wind, 2, 2, "Course Menu");
+    mvwaddstr(wind, maxy - 2, 2, "[enter] - Select course  [q] - quit  [c] - create  [e] - edit  [d] - delete");
 
-   noecho();
-   do
-   {
-      choice = wgetch(box_window);
-   } while (choice != 'y' && choice != 'Y' && choice != 'n' && choice != 'N');
-   echo();
+    /* Print course menu */
+    p_course_tracer_1 = p_course_list;
+    if (p_course_list != NULL)
+    {
+        while (p_course_tracer_1 - p_course_list < maxy - 8)
+        {
+            if (p_course_tracer_1 == p_current_course)
+            {
+                wattron(wind, COLOR_PAIR(8));
+            }
+            sprintf(course_line, "%-4d   %-6s   %-30s   %s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
+            //mvwaddstr(wind, 4 + , 2, course_line);
+            if (p_course_tracer_1 == p_current_course)
+            {
+                wattroff(wind, COLOR_PAIR(8));
+            }
+        }
+    }
 
-   
-   
-   /* Save or discard depending on user selection */
-   if (choice == 'y' || choice == 'Y' )
-   {
-      p_courses    = get_courses();
-      course_count = count_courses();
-      p_courses    = realloc(p_courses, (course_count + 1) * sizeof(course));
-      
-      p_courses[course_count] = new_course;
-      course_count++;
-
-      save_courses(p_courses, course_count);
-   }
+    /* Get user input */
+    wrefresh(wind);
+    while ((user_input = mvwgetch(wind, 2, 2)) != 10)
+    {
+        
+        /* Create course */
+        if (user_input == 'c')
+        {
+            
+            /* Allocate memory for the list of courses                                 */
+            if ((p_temp_course_list = (course *)malloc((course_count + 1) * sizeof(course))) == NULL)
+            {
+                endwin();
+                printf("\n\nERROR: An error occurred in curses_course_menu().");
+                printf(  "\n       Unable to allocate memory for the course list.");
+                printf(  "\n       Program is aborting.");
+                exit  (EXIT_FAILURE);
+            }
+            
+            p_course_tracer_1 = p_course_list;
+            p_course_tracer_2 = p_temp_course_list;
+            while (p_course_tracer_1 - p_course_list < course_count);
+            {
+                *p_course_tracer_2 = *p_course_tracer_1;
+                p_course_tracer_1++;
+                p_course_tracer_2++;
+            }
+            free(p_course_list);
+            *p_course_tracer_2 = curses_create_course(wind);
+            course_count++;
+            save_courses(p_temp_course_list, course_count);
+            p_course_list = p_temp_course_list;
+        }
+        
+        /* Edit course*/
+        if (user_input == 'e')
+        {
+            
+        }
+        
+        /* Create assignment */
+        if (user_input == 'C')
+        {
+            
+        }
+        
+        /* Edit assignment */
+        if (user_input == 'E')
+        {
+            
+        }
+        
+        /* Move course selector up */
+        if (user_input == 259)
+        {
+            
+        }
+        
+        /* Move course selector down */
+        if (user_input == 258)
+        {
+            
+        }
+        
+        /* Move assignment selector up */
+        if (user_input == 261)
+        {
+            
+        }
+        
+        /* Move assignment selector down */
+        if (user_input == 260)
+        {
+            
+        }
+        
+        return;
+        
+        /*
+        int count_courses();
+        course *get_courses();
+        void save_courses(course *p_courses, int number_courses);
+        course *get_course_by_id(course *p_course_list, int num_courses, int id);
+        
+        assignment get_assignment_by_id(int id, assignment *p_assignments, int num_assignments);
+        int save_file_assignment(const char *p_assignments_filename, assignment new_assignment);
+        int count_assignments(const char *p_assignments_filename);
+        assignment *get_file_assignments(const char *p_assignments_filename);
+        int delete_assignment(const char *p_assignments_filename, const char *p_assignment_name);
+        */
+    }
 }
