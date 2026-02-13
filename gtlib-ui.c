@@ -480,10 +480,6 @@ int curses_get_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int m
          user_input = 0,             /* Holds user's last key press                              */
          prompt_len = 0,             /* Tracks length of the input prompt                        */
          input_len = 0;              /* Length of the number being entered                       */
-
-    // sprintf(debug, "%10d", someint);
-    // mvwaddstr(wind, 11, 15, debug);
-    // wrefresh(wind);
     
     /* Print the prompt */
     while (*cur_char != '\0')
@@ -1141,12 +1137,6 @@ course curses_create_course(WINDOW *wind)
            *course_list = get_courses();
     int    maxy = getmaxy(wind), /* Maximum window height */
            course_count = count_courses();
-    
-//    int  id;
-//    char course_name[31];
-//    char file_name[60];
-//    char instructor[21];
-//    char course_number[11];
 
     /* Prepare the window for the menu */
     wclear(wind);
@@ -1519,13 +1509,6 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
         ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
     mvwaddstr(wind, 2, 2, "Assignment Menu");
     mvwaddstr(wind, maxy - 2, 2, "[enter] - Calculate grade  [q] - quit  [c] - create  [e] - edit  [d] - delete  [s] - sort  [f] - filter");
-
-//    int   id;              /* Assignment's ID number                           */
-//    date  completion_date; /* Date that the assignment is due                  */
-//    char  name[31];        /* Assignment's name                                */
-//    float earned_points;   /* Points that were earned                          */
-//    float total_points;    /* Points that are possible to earn                 */
-//    int   completed;       /* Assignment completion status (0 = No, 1 = Yes)   */
 
     /* Print assignment menu */
     p_assignment_tracer_1 = p_assignment_list;
