@@ -1503,7 +1503,7 @@ assignment *curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list,
     return NULL;
 }
 
-void curses_calculate_grade(WINDOW *wind, course *p_assignment_list, int assignment_count)
+void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int assignment_count)
 {
     float points_needed,
           target_grade     = get_target_grade            () / 100.0f,
