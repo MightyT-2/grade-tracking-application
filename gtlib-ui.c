@@ -1488,10 +1488,13 @@ void curses_course_menu(WINDOW *wind)
 /***********************************************************************/
 /*      Filter an array of assignments based on completion status      */
 /***********************************************************************/
-assignment *curses_filter_assignments(WINDOW *wind, assignment *p_assignment_list, int *p_assignment_count)
+assignment *curses_filter_assignments(WINDOW *p_wind,
+                                      assignment *p_assignment_list,
+                                      int *p_assignment_count)
 {
-    // put code for filtering assignments here. DO NOT REINVENT THE WHEEL, TRY TO USE THE PREEXISTING FUNCTIONS MENTIONED IN THE TASK'S DESCRIPTION
-    return NULL;
+   // put code for filtering assignments here. DO NOT REINVENT THE WHEEL, TRY TO USE THE PREEXISTING FUNCTIONS MENTIONED IN THE TASK'S DESCRIPTION
+   abort(); // TODO: Ethan
+   return NULL;
 }
 
 /***********************************************************************/
