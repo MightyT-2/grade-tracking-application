@@ -1537,7 +1537,9 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
         
         /* Calculate course target grade */
         if (user_input == 10)
+        {
             curses_calculate_grade(wind, p_assignment_list, assignment_count);
+        }
        
         /* Create assignment */
         if (user_input == (int) 'c')
@@ -1585,13 +1587,13 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
         /* Sort assignment*/
         if (user_input == (int) 's')
         {
-            /* put code here to call curses__edit_assignment function */
+            /* put code here to call curses_sort_assignment function */
         }
         
         /* Filter assignment*/
         if (user_input == (int) 'f')
         {
-            /* put code here to call curses__edit_assignment function */
+            /* put code here to call curses_filter_assignment function */
         }
         
         /*
@@ -1638,30 +1640,34 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
 
 void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int assignment_count)
 {
-    float points_needed = 100.0f,
-          target_grade     = get_target_grade(),
+    float points_needed,
+          target_grade     = get_target_grade(), /* Decimal form */
           current_possible = get_all_points_possible     (p_assignment_list, assignment_count),
           current_total    = get_all_points_received     (p_assignment_list, assignment_count),
-          points_remaining = calculate_uncompleted_points(p_assignment_list, assignment_count);
+          points_remaining = calculate_uncompleted_points(p_assignment_list, assignment_count),
+          total_points_possible = current_possible + points_remaining,
+          current_grade_percentage = current_total / total_points_possible; /* Decimal form */
     char  target_line[10],
-          points_line[15];
-    int   user_input = 0;
+          points_line[100];
+    int   user_input = 0,
+          max_y = getmaxy(wind);
 
     do
     {    
         wclear (wind);
         wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
                     ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
-        points_needed = (target_grade * (current_possible + points_remaining))
-                                                          - current_total;
-        mvwaddstr(wind, 4, 3, "To achieve your target grade of:");
-        sprintf(target_line, "%.2f", target_grade);
-        mvwaddstr(wind, 5, 4, target_line);
-        mvwaddstr(wind, 7, 3, "You must get this many points:");
+        
+        points_needed = ((target_grade / 100.0f) - current_grade_percentage) * total_points_possible;
+        mvwaddstr(wind, 2, 3, "To achieve your target grade of:");
+        sprintf(target_line, "%.2f%%", target_grade);
+        mvwaddstr(wind, 4, 4, target_line);
+        mvwaddstr(wind, 6, 3, "You must get this many points:");
         sprintf(points_line, "%.2f (%.2f%%)", points_needed, (points_needed / points_remaining) * 100.0f);
-        mvwaddstr(wind, 9, 4, points_line);
-        mvwaddstr(wind, 11, 3, "over all remaining assignments");
-        mvwaddstr(wind, 13, 2, "Would you like to change the target grade?");
+        mvwaddstr(wind, 8, 4, points_line);
+        mvwaddstr(wind, 10, 3, "over all remaining assignments.");
+        mvwaddstr(wind, 12, 2, "Would you like to change the target grade?");
+        mvwaddstr(wind, max_y - 2, 2, "[enter] - New Target Grade  [q] - quit");
         
         user_input = mvwgetch(wind, 2, 2);
         if(user_input == 10)
@@ -1671,7 +1677,7 @@ void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int ass
         }
     }
     while (user_input != 'q');
-    
+    wclear(wind);
     return;
 }
 
