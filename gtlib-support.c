@@ -441,16 +441,16 @@ float calculate_current_grade(const char *p_assignments_filename, int print_outp
    return percentage;
 }
 
-/******************************************************************************/
-/*                   Free the allocated memeory of a string                   */
-/******************************************************************************/
-void free_strings(char **strings, int number_strings)
-{
-   if (free_strings == NULL) return;
+// /******************************************************************************/
+// /*                   Free the allocated memeory of a string                   */
+// /******************************************************************************/
+// void free_strings(char **strings, int number_strings)
+// {
+//    if (free_strings == NULL) return;
     
-   for (int i = 0; i < number_strings; i++) {
-      free(strings[i]);
-   }
-   free(strings);
-   return;
-}
+//    for (int i = 0; i < number_strings; i++) {
+//       free(strings[i]);
+//    }
+//    free(strings);
+//    return;
+// }

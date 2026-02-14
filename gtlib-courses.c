@@ -255,8 +255,7 @@ void edit_courses(int id)
           user_choice;           /* User menu option flag                     */
    course *p_courses,            /* Points to the list of courses             */
           *p_editing_course;     /* Points to the course being edited         */
-   int    number_courses,        /* The number of courses in the list         */
-          input_valid;           /* User input validation flag                */
+   int    number_courses;        /* The number of courses in the list         */
    
    p_courses  = get_courses();
    number_courses = count_courses();
