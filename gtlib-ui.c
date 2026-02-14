@@ -1546,7 +1546,7 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
             {
                 wattron(wind, COLOR_PAIR(8));
             }
-            sprintf(assignment_line, "%-4d   %02d/%02d   %-30s   %-6.2f   %-6.2f   %-5s", p_assignment_tracer_1->id, p_assignment_tracer_1->completion_date.month, p_assignment_tracer_1->completion_date.day, p_assignment_tracer_1->name, p_assignment_tracer_1->total_points, p_assignment_tracer_1->earned_points, p_assignment_tracer_1->completed ? "True" : "False");
+            sprintf(assignment_line, "%-4d   %02d/%02d   %-30s   %-6.2f   %-6.2f   %-5s", p_assignment_tracer_1->id, p_assignment_tracer_1->completion_date.month, p_assignment_tracer_1->completion_date.day, p_assignment_tracer_1->name, p_assignment_tracer_1->total_points, p_assignment_tracer_1->earned_points, p_assignment_tracer_1->completed ? "Completed" : "Not Completed");
             mvwaddstr(wind, 5 + p_assignment_tracer_1 - p_assignment_list, 2, assignment_line);
             if (p_assignment_tracer_1 == p_current_assignment)
             {
@@ -1646,7 +1646,7 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
                 {
                     wattron(wind, COLOR_PAIR(8));
                 }
-                sprintf(assignment_line, "%-4d   %02d/%02d   %-30s   %-6.2f   %-6.2f   %-5s", p_assignment_tracer_1->id, p_assignment_tracer_1->completion_date.month, p_assignment_tracer_1->completion_date.day, p_assignment_tracer_1->name, p_assignment_tracer_1->total_points, p_assignment_tracer_1->earned_points, p_assignment_tracer_1->completed ? "True" : "False");
+                sprintf(assignment_line, "%-4d   %02d/%02d   %-30s   %-6.2f   %-6.2f   %-5s", p_assignment_tracer_1->id, p_assignment_tracer_1->completion_date.month, p_assignment_tracer_1->completion_date.day, p_assignment_tracer_1->name, p_assignment_tracer_1->total_points, p_assignment_tracer_1->earned_points, p_assignment_tracer_1->completed ? "Completed" : "Not Completed");
                 mvwaddstr(wind, 5 + p_assignment_tracer_1 - p_assignment_list - scroll_offset, 2, assignment_line);
                 if (p_assignment_tracer_1 == p_current_assignment)
                 {
