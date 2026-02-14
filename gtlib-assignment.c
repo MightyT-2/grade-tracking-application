@@ -666,7 +666,7 @@ assignment *get_file_assignments(const char *p_assignments_filename)
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the assignment list.");
-      printf(  "         Program is aborting.");
+      printf(    "       Program is aborting.");
       exit  (EXIT_FAILURE);
    }
 
@@ -713,7 +713,7 @@ int delete_assignment(const char *p_assignments_filename, int assignment_id)
    /* assignments except the deleted one into the temporary file              */
    while (fread(&asgmt, sizeof(assignment), 1, asgmt_file))
    {
-      if (asgmt.id, assignment_id)
+      if (asgmt.id == assignment_id)
       {
          delete_success *= fwrite(&asgmt, sizeof(assignment), 1, temp_asgmt_file);
       }
@@ -870,7 +870,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the assignment filter.");
-      printf(  "         Program is aborting.");
+      printf(    "       Program is aborting.");
       exit  (EXIT_FAILURE);
    }
    
@@ -890,7 +890,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the filtered assignments.");
-      printf(  "         Program is aborting.");
+      printf(    "       Program is aborting.");
       exit  (EXIT_FAILURE);
    }
    
