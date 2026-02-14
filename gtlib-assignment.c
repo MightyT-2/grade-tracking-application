@@ -969,86 +969,86 @@ int compare(assignment *p_assignment1, assignment *p_assignment2, compare_functi
    return result;
 }
 
-/* Get an array of output strings corresponding to a assignments list */
-char **assignments_to_strings(assignment *p_assignments, int assignments_count, const char *p_filename)
-{
-   assignment *p_assignment; /* Pointer to current assignment being   */
-                             /* handled                               */
-   char *current_color;
-   char *completed;          /* Pointer to a string saying whether    */
-                             /* the current assignment is complete    */
-   float current_grade;
-   char *date_str; // TODO: is this used before it is allocated?
-   char **assignment_strings;
+// /* Get an array of output strings corresponding to a assignments list */
+// char **assignments_to_strings(assignment *p_assignments, int assignments_count, const char *p_filename)
+// {
+//    assignment *p_assignment; /* Pointer to current assignment being   */
+//                              /* handled                               */
+//    char *current_color;
+//    char *completed;          /* Pointer to a string saying whether    */
+//                              /* the current assignment is complete    */
+//    float current_grade;
+//    char *date_str; // TODO: is this used before it is allocated?
+//    char **assignment_strings;
 
-   // Allocate memory for array of string pointers
-   if ((assignment_strings = (char **)malloc(assignments_count * sizeof(char *))) == NULL) {
-      perror("ERROR: Cannot allocate memory in assignments_to_strings");
-      abort();
-   }
+//    // Allocate memory for array of string pointers
+//    if ((assignment_strings = (char **)malloc(assignments_count * sizeof(char *))) == NULL) {
+//       perror("ERROR: Cannot allocate memory in assignments_to_strings");
+//       abort();
+//    }
 
-   for (int i = 0; i < assignments_count; i++)
-   {
-      // Allocate memory for the string
-      assignment_strings[i] = (char *)malloc(71 * sizeof(char));
-      if (assignment_strings[i] == NULL) {
-         // Free previously allocated memory on failure
-         for (int j = 0; j < i; j++) {
-            free(assignment_strings[j]);
-         }
-         free(assignment_strings);
-         return NULL;
-      }
-   }
+//    for (int i = 0; i < assignments_count; i++)
+//    {
+//       // Allocate memory for the string
+//       assignment_strings[i] = (char *)malloc(71 * sizeof(char));
+//       if (assignment_strings[i] == NULL) {
+//          // Free previously allocated memory on failure
+//          for (int j = 0; j < i; j++) {
+//             free(assignment_strings[j]);
+//          }
+//          free(assignment_strings);
+//          return NULL;
+//       }
+//    }
 
-   for (p_assignment = p_assignments; p_assignment - p_assignments < assignments_count; p_assignment++)
-   {
-      /* Display yes or no based on completed flag */
-      if (p_assignment->completed)
-         completed = "Yes";
-      else
-         completed = "No";
+//    for (p_assignment = p_assignments; p_assignment - p_assignments < assignments_count; p_assignment++)
+//    {
+//       /* Display yes or no based on completed flag */
+//       if (p_assignment->completed)
+//          completed = "Yes";
+//       else
+//          completed = "No";
 
-      /* Determine color of grade record */
-      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 90.0f) /* A */
-         current_color = GREEN;
-      else
-      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 80.0f) /* B */
-         current_color = BLUE;
-      else
-      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 70.0f) /* C */
-         current_color = COLOR_RESET;
-      else
-      if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 60.0f) /* D */
-         current_color = ORANGE;
-      else
-         current_color = RED;
+//       /* Determine color of grade record */
+//       if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 90.0f) /* A */
+//          current_color = GREEN;
+//       else
+//       if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 80.0f) /* B */
+//          current_color = BLUE;
+//       else
+//       if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 70.0f) /* C */
+//          current_color = COLOR_RESET;
+//       else
+//       if (((p_assignment->earned_points / p_assignment->total_points) * 100.0f) >= 60.0f) /* D */
+//          current_color = ORANGE;
+//       else
+//          current_color = RED;
 
-      /* Create date string */
-      snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.month, p_assignment->completion_date.day);
+//       /* Create date string */
+//       snprintf(date_str, 5, "%02d/%02d", p_assignment->completion_date.month, p_assignment->completion_date.day);
 
-      /* Avoid dividing by zero */
-      if (p_assignment->total_points <= 0.0f)
-         current_grade = 0.0f;
-      else 
-         current_grade = (p_assignment->earned_points / p_assignment->total_points) * 100.0f;
+//       /* Avoid dividing by zero */
+//       if (p_assignment->total_points <= 0.0f)
+//          current_grade = 0.0f;
+//       else 
+//          current_grade = (p_assignment->earned_points / p_assignment->total_points) * 100.0f;
 
-      snprintf(assignment_strings[p_assignment - p_assignments], 71, "%5s %-30s %6.2f/%6.2f (%6.2f%%) %-3s",
-               date_str,  /* Date */
-               p_assignment->name,  /* Name */
-               p_assignment->earned_points, p_assignment->total_points,
-                  current_grade,  /* Score */
-               completed);
+//       snprintf(assignment_strings[p_assignment - p_assignments], 71, "%5s %-30s %6.2f/%6.2f (%6.2f%%) %-3s",
+//                date_str,  /* Date */
+//                p_assignment->name,  /* Name */
+//                p_assignment->earned_points, p_assignment->total_points,
+//                   current_grade,  /* Score */
+//                completed);
 
-      // /* Print the assignment rows */
-      // printf("\n| %s%2d%s | %s%5s%s | %s%-30s%s | %s%6.2f/%6.2f (%6.2f%%)%s | %s%-3s%s       |",
-      //  current_color, p_assignment->id,   COLOR_RESET,  /* ID */
-      //  current_color, date_str,           COLOR_RESET,  /* Date */
-      //  current_color, p_assignment->name, COLOR_RESET,  /* Name */
-      //  current_color, p_assignment->earned_points, p_assignment->total_points,
-      //     current_grade, COLOR_RESET,                   /* Score */
-      //  current_color, completed,          COLOR_RESET); /* Completed */
-   }
+//       // /* Print the assignment rows */
+//       // printf("\n| %s%2d%s | %s%5s%s | %s%-30s%s | %s%6.2f/%6.2f (%6.2f%%)%s | %s%-3s%s       |",
+//       //  current_color, p_assignment->id,   COLOR_RESET,  /* ID */
+//       //  current_color, date_str,           COLOR_RESET,  /* Date */
+//       //  current_color, p_assignment->name, COLOR_RESET,  /* Name */
+//       //  current_color, p_assignment->earned_points, p_assignment->total_points,
+//       //     current_grade, COLOR_RESET,                   /* Score */
+//       //  current_color, completed,          COLOR_RESET); /* Completed */
+//    }
     
-   return assignment_strings;
-}
+//    return assignment_strings;
+// }
