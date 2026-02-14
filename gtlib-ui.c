@@ -1330,7 +1330,7 @@ void curses_course_menu(WINDOW *wind)
     wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
         ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
     mvwaddstr(wind, 2, 2, "Course Menu");
-    mvwaddstr(wind, maxy - 2, 2, "[enter] - Select course  [q] - quit  [c] - create  [e] - edit  [d] - delete");
+    mvwaddstr(wind, maxy - 2, 2, "[enter] - Select course  [q] - quit  [c] - create  [e] - edit  [d] - delete  [g] - calculate grades");
 
     /* Print course menu */
     p_course_tracer_1 = p_course_list;
@@ -1403,7 +1403,7 @@ void curses_course_menu(WINDOW *wind)
         {
             /* put code here to call curses_edit_course function */
         }
-        
+
         /* Move course selector up */
         if (user_input == 259)
         {
@@ -1442,7 +1442,7 @@ void curses_course_menu(WINDOW *wind)
         assignment *get_file_assignments(const char *p_assignments_filename);
         int delete_assignment(const char *p_assignments_filename, const char *p_assignment_name);
         */
-
+        wclear(wind);
         wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
         ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
         mvwaddstr(wind, 2, 2, "Course Menu");
@@ -1632,3 +1632,68 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
     return;
 }
 
+void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int assignment_count)
+{
+    float points_needed,
+          target_grade     = get_target_grade            () / 100.0f,
+          current_possible = get_all_points_possible     (p_assignment_list, assignment_count),
+          current_total    = get_all_points_received     (p_assignment_list, assignment_count),
+          points_remaining = calculate_uncompleted_points(p_assignment_list, assignment_count);
+    char  target_line[7],
+          points_line[20];
+    int   user_input = 0;
+
+    do
+    {    
+        wclear (wind);
+        wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
+                    ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
+        points_needed = (target_grade * (current_possible + points_remaining))
+                                                                    - current_total;
+        //mvwaddstr(wind, 2, 2, p_current_course->course_name);
+        mvwaddstr(wind, 4, 3, "To achieve your target grade of:");
+        sprintf(target_line, "%.2f", target_grade);
+        mvwaddstr(wind, 5, 4, target_line);
+        mvwaddstr(wind, 7, 3, "You must get this many points:");
+        sprintf(points_line, "%.2f (%.2f%%)", points_needed, (points_needed / points_remaining) * 100.0f);
+        mvwaddstr(wind, 9, 4, points_line);
+        mvwaddstr(wind, 11, 3, "over all remaining assignments");
+
+        mvwaddstr(wind, 13, 2, "Would you like to change the target grade?");
+        user_input = mvwgetch(wind, 2, 2);
+        if(user_input == 10)
+        {
+            curses_set_target_grade(wind);
+        }
+    }
+    while (user_input != 'q');
+    
+    return;
+}
+
+void curses_set_target_grade(WINDOW *wind)
+{
+   float target_grade;     /* The user's target grade                 */
+   FILE  *tgt_grade_file;  /* Points to target grade file             */
+   int   success_flag = 0; /* Tells if the grade was saved or not     */
+   int   input_valid;      /* Target grade input from the user        */
+
+   do
+   {
+    wclear(wind);
+    wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
+                  ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
+    input_valid = curses_get_float(wind, 2, 2, "Enter your target course grade percentage: ", 100.0f, 2);
+    wrefresh(wind);       
+   }
+   while (input_valid <= 0.0f);
+   if ((tgt_grade_file = fopen(TGT_GRADE_FILE_NAME, "wb")) == NULL)
+   {
+      endwin();
+      printf("\nERROR: Error writing to %s. Program aborting.", TGT_GRADE_FILE_NAME);
+      exit(EXIT_FAILURE);
+   }
+   success_flag = fwrite(&target_grade, sizeof(float), 1, tgt_grade_file);
+   fclose(tgt_grade_file);
+   return;
+}
