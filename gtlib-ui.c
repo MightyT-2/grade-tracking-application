@@ -968,13 +968,13 @@ void curses_create_assignment(WINDOW *wind, char *file_name)
 }
 
 /* Edit a user's assignment */
-void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment, char *file_name)
+void curses_edit_assignment(WINDOW *wind, assignment edit_assignment, char *file_name)
 {
     int        maxy = getmaxy(wind), /* Maximum window height */
                user_selection = 0,   /*  */
                user_input,
                assignment_count = count_assignments(file_name),
-               original_id = edit_assignment->id;
+               original_id = edit_assignment.id;
     char       edit_id[23],
                edit_date[34],
                edit_name[37],
@@ -983,6 +983,7 @@ void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment, char *fil
                edit_complete[15];
     assignment *assignment_list = get_file_assignments(file_name);
     
+
     /* Prepare the window for the menu */
     wclear(wind);
     wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
@@ -991,12 +992,12 @@ void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment, char *fil
     mvwaddstr(wind, maxy - 2, 2, "[enter] - Select value  [q] - quit");
     
     /* Prepare option strings */
-    sprintf(edit_id, "ID Number: %4d", edit_assignment->id);
-    sprintf(edit_date, "Due Date: %02d/%02d", edit_assignment->completion_date.month, edit_assignment->completion_date.day);
-    sprintf(edit_name, "Name: %s", edit_assignment->name);
-    sprintf(edit_total, "Total Points: %-5.2f", edit_assignment->total_points);
-    sprintf(edit_earned, "Earned Points: %-5.2f", edit_assignment->earned_points);
-    sprintf(edit_complete, "Is Complete: %1d", edit_assignment->completed);
+    sprintf(edit_id, "ID Number: %4d", edit_assignment.id);
+    sprintf(edit_date, "Due Date: %02d/%02d", edit_assignment.completion_date.month, edit_assignment.completion_date.day);
+    sprintf(edit_name, "Name: %s", edit_assignment.name);
+    sprintf(edit_total, "Total Points: %-5.2f", edit_assignment.total_points);
+    sprintf(edit_earned, "Earned Points: %-5.2f", edit_assignment.earned_points);
+    sprintf(edit_complete, "Is Complete: %1d", edit_assignment.completed);
     
     /* Print option strings */
     wattron  (wind, COLOR_PAIR(8));
@@ -1009,6 +1010,7 @@ void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment, char *fil
     mvwaddstr(wind, 14, 2, edit_complete);
         
     /* Handle user input */
+    wrefresh(wind);
     while ((user_input = mvwgetch(wind, 4 + 2 * user_selection, 2)) != 279 && user_input != (int) 'q')
     {
             
@@ -1019,49 +1021,49 @@ void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment, char *fil
             /* Edit ID number */
             if (user_selection == 0)
             {
-                curses_edit_int(wind, 4, 2, "ID number: ", 9999, &(edit_assignment->id), FALSE);
-                while (get_assignment_by_id(edit_assignment->id, assignment_list, assignment_count).id != -1 && edit_assignment->id != original_id)
-                    curses_edit_int(wind, 4, 2, "ID number: ", 9999, &(edit_assignment->id), FALSE);
-                sprintf(edit_id, "ID Number: %4d", edit_assignment->id);
+                curses_edit_int(wind, 4, 2, "ID number: ", 9999, &(edit_assignment.id), FALSE);
+                while (get_assignment_by_id(edit_assignment.id, assignment_list, assignment_count).id != -1 && edit_assignment.id != original_id)
+                    curses_edit_int(wind, 4, 2, "ID number: ", 9999, &(edit_assignment.id), FALSE);
+                sprintf(edit_id, "ID Number: %4d", edit_assignment.id);
             }
             
             /* Edit due date*/
             if (user_selection == 1)
             {
-                curses_edit_date(wind, 6, 2, "Due Date: ", &(edit_assignment->completion_date));
-                sprintf(edit_date, "Due Date: %02d/%02d", edit_assignment->completion_date.month, edit_assignment->completion_date.day);
+                curses_edit_date(wind, 6, 2, "Due Date: ", &(edit_assignment.completion_date));
+                sprintf(edit_date, "Due Date: %02d/%02d", edit_assignment.completion_date.month, edit_assignment.completion_date.day);
             }
             
             /* Edit name */
             if (user_selection == 2)
             {
-                curses_edit_string(wind, 8, 2, "Name: ", 31, edit_assignment->name);
-                sprintf(edit_name, "Name: %s", edit_assignment->name);
+                curses_edit_string(wind, 8, 2, "Name: ", 31, edit_assignment.name);
+                sprintf(edit_name, "Name: %s", edit_assignment.name);
             }
             
             /* Edit total points */
             if (user_selection == 3)
             {
-                curses_edit_float(wind, 10, 2, "Total Points: ", 100.0f, 2, &(edit_assignment->total_points));
-                while (edit_assignment->total_points == 0.0f)
+                curses_edit_float(wind, 10, 2, "Total Points: ", 100.0f, 2, &(edit_assignment.total_points));
+                while (edit_assignment.total_points == 0.0f)
                 {
-                    curses_edit_float(wind, 10, 2, "Total Points: ", 100.0f, 2, &(edit_assignment->total_points));
+                    curses_edit_float(wind, 10, 2, "Total Points: ", 100.0f, 2, &(edit_assignment.total_points));
                 }
-                sprintf(edit_total, "Total Points: %-5.2f", edit_assignment->total_points);
+                sprintf(edit_total, "Total Points: %-5.2f", edit_assignment.total_points);
             }
             
             /* Edit earned points */
             if (user_selection == 4)
             {
-                curses_edit_float(wind, 12, 2, "Earned Points: ", edit_assignment->total_points, 2, &(edit_assignment->earned_points));
-                sprintf(edit_earned, "Earned Points: %-5.2f", edit_assignment->earned_points);
+                curses_edit_float(wind, 12, 2, "Earned Points: ", edit_assignment.total_points, 2, &(edit_assignment.earned_points));
+                sprintf(edit_earned, "Earned Points: %-5.2f", edit_assignment.earned_points);
             }
             
             /* Edit completed status */
             if (user_selection == 5)
             {
-                edit_assignment->completed = curses_get_int(wind, 14, 2, "Is Complete: ", 1, TRUE);
-                sprintf(edit_complete, "Is Complete: %1d", edit_assignment->completed);
+                edit_assignment.completed = curses_get_int(wind, 14, 2, "Is Complete: ", 1, TRUE);
+                sprintf(edit_complete, "Is Complete: %1d", edit_assignment.completed);
             }
             
         }
@@ -1085,10 +1087,10 @@ void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment, char *fil
         }
         
         /* Fix earned points if greater than total points */
-        if (edit_assignment->earned_points > edit_assignment->total_points)
+        if (edit_assignment.earned_points > edit_assignment.total_points)
         {
-            curses_edit_float(wind, 12, 2, "Earned Points: ", edit_assignment->earned_points, 2, &(edit_assignment->earned_points));
-            sprintf(edit_earned, "Earned Points: %-5.2f", edit_assignment->earned_points);
+            curses_edit_float(wind, 12, 2, "Earned Points: ", edit_assignment.earned_points, 2, &(edit_assignment.earned_points));
+            sprintf(edit_earned, "Earned Points: %-5.2f", edit_assignment.earned_points);
         }
         
         /* Print ID number */
@@ -1160,7 +1162,7 @@ void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment, char *fil
     
     /* Save the edited assignment */
     delete_assignment(file_name, original_id);
-    save_file_assignment(file_name, *edit_assignment);
+    save_file_assignment(file_name, edit_assignment);
 
     return;
 }
@@ -1614,7 +1616,7 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
         /* Edit assignment*/
         if (user_input == (int) 'e')
         {
-            curses_edit_assignment(wind, p_current_assignment, file_name);
+            curses_edit_assignment(wind, *p_current_assignment, file_name);
             p_assignment_list = get_file_assignments(file_name);
             assignment_count = count_assignments(file_name);
             p_current_assignment = p_assignment_list;
@@ -1624,15 +1626,11 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
         /* Delete assignment */
         if (user_input == (int) 'd')
         {
-            assignment_placeholder = p_current_assignment - p_assignment_list;
             delete_assignment(file_name, p_current_assignment->id);
             p_assignment_list = get_file_assignments(file_name);
             assignment_count = count_assignments(file_name);
-            p_current_assignment = p_assignment_list + assignment_placeholder;
-            if (p_current_assignment - p_assignment_list >= assignment_count)
-            {
-                p_current_assignment--;
-            }
+            p_current_assignment = p_assignment_list;
+            scroll_offset = 0;
         }
         
         /* Move assignment selector up */
@@ -1686,6 +1684,7 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
         int delete_assignment(const char *p_assignments_filename, const char *p_assignment_name);
         */
        
+        wclear(wind);
         wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
         ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
         mvwaddstr(wind, 2, 2, "Assignment Menu");
