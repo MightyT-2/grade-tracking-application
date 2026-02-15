@@ -277,7 +277,7 @@ void curses_course_menu(WINDOW *wind);
    /* Displays the course menu                           */
 assignment *curses_filter_assignments(WINDOW *wind, assignment *p_assignment_list, int *p_assignment_count);
    /* Filters an array of assignments based on completion status */
-assignment *curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, int assignment_count);
+void curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, int assignment_count);
    /* Sorts an array of assignments based on criteria that the user chooses */
 void curses_assignment_menu(WINDOW *wind, char *file_name);
    /* Create a menu for the user to manipulate assignments */

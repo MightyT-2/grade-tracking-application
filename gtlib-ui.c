@@ -1504,15 +1504,6 @@ assignment *curses_filter_assignments(WINDOW *wind, assignment *p_assignment_lis
     return NULL;
 }
 
-/***********************************************************************/
-/*     Sort an array of assignments based on user chosen criteria      */
-/***********************************************************************/
-assignment *curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, int assignment_count)
-{
-    // put code for sorting assignments here. DO NOT REINVENT THE WHEEL, TRY TO USE THE PREEXISTING FUNCTIONS MENTIONED IN THE TASK'S DESCRIPTION
-    return NULL;
-}
-
 /* Create a menu for the user to manipulate assignments in a course */
 void curses_assignment_menu(WINDOW *wind, char *file_name)
 {
@@ -1613,7 +1604,7 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
         /* Sort assignment*/
         if (user_input == (int) 's')
         {
-            /* put code here to call curses_sort_assignment function */
+            curses_sort_assignments(wind, p_assignment_list, assignment_count);
         }
         
         /* Filter assignment*/
@@ -1640,7 +1631,7 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
         mvwaddstr(wind, 2, 2, "Assignment Menu");
         mvwaddstr(wind, 3, 2, "                                                Total    Earned");
         mvwaddstr(wind, 4, 2, "ID     Date    Assignment Name                  Points   Points");
-        mvwaddstr(wind, maxy - 2, 2, "[enter] - Calculate grade  [q] - quit  [c] - create  [e] - edit  [d] - delete");
+        mvwaddstr(wind, maxy - 2, 2, "[enter] - Calculate grade  [q] - quit  [c] - create  [e] - edit  [d] - delete [s] - sort  [f] - filter");
         
         p_assignment_tracer_1 = p_assignment_list + scroll_offset;
         if (p_assignment_list != NULL)
@@ -1732,4 +1723,56 @@ void curses_set_target_grade(WINDOW *wind)
    fwrite(&target_grade, sizeof(float), 1, tgt_grade_file);
    fclose(tgt_grade_file);
    return;
+}
+
+void curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, int assignment_count)
+{
+    int             selected[2];    /* Already selected sort parameters */
+    compare_function compars[2];    /* Array of compare functions       */
+    int cmplen = 0,
+        max_y = getmaxy(wind),
+        user_input = 0;
+    char line[2];
+    sprintf(line, "%d", cmplen + 1);
+
+    do
+    {
+        wclear (wind);
+        wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
+                      ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
+        mvwaddstr(wind, 2, 2, "Sort layer: ");
+        mvwprintw(wind, 2, 14, "%d", cmplen + 1);
+        mvwaddstr(wind, 4, 2, "What would you like to sort by?");
+        mvwaddstr(wind, 6, 3, "[a] - Title");
+        mvwaddstr(wind, 7, 3, "[b] - Date");
+        mvwaddstr(wind, 8, 3, "[c] - Grade");
+        mvwaddstr(wind, 9, 3, "[d] - Point Value");
+        mvwaddstr(wind, max_y - 2, 2, "[q] - Finish sort selection");
+        
+        user_input = 0;
+        switch (user_input = mvwgetch(wind, 2, 2))
+        {
+            case 'a':
+                compars[cmplen] = namecmp;
+                break;
+            case 'b': 
+                compars[cmplen] = datecmp;
+                break;
+            case 'c':
+                compars[cmplen] = gradepcmp;
+                break;
+            case 'd':                                               
+                compars[cmplen] = pointvaluecmp;
+                break;
+            default :
+                continue;
+        }
+
+        if (user_input != 'q')
+            selected[cmplen++] = user_input;
+
+    } while (cmplen < 2 && user_input != 'q');
+    
+    sort(p_assignment_list, assignment_count, compars, cmplen);
+    return;
 }
