@@ -6,7 +6,7 @@
 test.*
 
 # Don't track save files
-save-files/
+# save-files/
 
 # Keep the compiled file from merging
 grade-tracker

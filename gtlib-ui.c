@@ -1564,11 +1564,11 @@ void curses_get_course_grade(course *p_course_list)
         }
         else
         {
-            current_possible        = get_all_points_possible (p_assignment_list, assignment_count);
-            current_total           = get_all_points_received (p_assignment_list, assignment_count);
+            current_possible        = get_all_points_possible     (p_assignment_list, assignment_count);
+            current_total           = get_all_points_received     (p_assignment_list, assignment_count);
             points_remaining        = calculate_uncompleted_points(p_assignment_list, assignment_count);
             total_points_possible   = current_possible + points_remaining;
-            p_courses->course_grade = current_total / total_points_possible * 100.0f;
+            p_courses->course_grade = current_total / current_possible * 100.0f;
         }
         p_courses++;
        
@@ -1613,6 +1613,9 @@ void curses_assignment_menu(WINDOW *p_wind, course *p_course)
    {
       switch (user_input)
       {
+         case (int) '\n':
+            curses_calculate_grade( p_wind, p_assignment_list, assignment_count);
+            break;
          case (int) 'c': /* Create assignment */
             curses_create_assignment(p_wind, p_course->file_name);
             free(p_assignment_list);
