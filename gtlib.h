@@ -275,7 +275,7 @@ void curses_edit_course(WINDOW *wind, course *edit_course);
    /* Edits the specifications for a course from the user*/
 void curses_course_menu(WINDOW *wind);
    /* Displays the course menu                           */
-assignment *curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, int assignment_count);
+void curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, int assignment_count);
    /* Sorts an array of assignments based on criteria that the user chooses */
 void curses_assignment_menu(WINDOW *p_wind, course *p_course);
    /* Create a menu for the user to manipulate assignments */

@@ -811,7 +811,7 @@ float calculate_uncompleted_points(assignment *p_assignments, int num_assignment
 
    for (asgmt_index = 0; asgmt_index < num_assignments; asgmt_index++)
    {
-      if (!p_assignments[asgmt_index].completed)
+      if (!(p_assignments[asgmt_index].completed))
       {
          uncompleted_points += p_assignments[asgmt_index].total_points;
       }

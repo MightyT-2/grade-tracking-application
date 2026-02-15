@@ -1497,8 +1497,8 @@ void curses_assignment_menu(WINDOW *p_wind, course *p_course)
             }
             break;
          
-         case (int) 's': /* Sort assignment*/
-            /* put code here to call curses__edit_assignment function */
+         case (int) 's': /* Sort assignment */
+            curses_sort_assignments(p_wind, p_assignment_list, assignment_count);
             break;
          
          case (int) 'f': /* Cycle filtering */
@@ -1548,7 +1548,7 @@ void curses_assignment_menu(WINDOW *p_wind, course *p_course)
          waddstr  (p_wind, filter - 1 ? "Complete"             : "Incomplete");
          wattroff (p_wind, filter - 1 ? COLOR_PAIR(6) | A_BOLD : COLOR_PAIR(7) | A_BOLD);
       }
-      mvwaddstr(p_wind, maxy - 2, 2, "[Enter] - calculate grade   [Q]uit   [C]reate   [E]dit   [D]elete   cycle [F]ilter");
+      mvwaddstr(p_wind, maxy - 2, 2, "[Enter] - calculate grade   [Q]uit   [C]reate   [E]dit   [D]elete   cycle [F]ilter   [S]ort");
 
       p_assignment_tracer_1 = p_assignment_list + scroll_offset;
       if (p_assignment_list != NULL)
@@ -1574,51 +1574,46 @@ void curses_assignment_menu(WINDOW *p_wind, course *p_course)
     return;
 }
 
-/***********************************************************************/
-/*     Sort an array of assignments based on user chosen criteria      */
-/***********************************************************************/
-assignment *curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, int assignment_count)
-{
-    // put code for sorting assignments here. DO NOT REINVENT THE WHEEL, TRY TO USE THE PREEXISTING FUNCTIONS MENTIONED IN THE TASK'S DESCRIPTION
-    return NULL;
-}
-
 void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int assignment_count)
 {
     float points_needed,
-          target_grade     = get_target_grade            () / 100.0f,
+          target_grade     = get_target_grade(), /* Decimal form */
           current_possible = get_all_points_possible     (p_assignment_list, assignment_count),
           current_total    = get_all_points_received     (p_assignment_list, assignment_count),
-          points_remaining = calculate_uncompleted_points(p_assignment_list, assignment_count);
-    char  target_line[7],
-          points_line[20];
-    int   user_input = 0;
+          points_remaining = calculate_uncompleted_points(p_assignment_list, assignment_count),
+          total_points_possible = current_possible + points_remaining,
+          current_grade_percentage = current_total / total_points_possible; /* Decimal form */
+    char  target_line[10],
+          points_line[100];
+    int   user_input = 0,
+          max_y = getmaxy(wind);
 
     do
     {    
         wclear (wind);
         wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
                     ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
-        points_needed = (target_grade * (current_possible + points_remaining))
-                                                                    - current_total;
-        //mvwaddstr(wind, 2, 2, p_current_course->course_name);
-        mvwaddstr(wind, 4, 3, "To achieve your target grade of:");
-        sprintf(target_line, "%.2f", target_grade);
-        mvwaddstr(wind, 5, 4, target_line);
-        mvwaddstr(wind, 7, 3, "You must get this many points:");
+        
+        points_needed = ((target_grade / 100.0f) - current_grade_percentage) * total_points_possible;
+        mvwaddstr(wind, 2, 3, "To achieve your target grade of:");
+        sprintf(target_line, "%.2f%%", target_grade);
+        mvwaddstr(wind, 4, 4, target_line);
+        mvwaddstr(wind, 6, 3, "You must get this many points:");
         sprintf(points_line, "%.2f (%.2f%%)", points_needed, (points_needed / points_remaining) * 100.0f);
-        mvwaddstr(wind, 9, 4, points_line);
-        mvwaddstr(wind, 11, 3, "over all remaining assignments");
-
-        mvwaddstr(wind, 13, 2, "Would you like to change the target grade?");
+        mvwaddstr(wind, 8, 4, points_line);
+        mvwaddstr(wind, 10, 3, "over all remaining assignments.");
+        mvwaddstr(wind, 12, 2, "Would you like to change the target grade?");
+        mvwaddstr(wind, max_y - 2, 2, "[enter] - New Target Grade  [q] - quit");
+        
         user_input = mvwgetch(wind, 2, 2);
         if(user_input == 10)
         {
             curses_set_target_grade(wind);
+            target_grade = get_target_grade();
         }
     }
     while (user_input != 'q');
-    
+    wclear(wind);
     return;
 }
 
@@ -1626,17 +1621,16 @@ void curses_set_target_grade(WINDOW *wind)
 {
    float target_grade;     /* The user's target grade                 */
    FILE  *tgt_grade_file;  /* Points to target grade file             */
-   int   input_valid;      /* Target grade input from the user        */
 
    do
    {
     wclear(wind);
     wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
                   ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
-    input_valid = curses_get_float(wind, 2, 2, "Enter your target course grade percentage: ", 100.0f, 2);
+    target_grade = curses_get_float(wind, 2, 2, "Enter your target course grade percentage: ", 100.0f, 2);
     wrefresh(wind);       
    }
-   while (input_valid <= 0.0f);
+   while (target_grade <= 0.0f);
    if ((tgt_grade_file = fopen(TGT_GRADE_FILE_NAME, "wb")) == NULL)
    {
       endwin();
@@ -1646,4 +1640,59 @@ void curses_set_target_grade(WINDOW *wind)
    fwrite(&target_grade, sizeof(float), 1, tgt_grade_file);
    fclose(tgt_grade_file);
    return;
+}
+
+/***********************************************************************/
+/*     Sort an array of assignments based on user chosen criteria      */
+/***********************************************************************/
+void curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, int assignment_count)
+{
+    int             selected[2];    /* Already selected sort parameters */
+    compare_function compars[2];    /* Array of compare functions       */
+    int cmplen = 0,
+        max_y = getmaxy(wind),
+        user_input = 0;
+    char line[2];
+    sprintf(line, "%d", cmplen + 1);
+
+    do
+    {
+        wclear (wind);
+        wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
+                      ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
+        mvwaddstr(wind, 2, 2, "Sort layer: ");
+        mvwprintw(wind, 2, 14, "%d", cmplen + 1);
+        mvwaddstr(wind, 4, 2, "What would you like to sort by?");
+        mvwaddstr(wind, 6, 3, "[a] - Title");
+        mvwaddstr(wind, 7, 3, "[b] - Date");
+        mvwaddstr(wind, 8, 3, "[c] - Grade");
+        mvwaddstr(wind, 9, 3, "[d] - Point Value");
+        mvwaddstr(wind, max_y - 2, 2, "[q] - Finish sort selection");
+        
+        user_input = 0;
+        switch (user_input = mvwgetch(wind, 2, 2))
+        {
+            case 'a':
+                compars[cmplen] = namecmp;
+                break;
+            case 'b': 
+                compars[cmplen] = datecmp;
+                break;
+            case 'c':
+                compars[cmplen] = gradepcmp;
+                break;
+            case 'd':                                               
+                compars[cmplen] = pointvaluecmp;
+                break;
+            default :
+                continue;
+        }
+
+        if (user_input != 'q')
+            selected[cmplen++] = user_input;
+
+    } while (cmplen < 2 && user_input != 'q');
+    
+    sort(p_assignment_list, assignment_count, compars, cmplen);
+    return;
 }
