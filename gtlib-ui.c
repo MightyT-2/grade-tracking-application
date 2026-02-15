@@ -1364,6 +1364,7 @@ void curses_course_menu(WINDOW *wind)
 
     /* Print course menu */
     p_course_tracer_1 = p_course_list;
+    curses_get_course_grade(p_course_list);
     if (p_course_list != NULL)
     {
         while (p_course_tracer_1 - p_course_list < maxy - 9 && p_course_tracer_1 - p_course_list < course_count)
@@ -1371,14 +1372,13 @@ void curses_course_menu(WINDOW *wind)
             if (p_course_tracer_1 == p_current_course)
             {
                 wattron(wind, COLOR_PAIR(8));
-            
+            }
 
-            /* Change the color of the grade */
-            *p_course_tracer_1->course_grade = curses_get_course_grade(get_file_assignments(p_course_tracer_1->file_name), count_assignments(p_course_tracer_1->file_name));
-            current_color = get_color(*p_course_tracer_1->course_grade);
+            /* Get the grade and change the color                       */
+            current_color = get_color(p_course_tracer_1->course_grade);
 
             sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
-            sprintf(course_grade, " %.2f", *p_course_tracer_1->course_grade);
+            sprintf(course_grade, " %.2f", p_course_tracer_1->course_grade);
             mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list, 2, course_line);
             wattron(wind, COLOR_PAIR(current_color));
             mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list, 90, course_grade);
@@ -1388,7 +1388,7 @@ void curses_course_menu(WINDOW *wind)
                 wattroff(wind, COLOR_PAIR(8));
             }
             p_course_tracer_1++;
-            }
+            
         }
     }
 
@@ -1493,6 +1493,7 @@ void curses_course_menu(WINDOW *wind)
         
         /* Print the screen */
         p_course_tracer_1 = p_course_list + scroll_offset;
+        curses_get_course_grade(p_course_list);
         if (p_course_list != NULL)
         {
             while (p_course_tracer_1 - p_course_list < maxy - 9 + scroll_offset && p_course_tracer_1 - p_course_list < course_count + scroll_offset)
@@ -1501,7 +1502,11 @@ void curses_course_menu(WINDOW *wind)
                 {
                     wattron(wind, COLOR_PAIR(8));
                 }
+        
+                
+                current_color = get_color(p_course_tracer_1->course_grade);
                 sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
+                sprintf(course_grade, " %.2f", p_course_tracer_1->course_grade);
                 mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list - scroll_offset, 2, course_line);
                 wattron(wind, COLOR_PAIR(current_color));
                 mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list - scroll_offset, 90, course_grade);
@@ -1548,15 +1553,57 @@ int get_color(float course_grade)
 /***********************************************************************/
 /*          Calculate the user's current grade in the course           */
 /***********************************************************************/
-float curses_get_course_grade(assignment *p_assignment_list, int assignment_count)
+void curses_get_course_grade(course *p_course_list)
 {
-    float current_possible = get_all_points_possible     (p_assignment_list, assignment_count),
-          current_total    = get_all_points_received     (p_assignment_list, assignment_count),
-          points_remaining = calculate_uncompleted_points(p_assignment_list, assignment_count),
-          total_points_possible = current_possible + points_remaining,
-          current_grade_percentage = current_total / total_points_possible * 100.0f;
+    float current_possible = 0.0f,
+        /* all possible points for completed assignments */
+          current_total = 0.0f,
+        /* all achieved points for completed assignments */
+          points_remaining = 0.0f,
+        /* all possible points for uncompleted assignments */
+          total_points_possible = 0.0f;
+        /* total possible points for the course (completed and uncompleted) */
+    int course_count     = count_courses(),
+        assignment_count = 0;
+    
+    course *p_courses = p_course_list;
+    assignment *p_assignment_list;
 
-    return current_grade_percentage;
+    while (p_courses - p_course_list < course_count)
+    {
+        p_assignment_list       = get_file_assignments(p_courses->file_name);
+        assignment_count        = count_assignments(p_courses->file_name);
+        
+        if (p_assignment_list == NULL)
+        {
+            p_courses->course_grade = 0.0f;
+        }
+        else
+        {
+            current_possible        = get_all_points_possible (p_assignment_list, assignment_count);
+            current_total           = get_all_points_received (p_assignment_list, assignment_count);
+            points_remaining        = calculate_uncompleted_points(p_assignment_list, assignment_count);
+            total_points_possible   = current_possible + points_remaining;
+            p_courses->course_grade = current_total / total_points_possible * 100.0f;
+        }
+        p_courses++;
+       
+    }
+
+        //   endwin();
+        //   printf("\n\nCP: %.2f", current_possible);
+        //   printf("\n\nCT: %.2f", current_total);
+        //   printf("\n\nPR: %.2f", points_remaining);
+        //   printf("\n\nTP: %.2f", total_points_possible);
+        //   printf("\n\nCurrent Grade: %.2f%%", current_grade_percentage);
+        
+    // current_possible = get_all_points_possible     (p_assignment_list, assignment_count),
+    //       current_total    = get_all_points_received     (p_assignment_list, assignment_count),
+    //       points_remaining = calculate_uncompleted_points(p_assignment_list, assignment_count),
+    //       total_points_possible = current_possible + points_remaining,
+    //       current_grade_percentage = current_total / total_points_possible; /* Decimal form */
+
+    return;
 }
 
 /***********************************************************************/

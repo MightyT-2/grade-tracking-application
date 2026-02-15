@@ -37,7 +37,7 @@ typedef struct
         file_name[60],     /* Name of the course's save file                  */
         instructor[21],    /* Name of the course's instructor                 */
         course_number[11]; /* Course's course number                          */
-   float course_grade[5];  /* Course grade percentage                         */
+   float course_grade;  /* Course grade percentage                         */
 }
 course;
 
@@ -101,7 +101,7 @@ float calculate_current_grade(const char *assignments_file, int print_output);
    /* Calculate the average of current grade                                  */
 int get_color(float course_grade);
    /* Get the color for a grade record based on the grade percentage          */
-float curses_get_course_grade(assignment *p_assignment_list, int assignment_count);
+void curses_get_course_grade(course *p_course_list);
    /* Get the course grade                                                    */
 
 /******************************************************************************/

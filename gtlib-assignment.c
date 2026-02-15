@@ -774,13 +774,14 @@ assignment get_assignment_by_id(int id, assignment *p_assignments,
 /* Get the total number of points received so far in the course               */
 float get_all_points_received(assignment *p_assignments, int num_assignments)
 {
-   float points_received;
+   float points_received = 0.0f;
    int   asgmt_index;
 
    for (asgmt_index = 0; asgmt_index < num_assignments; asgmt_index++)
    {
       if (p_assignments[asgmt_index].completed == 1)
       {
+         //printf("Adding %.2f points from assignment %d\n", p_assignments[asgmt_index].earned_points, p_assignments[asgmt_index].id);
          points_received += p_assignments[asgmt_index].earned_points;
       }
    }
