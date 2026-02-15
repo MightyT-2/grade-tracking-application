@@ -1727,6 +1727,10 @@ void curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, int as
             default :
                 continue;
         }
+
+        if (user_input != 'q')
+            cmplen++;
+
     } while (cmplen < 2 && user_input != 'q');
     
     sort(p_assignment_list, assignment_count, compars, cmplen);
