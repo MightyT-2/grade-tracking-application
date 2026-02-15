@@ -1557,8 +1557,7 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
                assignment_count = count_assignments(file_name),
                maxy = getmaxy(wind),
                // maxx = getmaxx(wind),
-               scroll_offset = 0,
-               assignment_placeholder;
+               scroll_offset = 0;
     char       assignment_line[100];
 
 
