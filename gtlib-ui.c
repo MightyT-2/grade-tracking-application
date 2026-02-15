@@ -1344,13 +1344,21 @@ void curses_course_menu(WINDOW *wind)
            *p_current_course = p_course_list,
            *p_temp_course_list;
     int    user_input = 0,
+           current_color = 3,
            course_count = count_courses(),
            maxy = getmaxy(wind),
            maxx = getmaxx(wind),
            scroll_offset = 0;
     char   course_line[100],
+           course_grade [10], 
            debug[10];
 
+    start_color();                           /* Enable color if supported */
+    init_pair(1, COLOR_GREEN, COLOR_BLACK);  /* Defines the color green   */
+    init_pair(2, COLOR_CYAN, COLOR_BLACK);   /* Defines the color blue    */
+    init_pair(3, COLOR_WHITE, COLOR_BLACK);  /* Defines the color white   */
+    init_pair(4, COLOR_YELLOW, COLOR_BLACK); /* Defines the color orange  */
+    init_pair(5, COLOR_RED, COLOR_BLACK);    /* Defines the color red     */
 
     /* Prepare the screen */
     wclear(wind);
@@ -1369,8 +1377,17 @@ void curses_course_menu(WINDOW *wind)
             {
                 wattron(wind, COLOR_PAIR(8));
             }
+
+            /* Change the color of the grade */
+            *p_course_tracer_1->course_grade = 60.0f;
+            current_color = get_color(*p_course_tracer_1->course_grade);
+
             sprintf(course_line, "%-4d   %-6s   %-30s   %s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
+            sprintf(course_grade, "| %.2f", *p_course_tracer_1->course_grade);
             mvwaddstr(wind, 4 + p_course_tracer_1 - p_course_list, 2, course_line);
+            wattron(wind, COLOR_PAIR(current_color));
+            mvwaddstr(wind, 4 + p_course_tracer_1 - p_course_list, 60, course_grade);
+            wattroff(wind, COLOR_PAIR(current_color));
             if (p_course_tracer_1 == p_current_course)
             {
                 wattroff(wind, COLOR_PAIR(8));
@@ -1483,6 +1500,32 @@ void curses_course_menu(WINDOW *wind)
        wrefresh(wind);
     }
     return;
+}
+
+
+/**********************************************************************/
+/*                  Returns the color for the grade                   */
+/**********************************************************************/
+int get_color(float grade)
+{
+   int current_color; /* Current color based on grade        */
+
+   /* Determine color of grade record */
+   if (grade  >= 90.0f) /* A */
+      current_color = 1;
+   else
+   if (grade >= 80.0f) /* B */
+      current_color = 2;
+   else
+   if (grade >= 70.0f) /* C */
+      current_color = 3;
+   else
+   if (grade >= 60.0f) /* D */
+      current_color = 4;
+   else
+      current_color = 5;
+
+   return current_color;
 }
 
 /***********************************************************************/
