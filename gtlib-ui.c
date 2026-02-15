@@ -1335,11 +1335,13 @@ void curses_course_menu(WINDOW *wind)
                *p_current_course = p_course_list,
                *p_temp_course_list;
     int        user_input = 0,
+               current_color = 3,
                course_count = count_courses(),
                maxy = getmaxy(wind),
                scroll_offset = 0;
                // assignment_count; // To be implemented in edit when the file name changes
-    char       course_line[100];
+    char       course_line[100],
+               course_grade[10];
                // original_name[60]; // To be implemented in edit when the file name changes
     // assignment *p_temp_assignment_list; // To be implemented in edit when the file name changes
 
@@ -1357,6 +1359,7 @@ void curses_course_menu(WINDOW *wind)
     mvwaddstr(wind, 2, 2, "Course Menu");
     mvwaddstr(wind, 3, 2, "       Course                                                   ");
     mvwaddstr(wind, 4, 2, "ID     Number   Course Name                      Instructor Name");
+    mvwaddstr(wind, 4, 90, " Grade");
     mvwaddstr(wind, maxy - 2, 2, "[enter] - Select course  [q] - quit  [c] - create  [e] - edit  [d] - delete  [g] - calculate grades");
 
     /* Print course menu */
@@ -1368,17 +1371,17 @@ void curses_course_menu(WINDOW *wind)
             if (p_course_tracer_1 == p_current_course)
             {
                 wattron(wind, COLOR_PAIR(8));
-            }
+            
 
             /* Change the color of the grade */
-            *p_course_tracer_1->course_grade = 60.0f;
+            *p_course_tracer_1->course_grade = curses_get_course_grade(get_file_assignments(p_course_tracer_1->file_name), count_assignments(p_course_tracer_1->file_name));
             current_color = get_color(*p_course_tracer_1->course_grade);
 
             sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
-            sprintf(course_grade, "| %.2f", *p_course_tracer_1->course_grade);
+            sprintf(course_grade, " %.2f", *p_course_tracer_1->course_grade);
             mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list, 2, course_line);
             wattron(wind, COLOR_PAIR(current_color));
-            mvwaddstr(wind, 4 + p_course_tracer_1 - p_course_list, 60, course_grade);
+            mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list, 90, course_grade);
             wattroff(wind, COLOR_PAIR(current_color));
             if (p_course_tracer_1 == p_current_course)
             {
@@ -1484,6 +1487,7 @@ void curses_course_menu(WINDOW *wind)
         mvwaddstr(wind, 2, 2, "Course Menu");
         mvwaddstr(wind, 3, 2, "       Course                                                   ");
         mvwaddstr(wind, 4, 2, "ID     Number   Course Name                      Instructor Name");
+        mvwaddstr(wind, 4, 90, " Grade");
         mvwaddstr(wind, maxy - 2, 2, "[enter] - Select course  [q] - quit  [c] - create  [e] - edit  [d] - delete");
         
         /* Print the screen */
@@ -1498,6 +1502,9 @@ void curses_course_menu(WINDOW *wind)
                 }
                 sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
                 mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list - scroll_offset, 2, course_line);
+                wattron(wind, COLOR_PAIR(current_color));
+                mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list - scroll_offset, 90, course_grade);
+                wattroff(wind, COLOR_PAIR(current_color));
                 if (p_course_tracer_1 == p_current_course)
                 {
                     wattroff(wind, COLOR_PAIR(8));
@@ -1509,14 +1516,15 @@ void curses_course_menu(WINDOW *wind)
     }
     return;
 }
-
+}
 
 /**********************************************************************/
 /*                  Returns the color for the grade                   */
 /**********************************************************************/
-int get_color(float grade)
+int get_color(float course_grade)
 {
    int current_color; /* Current color based on grade        */
+   float grade = course_grade;  /* Grade percentage for the assignment */
 
    /* Determine color of grade record */
    if (grade  >= 90.0f) /* A */
@@ -1534,6 +1542,20 @@ int get_color(float grade)
       current_color = 5;
 
    return current_color;
+}
+
+/***********************************************************************/
+/*          Calculate the user's current grade in the course           */
+/***********************************************************************/
+float curses_get_course_grade(assignment *p_assignment_list, int assignment_count)
+{
+    float current_possible = get_all_points_possible     (p_assignment_list, assignment_count),
+          current_total    = get_all_points_received     (p_assignment_list, assignment_count),
+          points_remaining = calculate_uncompleted_points(p_assignment_list, assignment_count),
+          total_points_possible = current_possible + points_remaining,
+          current_grade_percentage = current_total / total_points_possible * 100.0f;
+
+    return current_grade_percentage;
 }
 
 /***********************************************************************/

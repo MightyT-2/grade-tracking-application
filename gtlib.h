@@ -101,6 +101,8 @@ float calculate_current_grade(const char *assignments_file, int print_output);
    /* Calculate the average of current grade                                  */
 int get_color(float course_grade);
    /* Get the color for a grade record based on the grade percentage          */
+float curses_get_course_grade(assignment *p_assignment_list, int assignment_count);
+   /* Get the course grade                                                    */
 
 /******************************************************************************/
 /*                                   Menus                                    */

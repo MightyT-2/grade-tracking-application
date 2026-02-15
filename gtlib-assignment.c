@@ -803,6 +803,8 @@ float get_all_points_possible(assignment *p_assignments, int num_assignments)
    return possible_points;
 }
 
+
+
 /* Calculate the number of points available in uncompleted assignments        */
 float calculate_uncompleted_points(assignment *p_assignments, int num_assignments)
 {
