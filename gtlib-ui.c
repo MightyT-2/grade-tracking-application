@@ -764,7 +764,8 @@ void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
           output[21],                 /* Holds the current new float and displays it to the user  */
           out_format[26];             /* Holds the output format string                           */
     float current_decimal = 0.1f,
-          manipulate;
+          manipulate,
+          back_decimal;
     int   user_input = 0,             /* Holds user's last key press                              */
           prompt_len = 0,             /* Tracks length of the input prompt                        */
           input_len = 0;              /* Length of the number being entered                       */
@@ -818,7 +819,7 @@ void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
         /* Handle digits */
         if (user_input >= 48 && user_input <= 57)
         {
-    
+
             /* Handle the digits after the decimal */
             if(has_decimal)
             {
@@ -828,7 +829,7 @@ void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
                     current_decimal /= 10;
                 }
             }
-    
+
             /* Handle the digits before the decimal */
             else
             {
@@ -836,7 +837,7 @@ void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
                 *edit_float += user_input - 48;
             }
         }
-    
+
         /* Handle decimal place */
         if (user_input == (int) '.')
         {
@@ -853,7 +854,9 @@ void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
                 if(fmod(*edit_float, 1.0f) > 0.0f)
                 {
                     current_decimal *= 10.0f;
-                    *edit_float -= fmod(*edit_float, current_decimal);
+                    back_decimal = current_decimal;
+                    back_decimal *= 10.0f;
+                    *edit_float -= fmod(*edit_float, back_decimal);
                 }
                 else
                 {
@@ -866,6 +869,12 @@ void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
             {
                 *edit_float -= fmod(*edit_float, 10.0f);
                 *edit_float /= 10.0f;
+            }
+
+            /* Reset current decimal if new float reaches 0 */
+            if (*edit_float == 0.0f)
+            {
+                current_decimal = 0.1f;
             }
         }
         
@@ -881,6 +890,9 @@ void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
                 manipulate *= 10.0f;
             }
         }
+
+        /* Convert new float into a string */
+        sprintf(output, out_format, *edit_float);
         
         /* Set input length */
         if (*edit_float == 0.0f && !has_decimal)
@@ -896,19 +908,23 @@ void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
             input_len = (int) log10((double) *edit_float) + 1;
             if (has_decimal)
             {
-                input_len++;
-                manipulate = fmod(*edit_float, 1.0f);
-                while (fmod(manipulate, 1.0f) > 0.0f)
+                input_len += max_decimal + 1;
+                cur_char = output;
+                while (*cur_char != '\0')
                 {
-                    input_len++;
-                    manipulate *= 10;
+                    cur_char++;
+                }
+                cur_char--;
+                while (*cur_char == '0' && cur_char != output)
+                {
+                    input_len--;
+                    cur_char--;
                 }
             }
         }
-    
+
         /* Show user input progress */
         mvwaddstr(wind, ycord, xcord + prompt_len, "             ");
-        sprintf(output, out_format, *edit_float);
         mvwaddstr(wind, ycord, xcord + prompt_len, output);
         wrefresh(wind);
     }
@@ -1181,15 +1197,15 @@ course curses_create_course(WINDOW *wind)
 /* Edit a user's course */
 void curses_edit_course(WINDOW *wind, course *edit_course)
 {
-    int     maxy = getmaxy(wind), /* Maximum window height */
-            user_selection = 0,   /*  */
-            user_input,
-            course_count = count_courses(),
-            original_id = edit_course->id;
-    char    edit_id[23],
-            edit_name[37],
-            edit_instructor[38],
-            edit_course_number[30];
+    int    maxy = getmaxy(wind), /* Maximum window height */
+           user_selection = 0,   /*  */
+           user_input,
+           course_count = count_courses(),
+           original_id = edit_course->id;
+    char   edit_id[23],
+           edit_name[37],
+           edit_instructor[38],
+           edit_course_number[30];
     course *course_list = get_courses();
     
     /* Prepare the window for the menu */
@@ -1236,6 +1252,7 @@ void curses_edit_course(WINDOW *wind, course *edit_course)
             {
                 curses_edit_string(wind, 6, 2, "Name: ", 31, edit_course->course_name);
                 sprintf(edit_name, "Name: %s", edit_course->course_name);
+                sprintf(edit_course->file_name, "save-files/%s-assignments.bin", edit_course->course_name);
                 // sprintf(new_course.file_name, "save-files/%s-assignments.bin", new_course.course_name);
             }
             
@@ -1329,19 +1346,18 @@ void curses_edit_course(WINDOW *wind, course *edit_course)
 /* Create a menu for the user to manipulate courses */
 void curses_course_menu(WINDOW *wind)
 {
-    course     *p_course_list = get_courses(),
-               *p_course_tracer_1,
-               *p_course_tracer_2,
-               *p_current_course = p_course_list,
-               *p_temp_course_list;
-    int        user_input = 0,
-               course_count = count_courses(),
-               maxy = getmaxy(wind),
-               scroll_offset = 0;
-               // assignment_count; // To be implemented in edit when the file name changes
-    char       course_line[100];
-               // original_name[60]; // To be implemented in edit when the file name changes
-    // assignment *p_temp_assignment_list; // To be implemented in edit when the file name changes
+    course *p_course_list = get_courses(),
+           *p_course_tracer_1,
+           *p_course_tracer_2,
+           *p_current_course = p_course_list,
+           *p_temp_course_list;
+    int    user_input = 0,
+           course_count = count_courses(),
+           maxy = getmaxy(wind),
+           scroll_offset = 0;
+    char   course_line[100],
+           original_name[60],
+           course_file_name[100];
 
 
     /* Prepare the screen */
@@ -1422,7 +1438,23 @@ void curses_course_menu(WINDOW *wind)
         /* Edit course*/
         if (user_input == 'e')
         {
-            /* put code here to call curses_edit_course function */
+            sprintf(course_file_name, "save-files/%s-assignments.bin", p_current_course->course_name);
+            curses_edit_course(wind, p_current_course);
+            if (strcmp(original_name, p_current_course->course_name) != 0)
+            {
+                rename(course_file_name, p_current_course->file_name);
+            }
+        }
+
+        /* Delete course */
+        if (user_input == 'd')
+        {
+            delete_course(p_course_list, &course_count, p_current_course->id);
+            save_courses(p_course_list, course_count);
+            if (p_current_course - p_course_list >= course_count)
+            {
+                p_current_course--;
+            }
         }
 
         /* Move course selector up */
@@ -1523,7 +1555,8 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
                assignment_count = count_assignments(file_name),
                maxy = getmaxy(wind),
                // maxx = getmaxx(wind),
-               scroll_offset = 0;
+               scroll_offset = 0,
+               assignment_placeholder;
     char       assignment_line[100];
 
 
@@ -1581,7 +1614,25 @@ void curses_assignment_menu(WINDOW *wind, char *file_name)
         /* Edit assignment*/
         if (user_input == (int) 'e')
         {
-            /* put code here to call curses__edit_assignment function */
+            curses_edit_assignment(wind, p_current_assignment, file_name);
+            p_assignment_list = get_file_assignments(file_name);
+            assignment_count = count_assignments(file_name);
+            p_current_assignment = p_assignment_list;
+            scroll_offset = 0;
+        }
+
+        /* Delete assignment */
+        if (user_input == (int) 'd')
+        {
+            assignment_placeholder = p_current_assignment - p_assignment_list;
+            delete_assignment(file_name, p_current_assignment->id);
+            p_assignment_list = get_file_assignments(file_name);
+            assignment_count = count_assignments(file_name);
+            p_current_assignment = p_assignment_list + assignment_placeholder;
+            if (p_current_assignment - p_assignment_list >= assignment_count)
+            {
+                p_current_assignment--;
+            }
         }
         
         /* Move assignment selector up */
