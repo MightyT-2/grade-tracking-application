@@ -1617,7 +1617,7 @@ void curses_assignment_menu(WINDOW *p_wind, course *p_course)
 
 void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int assignment_count)
 {
-    float points_needed,
+    float points_needed = 0.0f,
           target_grade     = get_target_grade(), /* Decimal form */
           current_possible = get_all_points_possible     (p_assignment_list, assignment_count),
           current_total    = get_all_points_received     (p_assignment_list, assignment_count),
@@ -1633,16 +1633,31 @@ void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int ass
     {    
         wclear (wind);
         wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
-                    ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
-        
+                      ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
         points_needed = ((target_grade / 100.0f) - current_grade_percentage) * total_points_possible;
-        mvwaddstr(wind, 2, 3, "To achieve your target grade of:");
         sprintf(target_line, "%.2f%%", target_grade);
+
+        if (points_remaining > 0.0f)
+        {
+        mvwaddstr(wind, 2, 3, "To achieve your target grade of:");
         mvwaddstr(wind, 4, 4, target_line);
         mvwaddstr(wind, 6, 3, "You must get this many points:");
         sprintf(points_line, "%.2f (%.2f%%)", points_needed, (points_needed / points_remaining) * 100.0f);
         mvwaddstr(wind, 8, 4, points_line);
         mvwaddstr(wind, 10, 3, "over all remaining assignments.");
+        }
+        else if (target_grade <= current_grade_percentage * 100.0f)
+        {
+            mvwaddstr(wind, 2, 3, "You have already achieved your target grade of: ");
+            mvwaddstr(wind, 4, 4, target_line);
+        }
+        else
+        {
+            mvwaddstr(wind, 2, 3, "You do not currently have enough points remaining");
+            mvwaddstr(wind, 3, 3, "to achieve your target grade of:");
+            mvwaddstr(wind, 5, 4, target_line);
+        }
+
         mvwaddstr(wind, 12, 2, "Would you like to change the target grade?");
         mvwaddstr(wind, max_y - 2, 2, "[enter] - New Target Grade  [q] - quit");
         
@@ -1727,11 +1742,10 @@ void curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, int as
             default :
                 continue;
         }
-
-        if (user_input != 'q')
-            cmplen++;
-
-    } while (cmplen < 2 && user_input != 'q');
+        
+        cmplen++;
+    }
+    while (cmplen < 2 && user_input != 'q');
     
     sort(p_assignment_list, assignment_count, compars, cmplen);
     return;
