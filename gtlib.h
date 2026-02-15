@@ -267,7 +267,7 @@ void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
    /* Get a float from the user */
 void curses_create_assignment(WINDOW *wind, char *file_name);
    /* Gets the specifications for a new assignment from the user */
-void curses_edit_assignment(WINDOW *wind, assignment *edit_assignment, char *file_name);
+void curses_edit_assignment(WINDOW *wind, assignment edit_assignment, char *file_name);
    /* Edits the specifications for an assignment from the user */
 course curses_create_course(WINDOW *wind);
    /* Gets the specifications for a new course from the user */

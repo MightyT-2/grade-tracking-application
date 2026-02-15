@@ -713,7 +713,7 @@ int delete_assignment(const char *p_assignments_filename, int assignment_id)
    /* assignments except the deleted one into the temporary file              */
    while (fread(&asgmt, sizeof(assignment), 1, asgmt_file))
    {
-      if (asgmt.id == assignment_id)
+      if (asgmt.id != assignment_id)
       {
          delete_success *= fwrite(&asgmt, sizeof(assignment), 1, temp_asgmt_file);
       }
