@@ -1329,59 +1329,27 @@ void curses_edit_course(WINDOW *wind, course *edit_course)
 /* Create a menu for the user to manipulate courses */
 void curses_course_menu(WINDOW *wind)
 {
-    course     *p_course_list = get_courses(),
-               *p_course_tracer_1,
-               *p_course_tracer_2,
-               *p_current_course = p_course_list,
-               *p_temp_course_list;
-    int        user_input = 0,
-               course_count = count_courses(),
-               maxy = getmaxy(wind),
-               scroll_offset = 0;
-               // assignment_count; // To be implemented in edit when the file name changes
-    char       course_line[100];
-               // original_name[60]; // To be implemented in edit when the file name changes
-    // assignment *p_temp_assignment_list; // To be implemented in edit when the file name changes
-
-
-    /* Prepare the screen */
-    wclear(wind);
-    wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
-        ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
-    mvwaddstr(wind, 2, 2, "Course Menu");
-    mvwaddstr(wind, 3, 2, "       Course                                                   ");
-    mvwaddstr(wind, 4, 2, "ID     Number   Course Name                      Instructor Name");
-    mvwaddstr(wind, maxy - 2, 2, "[enter] - Select course  [q] - quit  [c] - create  [e] - edit  [d] - delete  [g] - calculate grades");
-
-    /* Print course menu */
-    p_course_tracer_1 = p_course_list;
-    if (p_course_list != NULL)
-    {
-        while (p_course_tracer_1 - p_course_list < maxy - 9 && p_course_tracer_1 - p_course_list < course_count)
-        {
-            if (p_course_tracer_1 == p_current_course)
-            {
-                wattron(wind, COLOR_PAIR(8));
-            }
-            sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
-            mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list, 2, course_line);
-            if (p_course_tracer_1 == p_current_course)
-            {
-                wattroff(wind, COLOR_PAIR(8));
-            }
-            p_course_tracer_1++;
-        }
-    }
-
-    /* Get user input */
-    wrefresh(wind);
-    while ((user_input = mvwgetch(wind, 5 + (p_current_course - p_course_list) - scroll_offset, 2)) != 'q')
-    {
-        
-        /* Create course */
-        if (user_input == 'c')
-        {
-            
+   course     *p_course_list = get_courses(),
+              *p_course_tracer_1,
+              *p_course_tracer_2,
+              *p_current_course = p_course_list,
+              *p_temp_course_list;
+   int        user_input = '\0',
+              course_count = count_courses(),
+              maxy = getmaxy(wind),
+              scroll_offset = 0;
+              // assignment_count; // To be implemented in edit when the file name changes
+   char       course_line[100];
+              // original_name[60]; // To be implemented in edit when the file name changes
+   // assignment *p_temp_assignment_list; // To be implemented in edit when the file name changes
+   
+   
+   /* Get user input */
+   do
+   {
+      switch (user_input)
+      {
+         case 'c': /* Create course                                           */
             /* Allocate memory for the list of courses                                 */
             if ((p_temp_course_list = (course *)malloc((course_count + 1) * sizeof(course))) == NULL)
             {
@@ -1410,24 +1378,20 @@ void curses_course_menu(WINDOW *wind)
             p_course_list = p_temp_course_list;
             p_current_course = p_course_list;
             scroll_offset = 0;
-        }
-        
-        /* Expand selected course into the assignment list           */
-        if (user_input == 10)
-        {
-            curses_assignment_menu(wind, p_current_course->file_name);
+            break;
+         
+         case '\n': /* Expand selected course into the assignment list        */
+            curses_assignment_menu(wind, p_current_course);
             wclear(wind);
-        }
+            break;
 
-        /* Edit course*/
-        if (user_input == 'e')
-        {
+         
+         case 'e': /* Edit course                                             */
             /* put code here to call curses_edit_course function */
-        }
+            break;
 
-        /* Move course selector up */
-        if (user_input == 259)
-        {
+         
+         case 259: /* Move course selector up                                 */
             if (p_current_course - p_course_list > 0)
             {
                 p_current_course--;
@@ -1436,11 +1400,10 @@ void curses_course_menu(WINDOW *wind)
                     scroll_offset--;
                 }
             }
-        }
-        
-        /* Move course selector down */
-        if (user_input == 258)
-        {
+            break;
+
+         
+         case 258: /* Move course selector down                               */
             if (p_current_course - p_course_list < course_count - 1)
             {
                 p_current_course++;
@@ -1449,62 +1412,141 @@ void curses_course_menu(WINDOW *wind)
                     scroll_offset++;
                 }
             }
-        }
+            break;
+      }
         
-        /*
-        int count_courses();
-        course *get_courses();
-        void save_courses(course *p_courses, int number_courses);
-        course *get_course_by_id(course *p_course_list, int num_courses, int id);
-        
-        assignment get_assignment_by_id(int id, assignment *p_assignments, int num_assignments);
-        int save_file_assignment(const char *p_assignments_filename, assignment new_assignment);
-        int count_assignments(const char *p_assignments_filename);
-        assignment *get_file_assignments(const char *p_assignments_filename);
-        int delete_assignment(const char *p_assignments_filename, const char *p_assignment_name);
-        */
-        wclear(wind);
-        wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
-        ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
-        mvwaddstr(wind, 2, 2, "Course Menu");
-        mvwaddstr(wind, 3, 2, "       Course                                                   ");
-        mvwaddstr(wind, 4, 2, "ID     Number   Course Name                      Instructor Name");
-        mvwaddstr(wind, maxy - 2, 2, "[enter] - Select course  [q] - quit  [c] - create  [e] - edit  [d] - delete");
-        
-        /* Print the screen */
-        p_course_tracer_1 = p_course_list + scroll_offset;
-        if (p_course_list != NULL)
-        {
-            while (p_course_tracer_1 - p_course_list < maxy - 9 + scroll_offset && p_course_tracer_1 - p_course_list < course_count + scroll_offset)
-            {
-                if (p_course_tracer_1 == p_current_course)
-                {
-                    wattron(wind, COLOR_PAIR(8));
-                }
-                sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
-                mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list - scroll_offset, 2, course_line);
-                if (p_course_tracer_1 == p_current_course)
-                {
-                    wattroff(wind, COLOR_PAIR(8));
-                }
-                p_course_tracer_1++;
-            }
-        }
-       wrefresh(wind);
+      wclear(wind);
+      wborder(wind, ACS_VLINE, ACS_VLINE, ACS_HLINE, ACS_HLINE, ACS_ULCORNER,
+              ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
+      mvwaddstr(wind, 2, 2, "Course Menu");
+      mvwaddstr(wind, 3, 2, "       Course                                                   ");
+      mvwaddstr(wind, 4, 2, "ID     Number   Course Name                      Instructor Name");
+      mvwaddstr(wind, maxy - 2, 2,
+         "[Enter] - select   [Q]uit   [C]reate   [E]dit   [D]elete   calculate [G]rades");
+
+      /* Print the screen */
+      p_course_tracer_1 = p_course_list + scroll_offset;
+      if (p_course_list != NULL)
+         while (p_course_tracer_1 - p_course_list < maxy - 9 + scroll_offset && p_course_tracer_1 - p_course_list < course_count + scroll_offset)
+         {
+            if (p_course_tracer_1 == p_current_course)
+               wattron(wind, COLOR_PAIR(8));
+            sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
+            mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list - scroll_offset, 2, course_line);
+            if (p_course_tracer_1 == p_current_course)
+               wattroff(wind, COLOR_PAIR(8));
+            p_course_tracer_1++;
+         }
+      wrefresh(wind);
     }
+    while ((user_input = mvwgetch(wind, 5 + (p_current_course - p_course_list) - scroll_offset, 2)) != 'q');
     return;
 }
 
 /***********************************************************************/
-/*      Filter an array of assignments based on completion status      */
+/*          Create a menu for the user to manipulate courses           */
 /***********************************************************************/
-assignment *curses_filter_assignments(WINDOW *p_wind,
-                                      assignment *p_assignment_list,
-                                      int *p_assignment_count)
+void curses_assignment_menu(WINDOW *p_wind, course *p_course)
 {
-   // put code for filtering assignments here. DO NOT REINVENT THE WHEEL, TRY TO USE THE PREEXISTING FUNCTIONS MENTIONED IN THE TASK'S DESCRIPTION
-   abort(); // TODO: Ethan
-   return NULL;
+    assignment *p_assignment_list /* The possibly filtered list of assignments */
+      = get_file_assignments(p_course->file_name),
+               *p_assignment_tracer_1,
+               *p_current_assignment = p_assignment_list;
+    int        user_input = '\0',
+               assignment_count = count_assignments(p_course->file_name),
+               maxy = getmaxy(p_wind),
+               scroll_offset = 0,
+               filter_mode; /* 0 for no filter, 1 for not complete, 2 for complete */
+    char       assignment_line[100];
+
+
+
+   /* Get user input */
+   do
+   {
+      switch (user_input)
+      {
+         case (int) 'c': /* Create assignment */
+            curses_create_assignment(p_wind, p_course->file_name);
+            free(p_assignment_list);
+            p_assignment_list = get_file_assignments(p_course->file_name);
+            p_current_assignment = p_assignment_list;
+            scroll_offset = 0;
+            assignment_count = count_assignments(p_course->file_name);
+            break;
+         
+         case (int) 'e': /* Edit assignment */
+            /* put code here to call curses_edit_assignment function */
+            break;
+         
+         case 259: /* Move assignment selector up */
+            if (p_current_assignment - p_assignment_list > 0)
+            {
+                p_current_assignment--;
+                if (p_current_assignment - p_assignment_list < scroll_offset)
+                    scroll_offset--;
+            }
+            break;
+         
+         case 258: /* Move assignment selector down */
+            if (p_current_assignment - p_assignment_list < assignment_count - 1)
+            {
+                p_current_assignment++;
+                if (p_current_assignment - p_assignment_list > maxy - 9 + scroll_offset)
+                    scroll_offset++;
+            }
+            break;
+         
+         case (int) 's': /* Sort assignment*/
+            /* put code here to call curses__edit_assignment function */
+            break;
+         
+         case (int) 'f': /* Cycle filtering */
+            {
+               assignment *p_prev_assignment_list = p_assignment_list;
+               int        prev_assignment_count = assignment_count;
+               
+               filter_mode = (filter_mode + 1) % 3;
+               
+               if (filter_mode == 0)
+               {
+                  
+               }
+               else
+               {
+                  p_assignment_list = assignment_filter(p_assignment_list, assignment_count, filter_mode - 1, &assignment_count);
+                  p_current_assignment = p_assignment_list;
+               }
+            }
+            break;
+      }
+      
+      wclear (p_wind);
+      wborder(p_wind, ACS_VLINE, ACS_VLINE, ACS_HLINE, ACS_HLINE, ACS_ULCORNER,
+              ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
+      mvwaddstr(p_wind, 2, 2, "Assignment Menu");
+      mvwaddstr(p_wind, 3, 2, "                                                Total    Earned");
+      mvwaddstr(p_wind, 4, 2, "ID     Date    Assignment Name                  Points   Points   Completion");
+      if (filter_mode)
+         mvwaddstr(p_wind, maxy - 3, 70, filter_mode == 1 ? "Filtering by: not completed" : "Filtering by: completed");
+      mvwaddstr(p_wind, maxy - 2, 2, "[Enter] - calculate grade   [Q]uit   [C]reate   [E]dit   [D]elete   cycle [F]ilter");
+
+      p_assignment_tracer_1 = p_assignment_list + scroll_offset;
+      if (p_assignment_list != NULL)
+         while (p_assignment_tracer_1 - p_assignment_list < maxy - 9 + scroll_offset && p_assignment_tracer_1 - p_assignment_list < assignment_count + scroll_offset)
+         {
+            if (p_assignment_tracer_1 == p_current_assignment)
+               wattron(p_wind, COLOR_PAIR(8));
+            sprintf(assignment_line, "%-4d   %02d/%02d   %-30s   %-6.2f   %-6.2f   %-5s", p_assignment_tracer_1->id, p_assignment_tracer_1->completion_date.month, p_assignment_tracer_1->completion_date.day, p_assignment_tracer_1->name, p_assignment_tracer_1->total_points, p_assignment_tracer_1->earned_points, p_assignment_tracer_1->completed ? "True" : "False");
+            mvwaddstr(p_wind, 5 + p_assignment_tracer_1 - p_assignment_list - scroll_offset, 2, assignment_line);
+            if (p_assignment_tracer_1 == p_current_assignment)
+               wattroff(p_wind, COLOR_PAIR(8));
+            p_assignment_tracer_1++;
+         }
+      wrefresh(p_wind);
+    }
+    while ((user_input = mvwgetch(p_wind, 5 + (p_current_assignment - p_assignment_list) - scroll_offset, 2)) != 'q');
+    return;
 }
 
 /***********************************************************************/
@@ -1514,153 +1556,6 @@ assignment *curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list,
 {
     // put code for sorting assignments here. DO NOT REINVENT THE WHEEL, TRY TO USE THE PREEXISTING FUNCTIONS MENTIONED IN THE TASK'S DESCRIPTION
     return NULL;
-}
-
-/* Create a menu for the user to manipulate courses */
-void curses_assignment_menu(WINDOW *wind, char *file_name)
-{
-    assignment *p_assignment_list = get_file_assignments(file_name),
-               *p_assignment_tracer_1,
-               *p_current_assignment = p_assignment_list;
-    int        user_input = 0,
-               assignment_count = count_assignments(file_name),
-               maxy = getmaxy(wind),
-               // maxx = getmaxx(wind),
-               scroll_offset = 0;
-    char       assignment_line[100];
-
-
-    /* Prepare the screen */
-    wclear(wind);
-    wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
-        ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
-    mvwaddstr(wind, 2, 2, "Assignment Menu");
-    mvwaddstr(wind, 3, 2, "                                                Total    Earned");
-    mvwaddstr(wind, 4, 2, "ID     Date    Assignment Name                  Points   Points");
-    mvwaddstr(wind, maxy - 2, 2, "[enter] - Calculate grade  [q] - quit  [c] - create  [e] - edit  [d] - delete  [s] - sort  [f] - filter");
-
-    /* Print assignment menu */
-    p_assignment_tracer_1 = p_assignment_list;
-    if (p_assignment_list != NULL)
-    {
-        while (p_assignment_tracer_1 - p_assignment_list < maxy - 9 && p_assignment_tracer_1 - p_assignment_list < assignment_count)
-        {
-            if (p_assignment_tracer_1 == p_current_assignment)
-            {
-                wattron(wind, COLOR_PAIR(8));
-            }
-            sprintf(assignment_line, "%-4d   %02d/%02d   %-30s   %-6.2f   %-6.2f   %-5s", p_assignment_tracer_1->id, p_assignment_tracer_1->completion_date.month, p_assignment_tracer_1->completion_date.day, p_assignment_tracer_1->name, p_assignment_tracer_1->total_points, p_assignment_tracer_1->earned_points, p_assignment_tracer_1->completed ? "True" : "False");
-            mvwaddstr(wind, 5 + p_assignment_tracer_1 - p_assignment_list, 2, assignment_line);
-            if (p_assignment_tracer_1 == p_current_assignment)
-            {
-                wattroff(wind, COLOR_PAIR(8));
-            }
-            p_assignment_tracer_1++;
-        }
-    }
-
-    /* Get user input */
-    wrefresh(wind);
-    while ((user_input = mvwgetch(wind, 5 + (p_current_assignment - p_assignment_list) - scroll_offset, 2)) != 'q')
-    {
-        
-        /* Create assignment */
-        if (user_input == (int) 'c')
-        {
-            curses_create_assignment(wind, file_name);
-            free(p_assignment_list);
-            p_assignment_list = get_file_assignments(file_name);
-            p_current_assignment = p_assignment_list;
-            scroll_offset = 0;
-            assignment_count = count_assignments(file_name);
-        }
-
-        /* Edit assignment*/
-        if (user_input == (int) 'e')
-        {
-            /* put code here to call curses__edit_assignment function */
-        }
-        
-        /* Move assignment selector up */
-        if (user_input == 259)
-        {
-            if (p_current_assignment - p_assignment_list > 0)
-            {
-                p_current_assignment--;
-                if (p_current_assignment - p_assignment_list < scroll_offset)
-                {
-                    scroll_offset--;
-                }
-            }
-        }
-        
-        /* Move assignment selector down */
-        if (user_input == 258)
-        {
-            if (p_current_assignment - p_assignment_list < assignment_count - 1)
-            {
-                p_current_assignment++;
-                if (p_current_assignment - p_assignment_list > maxy - 9 + scroll_offset)
-                {
-                    scroll_offset++;
-                }
-            }
-        }
-        
-        /* Sort assignment*/
-        if (user_input == (int) 's')
-        {
-            /* put code here to call curses__edit_assignment function */
-        }
-        
-        /* Filter assignment*/
-        if (user_input == (int) 'f')
-        {
-            /* put code here to call curses__edit_assignment function */
-        }
-        
-        /*
-        int count_courses();
-        course *get_courses();
-        void save_courses(course *p_courses, int number_courses);
-        course *get_course_by_id(course *p_course_list, int num_courses, int id);
-        
-        assignment get_assignment_by_id(int id, assignment *p_assignments, int num_assignments);
-        int save_file_assignment(const char *p_assignments_filename, assignment new_assignment);
-        int count_assignments(const char *p_assignments_filename);
-        assignment *get_file_assignments(const char *p_assignments_filename);
-        int delete_assignment(const char *p_assignments_filename, const char *p_assignment_name);
-        */
-       
-        wborder(wind, ACS_VLINE,    ACS_VLINE,    ACS_HLINE,    ACS_HLINE,
-        ACS_ULCORNER, ACS_URCORNER, ACS_LLCORNER, ACS_LRCORNER);
-        mvwaddstr(wind, 2, 2, "Assignment Menu");
-        mvwaddstr(wind, 3, 2, "                                                Total    Earned");
-        mvwaddstr(wind, 4, 2, "ID     Date    Assignment Name                  Points   Points");
-        mvwaddstr(wind, maxy - 2, 2, "[enter] - Calculate grade  [q] - quit  [c] - create  [e] - edit  [d] - delete");
-        
-        p_assignment_tracer_1 = p_assignment_list + scroll_offset;
-        if (p_assignment_list != NULL)
-        {
-            while (p_assignment_tracer_1 - p_assignment_list < maxy - 9 + scroll_offset && p_assignment_tracer_1 - p_assignment_list < assignment_count + scroll_offset)
-            {
-        
-                if (p_assignment_tracer_1 == p_current_assignment)
-                {
-                    wattron(wind, COLOR_PAIR(8));
-                }
-                sprintf(assignment_line, "%-4d   %02d/%02d   %-30s   %-6.2f   %-6.2f   %-5s", p_assignment_tracer_1->id, p_assignment_tracer_1->completion_date.month, p_assignment_tracer_1->completion_date.day, p_assignment_tracer_1->name, p_assignment_tracer_1->total_points, p_assignment_tracer_1->earned_points, p_assignment_tracer_1->completed ? "True" : "False");
-                mvwaddstr(wind, 5 + p_assignment_tracer_1 - p_assignment_list - scroll_offset, 2, assignment_line);
-                if (p_assignment_tracer_1 == p_current_assignment)
-                {
-                    wattroff(wind, COLOR_PAIR(8));
-                }
-                p_assignment_tracer_1++;
-            }
-        }
-        wrefresh(wind);
-    }
-    return;
 }
 
 void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int assignment_count)
