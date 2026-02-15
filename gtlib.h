@@ -229,8 +229,8 @@ void delete_course  (course *p_course_list, int *p_number_courses, int target_id
 
 int create_course_menu ();
 char **courses_to_strings(course *p_courses, int number_courses);
-void free_strings(char **course_strings, int number_courses);
-char **assignments_to_strings(assignment *p_assignments, int assignments_count, const char *p_filename);
+// void free_strings(char **course_strings, int number_courses);
+// char **assignments_to_strings(assignment *p_assignments, int assignments_count, const char *p_filename);
 int create_assignment_menu (course *p_course);
 
 void m_create_course();
@@ -282,4 +282,10 @@ assignment *curses_filter_assignments(WINDOW *wind, assignment *p_assignment_lis
    /* Filters an array of assignments based on completion status */
 assignment *curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, int assignment_count);
    /* Sorts an array of assignments based on criteria that the user chooses */
+void curses_assignment_menu(WINDOW *wind, char *file_name);
+   /* Create a menu for the user to manipulate assignments */
+void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int assignment_count);
+   /* calculates and displays points needed for a grade target */
+void curses_set_target_grade(WINDOW *wind);
+   /* Sets target grade from the user     */
 #endif
