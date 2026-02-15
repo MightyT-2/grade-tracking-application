@@ -27,6 +27,8 @@ int main()
    // curs_set   (0);
    start_color();
    keypad     (stdscr, TRUE);
+   init_pair  (6, COLOR_GREEN, COLOR_BLACK);
+   init_pair  (7, COLOR_RED,   COLOR_BLACK);
    init_pair  (8, COLOR_BLACK, COLOR_WHITE);
    curses_course_menu(stdscr);
 
