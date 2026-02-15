@@ -30,8 +30,7 @@ int main()
    init_pair  (6, COLOR_GREEN, COLOR_BLACK);
    init_pair  (7, COLOR_RED,   COLOR_BLACK);
    init_pair  (8, COLOR_BLACK, COLOR_WHITE);
-   curses_course_menu
-              (stdscr);
+   curses_course_menu(stdscr);
 
    /* Terminate the program                                                   */
    finish(0);
@@ -40,30 +39,30 @@ int main()
 /******************************************************************************/
 /*                          Sets up signal-handling                           */
 /******************************************************************************/
-void set_up_signal_handlers()
-{
-   struct sigaction exit_signal_handler; /* Signal handler for quitting       */
-   const int        finish_signals[] = {SIGINT, SIGTERM, SIGSEGV};
-                                         /* The signals which should cause    */
-                                         /* the program to clean up and exit  */
-         int        current_signal;      /* The index of the current signal   */
+// void set_up_signal_handlers()
+// {
+//    struct sigaction exit_signal_handler; /* Signal handler for quitting       */
+//    const int        finish_signals[] = {SIGINT, SIGTERM, SIGSEGV};
+//                                          /* The signals which should cause    */
+//                                          /* the program to clean up and exit  */
+//          int        current_signal;      /* The index of the current signal   */
    
-   /* Set up signal-handling                                                  */
-   sigemptyset(&exit_signal_handler.sa_mask);
-   exit_signal_handler.sa_flags   = 0;
-   exit_signal_handler.sa_handler = finish;
-   for (current_signal = 1;
-        current_signal <= sizeof(finish_signals) / sizeof(*finish_signals);
-        current_signal++)
-      if (sigaction(finish_signals[current_signal - 1], &exit_signal_handler, NULL)
-                                                                          == -1)
-      {
-         printf("\n\nERROR: An error occurred in main().");
-         printf(  "\n       Unable to assign a signal handler.");
-         printf(    "       Program is aborting.");
-         exit  (EXIT_FAILURE);
-      }
-}
+//    /* Set up signal-handling                                                  */
+//    sigemptyset(&exit_signal_handler.sa_mask);
+//    exit_signal_handler.sa_flags   = 0;
+//    exit_signal_handler.sa_handler = finish;
+//    for (current_signal = 1;
+//         current_signal <= sizeof(finish_signals) / sizeof(*finish_signals);
+//         current_signal++)
+//       if (sigaction(finish_signals[current_signal - 1], &exit_signal_handler, NULL)
+//                                                                           == -1)
+//       {
+//          printf("\n\nERROR: An error occurred in main().");
+//          printf(  "\n       Unable to assign a signal handler.");
+//          printf(    "       Program is aborting.");
+//          exit  (EXIT_FAILURE);
+//       }
+// }
 
 /******************************************************************************/
 /*                    Signal handler to clean up and exit                     */

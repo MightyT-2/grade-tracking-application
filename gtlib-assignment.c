@@ -781,6 +781,7 @@ float get_all_points_received(assignment *p_assignments, int num_assignments)
    {
       if (p_assignments[asgmt_index].completed == 1)
       {
+         //printf("Adding %.2f points from assignment %d\n", p_assignments[asgmt_index].earned_points, p_assignments[asgmt_index].id);
          points_received += p_assignments[asgmt_index].earned_points;
       }
    }
@@ -802,6 +803,8 @@ float get_all_points_possible(assignment *p_assignments, int num_assignments)
    }
    return possible_points;
 }
+
+
 
 /* Calculate the number of points available in uncompleted assignments        */
 float calculate_uncompleted_points(assignment *p_assignments, int num_assignments)

@@ -1354,16 +1354,24 @@ void curses_course_menu(WINDOW *wind)
               *p_current_course = p_course_list,
               *p_temp_course_list;
    int        user_input = '\0',
+              current_color = 3,
               course_count = count_courses(),
               maxy = getmaxy(wind),
               scroll_offset = 0;
               // assignment_count; // To be implemented in edit when the file name changes
    char       course_line[100],
               original_name[60],
-              course_file_name[100];
+              course_file_name[100],
+              course_grade[10];
               // original_name[60]; // To be implemented in edit when the file name changes
    // assignment *p_temp_assignment_list; // To be implemented in edit when the file name changes
    
+   start_color();                           /* Enable color if supported */
+   init_pair(1, COLOR_GREEN, COLOR_BLACK);  /* Defines the color green   */
+   init_pair(2, COLOR_CYAN, COLOR_BLACK);   /* Defines the color blue    */
+   init_pair(3, COLOR_WHITE, COLOR_BLACK);  /* Defines the color white   */
+   init_pair(4, COLOR_YELLOW, COLOR_BLACK); /* Defines the color orange  */
+   init_pair(5, COLOR_RED, COLOR_BLACK);    /* Defines the color red     */
    
    /* Get user input */
    do
@@ -1450,11 +1458,38 @@ void curses_course_menu(WINDOW *wind)
       mvwaddstr(wind, 2, 2, "Course Menu");
       mvwaddstr(wind, 3, 2, "       Course                                                   ");
       mvwaddstr(wind, 4, 2, "ID     Number   Course Name                      Instructor Name");
+      mvwaddstr(wind, 4, 90, " Grade");
       mvwaddstr(wind, maxy - 2, 2,
-         "[Enter] - select   [Q]uit   [C]reate   [E]dit   [D]elete   calculate [G]rades");
-
+         "[Enter] - select   [Q]uit   [C]reate   [E]dit   [D]elete");
+        
       /* Print the screen */
       p_course_tracer_1 = p_course_list + scroll_offset;
+      curses_get_course_grade(p_course_list);
+      if (p_course_list != NULL)
+      {
+         while (p_course_tracer_1 - p_course_list < maxy - 9 + scroll_offset && p_course_tracer_1 - p_course_list < course_count + scroll_offset)
+         {
+            if (p_course_tracer_1 == p_current_course)
+               wattron(wind, COLOR_PAIR(8));
+
+            current_color = get_color(p_course_tracer_1->course_grade);
+            sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
+            sprintf(course_grade, " %.2f", p_course_tracer_1->course_grade);
+            mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list - scroll_offset, 2, course_line);
+            wattron(wind, COLOR_PAIR(current_color));
+            mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list - scroll_offset, 90, course_grade);
+            wattroff(wind, COLOR_PAIR(current_color));
+            
+            if (p_course_tracer_1 == p_current_course)
+               wattroff(wind, COLOR_PAIR(8));
+            
+            p_course_tracer_1++;
+         }
+      }
+      wrefresh(wind);
+
+      /* Print the screen */
+      /*p_course_tracer_1 = p_course_list + scroll_offset;
       if (p_course_list != NULL)
          while (p_course_tracer_1 - p_course_list < maxy - 9 + scroll_offset && p_course_tracer_1 - p_course_list < course_count + scroll_offset)
          {
@@ -1466,9 +1501,92 @@ void curses_course_menu(WINDOW *wind)
                wattroff(wind, COLOR_PAIR(8));
             p_course_tracer_1++;
          }
-      wrefresh(wind);
+      wrefresh(wind);*/
     }
     while ((user_input = mvwgetch(wind, 5 + (p_current_course - p_course_list) - scroll_offset, 2)) != 'q');
+    return;
+    }
+
+
+/**********************************************************************/
+/*                  Returns the color for the grade                   */
+/**********************************************************************/
+int get_color(float course_grade)
+{
+   int current_color; /* Current color based on grade        */
+   float grade = course_grade;  /* Grade percentage for the assignment */
+
+   /* Determine color of grade record */
+   if (grade  >= 90.0f) /* A */
+      current_color = 1;
+   else
+   if (grade >= 80.0f) /* B */
+      current_color = 2;
+   else
+   if (grade >= 70.0f) /* C */
+      current_color = 3;
+   else
+   if (grade >= 60.0f) /* D */
+      current_color = 4;
+   else
+      current_color = 5;
+
+   return current_color;
+}
+
+/***********************************************************************/
+/*          Calculate the user's current grade in the course           */
+/***********************************************************************/
+void curses_get_course_grade(course *p_course_list)
+{
+    float current_possible = 0.0f,
+        /* all possible points for completed assignments */
+          current_total = 0.0f,
+        /* all achieved points for completed assignments */
+          points_remaining = 0.0f,
+        /* all possible points for uncompleted assignments */
+          total_points_possible = 0.0f;
+        /* total possible points for the course (completed and uncompleted) */
+    int course_count     = count_courses(),
+        assignment_count = 0;
+    
+    course *p_courses = p_course_list;
+    assignment *p_assignment_list;
+
+    while (p_courses - p_course_list < course_count)
+    {
+        p_assignment_list       = get_file_assignments(p_courses->file_name);
+        assignment_count        = count_assignments(p_courses->file_name);
+        
+        if (p_assignment_list == NULL)
+        {
+            p_courses->course_grade = 0.0f;
+        }
+        else
+        {
+            current_possible        = get_all_points_possible (p_assignment_list, assignment_count);
+            current_total           = get_all_points_received (p_assignment_list, assignment_count);
+            points_remaining        = calculate_uncompleted_points(p_assignment_list, assignment_count);
+            total_points_possible   = current_possible + points_remaining;
+            p_courses->course_grade = current_total / total_points_possible * 100.0f;
+        }
+        p_courses++;
+       
+    }
+
+        //   endwin();
+        //   printf("\n\nCP: %.2f", current_possible);
+        //   printf("\n\nCT: %.2f", current_total);
+        //   printf("\n\nPR: %.2f", points_remaining);
+        //   printf("\n\nTP: %.2f", total_points_possible);
+        //   printf("\n\nCurrent Grade: %.2f%%", current_grade_percentage);
+        
+    // current_possible = get_all_points_possible     (p_assignment_list, assignment_count),
+    //       current_total    = get_all_points_received     (p_assignment_list, assignment_count),
+    //       points_remaining = calculate_uncompleted_points(p_assignment_list, assignment_count),
+    //       total_points_possible = current_possible + points_remaining,
+    //       current_grade_percentage = current_total / total_points_possible; /* Decimal form */
+
     return;
 }
 
