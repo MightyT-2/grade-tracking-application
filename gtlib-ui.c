@@ -1456,7 +1456,7 @@ void curses_assignment_menu(WINDOW *p_wind, course *p_course)
               assignment_count = count_assignments(p_course->file_name),
               maxy = getmaxy(p_wind),
               scroll_offset = 0,
-              filter_mode   = 0; /* 0 for no filter, 1 for not complete, 2 for complete */
+              filter        = 0; /* 0 for no filter, 1 for not complete, 2 for complete */
    char       assignment_line[100];
 
 
@@ -1506,7 +1506,8 @@ void curses_assignment_menu(WINDOW *p_wind, course *p_course)
                assignment *p_prev_assignment_list;
                int        new_assignment_count;
                
-               if (filter_mode != 0)
+               /* If a filter is applied, reload the assignments list         */
+               if (filter)
                {
                   free(p_assignment_list);
                   p_assignment_list    = get_file_assignments(p_course->file_name);
@@ -1516,17 +1517,19 @@ void curses_assignment_menu(WINDOW *p_wind, course *p_course)
                
                p_prev_assignment_list = p_assignment_list;
                
-               filter_mode = (filter_mode + 1) % 3;
+               /* Pick the next filter mode                                   */
+               filter = (filter + 1) % 3;
                
-               if (filter_mode != 0)
+               /* If a filter is applied, filter the assignments list         */
+               if (filter)
                {
-                  p_assignment_list    = assignment_filter(p_assignment_list, assignment_count, filter_mode - 1, &new_assignment_count);
+                  p_assignment_list    = assignment_filter(p_assignment_list,
+                     assignment_count, filter - 1, &new_assignment_count);
+                  free(p_prev_assignment_list);
                   assignment_count     = new_assignment_count;
                   p_current_assignment = p_assignment_list;
-                  free(p_prev_assignment_list);
+                  scroll_offset = 0;
                }
-               
-               // TODO: handle scrolling
             }
             break;
       }
@@ -1537,8 +1540,14 @@ void curses_assignment_menu(WINDOW *p_wind, course *p_course)
       mvwaddstr(p_wind, 2, 2, "Assignment Menu");
       mvwaddstr(p_wind, 3, 2, "                                                Total    Earned");
       mvwaddstr(p_wind, 4, 2, "ID     Date    Assignment Name                  Points   Points   Completion");
-      if (filter_mode)
-         mvwaddstr(p_wind, maxy - 3, 70, filter_mode == 1 ? "Filtering by: not completed" : "Filtering by: completed");
+      if (filter)
+      {
+         wattron  (p_wind, A_BOLD);
+         mvwaddstr(p_wind, maxy - 3, 70, "Filtering by: ");
+         wattron  (p_wind, filter - 1 ? COLOR_PAIR(6)          : COLOR_PAIR(7)         );
+         waddstr  (p_wind, filter - 1 ? "Complete"             : "Incomplete");
+         wattroff (p_wind, filter - 1 ? COLOR_PAIR(6) | A_BOLD : COLOR_PAIR(7) | A_BOLD);
+      }
       mvwaddstr(p_wind, maxy - 2, 2, "[Enter] - calculate grade   [Q]uit   [C]reate   [E]dit   [D]elete   cycle [F]ilter");
 
       p_assignment_tracer_1 = p_assignment_list + scroll_offset;
@@ -1546,11 +1555,17 @@ void curses_assignment_menu(WINDOW *p_wind, course *p_course)
          while (p_assignment_tracer_1 - p_assignment_list < maxy - 9 + scroll_offset && p_assignment_tracer_1 - p_assignment_list < assignment_count + scroll_offset)
          {
             if (p_assignment_tracer_1 == p_current_assignment)
-               wattron(p_wind, COLOR_PAIR(8));
-            sprintf(assignment_line, "%-4d   %02d/%02d   %-30s   %-6.2f   %-6.2f   %-5s", p_assignment_tracer_1->id, p_assignment_tracer_1->completion_date.month, p_assignment_tracer_1->completion_date.day, p_assignment_tracer_1->name, p_assignment_tracer_1->total_points, p_assignment_tracer_1->earned_points, p_assignment_tracer_1->completed ? "True" : "False");
+               wattron(p_wind, A_REVERSE);
+            sprintf(assignment_line, "%-4d   %02d/%02d   %-30s   %-6.2f   %-6.2f   ",
+                    p_assignment_tracer_1->id, p_assignment_tracer_1->completion_date.month,
+                    p_assignment_tracer_1->completion_date.day, p_assignment_tracer_1->name,
+                    p_assignment_tracer_1->total_points, p_assignment_tracer_1->earned_points);
             mvwaddstr(p_wind, 5 + p_assignment_tracer_1 - p_assignment_list - scroll_offset, 2, assignment_line);
+            wattron (p_wind, p_assignment_tracer_1->completed ? COLOR_PAIR(6) : COLOR_PAIR(7));
+            waddstr (p_wind, p_assignment_tracer_1->completed ? "Complete  " : "Incomplete");
+            wattroff(p_wind, p_assignment_tracer_1->completed ? COLOR_PAIR(6) : COLOR_PAIR(7));
             if (p_assignment_tracer_1 == p_current_assignment)
-               wattroff(p_wind, COLOR_PAIR(8));
+               wattroff(p_wind, A_REVERSE);
             p_assignment_tracer_1++;
          }
       wrefresh(p_wind);
