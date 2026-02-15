@@ -1448,16 +1448,16 @@ void curses_course_menu(WINDOW *wind)
 /***********************************************************************/
 void curses_assignment_menu(WINDOW *p_wind, course *p_course)
 {
-    assignment *p_assignment_list /* The possibly filtered list of assignments */
+   assignment *p_assignment_list /* The possibly filtered list of assignments */
       = get_file_assignments(p_course->file_name),
-               *p_assignment_tracer_1,
-               *p_current_assignment = p_assignment_list;
-    int        user_input = '\0',
-               assignment_count = count_assignments(p_course->file_name),
-               maxy = getmaxy(p_wind),
-               scroll_offset = 0,
-               filter_mode; /* 0 for no filter, 1 for not complete, 2 for complete */
-    char       assignment_line[100];
+              *p_assignment_tracer_1,
+              *p_current_assignment = p_assignment_list;
+   int        user_input = '\0',
+              assignment_count = count_assignments(p_course->file_name),
+              maxy = getmaxy(p_wind),
+              scroll_offset = 0,
+              filter_mode   = 0; /* 0 for no filter, 1 for not complete, 2 for complete */
+   char       assignment_line[100];
 
 
 
@@ -1503,20 +1503,30 @@ void curses_assignment_menu(WINDOW *p_wind, course *p_course)
          
          case (int) 'f': /* Cycle filtering */
             {
-               assignment *p_prev_assignment_list = p_assignment_list;
-               int        prev_assignment_count = assignment_count;
+               assignment *p_prev_assignment_list;
+               int        new_assignment_count;
+               
+               if (filter_mode != 0)
+               {
+                  free(p_assignment_list);
+                  p_assignment_list    = get_file_assignments(p_course->file_name);
+                  p_current_assignment = p_assignment_list;
+                  assignment_count     = count_assignments(p_course->file_name);
+               }
+               
+               p_prev_assignment_list = p_assignment_list;
                
                filter_mode = (filter_mode + 1) % 3;
                
-               if (filter_mode == 0)
+               if (filter_mode != 0)
                {
-                  
-               }
-               else
-               {
-                  p_assignment_list = assignment_filter(p_assignment_list, assignment_count, filter_mode - 1, &assignment_count);
+                  p_assignment_list    = assignment_filter(p_assignment_list, assignment_count, filter_mode - 1, &new_assignment_count);
+                  assignment_count     = new_assignment_count;
                   p_current_assignment = p_assignment_list;
+                  free(p_prev_assignment_list);
                }
+               
+               // TODO: handle scrolling
             }
             break;
       }

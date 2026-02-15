@@ -862,7 +862,8 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
    assignment *p_current_assignment;
    assignment *p_filtered_assignment_array;
    assignment *p_current_filtered_assignment;
-   int        *p_filter_array;
+   int        *p_filter_array,
+              filter_array_length = 0;
    int        *p_current_filter;
 
    /* Allocate memory for the list of assignments */
@@ -882,11 +883,11 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
    {
       *p_current_filter = p_current_assignment->completed == is_complete;
       if ((p_current_assignment->completed == 0) == (is_complete == 0))
-         (*p_filtered_count)++;
+         filter_array_length++;
    }
    
    /* Allocate memory for the list of assignments */
-   if ((p_filtered_assignment_array = (assignment *)malloc(((*p_filtered_count) * sizeof(assignment)))) == NULL)
+   if ((p_filtered_assignment_array = (assignment *)malloc((filter_array_length * sizeof(assignment)))) == NULL)
    {
       printf("\n\nERROR: An error occurred in get_file_assignments().");
       printf(  "\n       Unable to allocate memory for the filtered assignments.");
@@ -897,6 +898,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
    p_current_filtered_assignment = p_filtered_assignment_array;
    
    /* Get the filtered assignments */
+   *p_filtered_count = 0;
    for (p_current_assignment = p_assignment_array, p_current_filter = p_filter_array;
         p_current_assignment - p_assignment_array < array_length;
         p_current_assignment++, p_current_filter++)
@@ -906,6 +908,7 @@ assignment *assignment_filter(assignment *p_assignment_array, int array_length, 
       {
          *p_current_filtered_assignment = *p_current_assignment;
          p_current_filtered_assignment++;
+         (*p_filtered_count)++;
       }
       }
    }

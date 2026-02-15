@@ -30,14 +30,6 @@ int main()
    init_pair  (8, COLOR_BLACK, COLOR_WHITE);
    curses_course_menu
               (stdscr);
-   /*{ /* TODO: for debugging (and uncomment the above) *//*
-      course *p_course_list   = get_courses();
-      int    course_count = count_courses();
-      
-      //assignment *p_assignment_list = 
-      
-      curses_filter_assignments(stdscr, p_course_list, &assignment_count);
-   }*/
 
    /* Terminate the program                                                   */
    finish(0);
