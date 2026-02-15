@@ -1388,6 +1388,7 @@ void curses_course_menu(WINDOW *wind)
                 wattroff(wind, COLOR_PAIR(8));
             }
             p_course_tracer_1++;
+            }
         }
     }
 
@@ -1515,8 +1516,8 @@ void curses_course_menu(WINDOW *wind)
        wrefresh(wind);
     }
     return;
-}
-}
+    }
+
 
 /**********************************************************************/
 /*                  Returns the color for the grade                   */

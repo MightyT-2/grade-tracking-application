@@ -28,8 +28,7 @@ int main()
    start_color();
    keypad     (stdscr, TRUE);
    init_pair  (8, COLOR_BLACK, COLOR_WHITE);
-   curses_course_menu
-              (stdscr);
+   curses_course_menu(stdscr);
 
    /* Terminate the program                                                   */
    finish(0);
