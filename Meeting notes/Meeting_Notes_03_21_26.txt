@@ -1,0 +1,28 @@
+Team Meeting Iteration 2
+3/21
+
+Present:
+	Ethan Black
+	Joseph McCurdy
+	Hannah Eniola
+	Timothy Powell
+
+Agenda:
+	Hand out work – Done
+	Determine what we need to update to fulfill the review’s request – Done
+	Set a time for our next meeting (3/24 8:00 pm) – Done
+	Create issues in GitLab – Done
+
+Results:
+	Ethan Black:
+		Fix the problem with the Linux only error function – Due 3/28
+		Write a course sort function – Due 3/22
+	Hannah Eniola:
+		Fix the comment style – Due 3/24
+		Research unit tests – Due 3/24
+	Joseph McCurdy:
+		Create foundation for unit tests – Due 3/24
+		Research unit tests – Due 3/24
+	Timothy Powell:
+		Get pipeline tests working – Due 3/24
+		Research unit tests – Due 3/24
