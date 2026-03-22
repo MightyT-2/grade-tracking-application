@@ -1349,11 +1349,9 @@ void curses_edit_course(WINDOW *wind, course *edit_course)
 void curses_course_menu(WINDOW *wind)
 {
    course     *p_course_list = get_courses(),
-              *p_course_tracer_1,
-              *p_course_tracer_2,
-              *p_current_course = p_course_list,
-              *p_temp_course_list;
+              *p_course_tracer;
    int        user_input = '\0',
+              current_course_index = 0,
               current_color = 3,
               course_count = count_courses(),
               maxy = getmaxy(wind),
@@ -1379,75 +1377,48 @@ void curses_course_menu(WINDOW *wind)
       switch (user_input)
       {
          case 'c': /* Create course                                           */
-            /* Allocate memory for the list of courses                                 */
-            if ((p_temp_course_list = (course *)malloc((course_count + 1) * sizeof(course))) == NULL)
-            {
-                endwin();
-                printf("\n\nERROR: An error occurred in curses_course_menu().");
-                printf(  "\n       Unable to allocate memory for the course list.");
-                printf(  "\n       Program is aborting.");
-                exit  (EXIT_FAILURE);
-            }
-            
-            p_course_tracer_2 = p_temp_course_list;
-            if (p_course_list != NULL)
-            {
-                p_course_tracer_1 = p_course_list;
-                while (p_course_tracer_1 - p_course_list < course_count)
-                {
-                    *p_course_tracer_2 = *p_course_tracer_1;
-                    p_course_tracer_1++;
-                    p_course_tracer_2++;
-                }
-                free(p_course_list);
-            }
-            *p_course_tracer_2 = curses_create_course(wind);
-            course_count++;
-            save_courses(p_temp_course_list, course_count);
-            p_course_list = p_temp_course_list;
-            p_current_course = p_course_list;
-            scroll_offset = 0;
+            current_course_index = add_course(&p_course_list, &course_count,
+                                              curses_create_course(wind));
+            scroll_offset = 0; // TODO: make this adjust
+            save_courses(p_course_list, course_count);
             break;
          
          case '\n': /* Expand selected course into the assignment list        */
-            curses_assignment_menu(wind, p_current_course);
+            curses_assignment_menu(wind, p_course_list + current_course_index);
             wclear(wind);
             break;
 
          case 'e': /* Edit course                                             */
-            sprintf(course_file_name, "save-files/%s-assignments.bin", p_current_course->course_name);
-            curses_edit_course(wind, p_current_course);
-            if (strcmp(original_name, p_current_course->course_name) != 0)
-               rename(course_file_name, p_current_course->file_name);
+            sprintf(course_file_name, "save-files/%s-assignments.bin", p_course_list[current_course_index].course_name);
+            curses_edit_course(wind, p_course_list + current_course_index);
+            if (strcmp(original_name, p_course_list[current_course_index].course_name) != 0)
+               rename(course_file_name, p_course_list[current_course_index].file_name);
+            reposition_course(p_course_list, course_count, &current_course_index);
             break;
 
          case 'd': /* Delete course */
-            delete_course(p_course_list, &course_count, p_current_course->id);
+            delete_course(p_course_list, &course_count, p_course_list[current_course_index].id);
             save_courses (p_course_list, course_count);
-            if (p_current_course - p_course_list >= course_count)
-               p_current_course--;
+            if (current_course_index >= course_count)
+               current_course_index--;
             break;
 
          case 259: /* Move course selector up                                 */
-            if (p_current_course - p_course_list > 0)
+            if (current_course_index > 0)
             {
-                p_current_course--;
-                if (p_current_course - p_course_list < scroll_offset)
-                {
-                    scroll_offset--;
-                }
+               current_course_index--;
+               if (current_course_index < scroll_offset)
+                  scroll_offset--;
             }
             break;
 
          
          case 258: /* Move course selector down                               */
-            if (p_current_course - p_course_list < course_count - 1)
+            if (current_course_index < course_count - 1)
             {
-                p_current_course++;
-                if (p_current_course - p_course_list > maxy - 9 + scroll_offset)
-                {
-                    scroll_offset++;
-                }
+               current_course_index++;
+               if (current_course_index > maxy - 9 + scroll_offset)
+                  scroll_offset++;
             }
             break;
       }
@@ -1463,27 +1434,27 @@ void curses_course_menu(WINDOW *wind)
          "[Enter] - select   [Q]uit   [C]reate   [E]dit   [D]elete");
         
       /* Print the screen */
-      p_course_tracer_1 = p_course_list + scroll_offset;
+      p_course_tracer = p_course_list + scroll_offset;
       curses_get_course_grade(p_course_list);
       if (p_course_list != NULL)
       {
-         while (p_course_tracer_1 - p_course_list < maxy - 9 + scroll_offset && p_course_tracer_1 - p_course_list < course_count + scroll_offset)
+         while (p_course_tracer - p_course_list < maxy - 9 + scroll_offset && p_course_tracer - p_course_list < course_count + scroll_offset)
          {
-            if (p_course_tracer_1 == p_current_course)
+            if (p_course_tracer == p_course_list + current_course_index)
                wattron(wind, COLOR_PAIR(8));
 
-            current_color = get_color(p_course_tracer_1->course_grade);
-            sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
-            sprintf(course_grade, " %.2f", p_course_tracer_1->course_grade);
-            mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list - scroll_offset, 2, course_line);
+            current_color = get_color(p_course_tracer->course_grade);
+            sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer->id, p_course_tracer->course_number, p_course_tracer->course_name, p_course_tracer->instructor);
+            sprintf(course_grade, " %.2f", p_course_tracer->course_grade);
+            mvwaddstr(wind, 5 + p_course_tracer - p_course_list - scroll_offset, 2, course_line);
             wattron(wind, COLOR_PAIR(current_color));
-            mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list - scroll_offset, 90, course_grade);
+            mvwaddstr(wind, 5 + p_course_tracer - p_course_list - scroll_offset, 90, course_grade);
             wattroff(wind, COLOR_PAIR(current_color));
             
-            if (p_course_tracer_1 == p_current_course)
+            if (p_course_tracer == p_course_list + current_course_index)
                wattroff(wind, COLOR_PAIR(8));
             
-            p_course_tracer_1++;
+            p_course_tracer++;
          }
       }
       wrefresh(wind);
@@ -1503,7 +1474,7 @@ void curses_course_menu(WINDOW *wind)
          }
       wrefresh(wind);*/
     }
-    while ((user_input = mvwgetch(wind, 5 + (p_current_course - p_course_list) - scroll_offset, 2)) != 'q');
+    while ((user_input = mvwgetch(wind, 5 + current_course_index - scroll_offset, 2)) != 'q');
     return;
     }
 
