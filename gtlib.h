@@ -217,16 +217,21 @@ int coursenamecmp(const void *course1,       const void *course2);
 /******************************************************************************/
 /*                                  Courses                                   */
 /******************************************************************************/
-void create_course  ();
-   /* Use promts to create a new course and produces the finished course      */
-void display_courses(course *p_courses,     int number_of_elements,
-                                            int reassign_ids);
+void create_course    ();
+   /* Use prompts to create a new course and produces the finished course     */
+void display_courses  (course *p_courses, int number_of_elements,
+                                          int reassign_ids);
    /* Display the list of courses in a table format                           */
-void edit_courses   (int id);
+void edit_courses     (int id);
    /* Edit courses                                                            */
-void delete_course  (course *p_course_list, int *p_number_courses, int target_id);
+void delete_course    (course *p_course_list, int *p_number_courses, int target_id);
    /* Delete a course from an array. Don't forget to decrement the number of  */
    /* assignments                                                             */
+void add_course       (course *p_courses, course *p_course);
+   /* Adds a course to a course list, keeping sorted order                    */
+void reposition_course();
+   /* Repositions the specified course, so that it is in order with the other */
+   /* courses                                                                 */
 
 
 int create_course_menu ();
