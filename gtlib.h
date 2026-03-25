@@ -217,16 +217,26 @@ int coursenamecmp(const void *course1,       const void *course2);
 /******************************************************************************/
 /*                                  Courses                                   */
 /******************************************************************************/
-void create_course  ();
-   /* Use promts to create a new course and produces the finished course      */
-void display_courses(course *p_courses,     int number_of_elements,
-                                            int reassign_ids);
+void create_course    ();
+   /* Use prompts to create a new course and produces the finished course     */
+void display_courses  (course *p_courses, int number_of_elements,
+                                          int reassign_ids);
    /* Display the list of courses in a table format                           */
-void edit_courses   (int id);
+void edit_courses     (int id);
    /* Edit courses                                                            */
-void delete_course  (course *p_course_list, int *p_number_courses, int target_id);
+void delete_course    (course *p_course_list, int *p_number_courses, int target_id);
    /* Delete a course from an array. Don't forget to decrement the number of  */
    /* assignments                                                             */
+int  add_course       (course **p_p_course_list, int *p_course_count,
+                       course new_course);
+   /* Adds a course to a course list, keeping sorted order; returns the index */
+   /* of the new course                                                       */
+void reposition_course(course *p_course_list, int course_count,
+                       int *p_course_index);
+   /* Repositions the specified course, so that it is in order with the other */
+   /* courses                                                                 */
+void sort_courses     (course *p_course_list, int course_count);
+   /* Ensure the courses are in proper order                                  */
 
 
 int create_course_menu ();
