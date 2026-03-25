@@ -235,6 +235,8 @@ void reposition_course(course *p_course_list, int course_count,
                        int *p_course_index);
    /* Repositions the specified course, so that it is in order with the other */
    /* courses                                                                 */
+void sort_courses     (course *p_course_list, int course_count);
+   /* Ensure the courses are in proper order                                  */
 
 
 int create_course_menu ();

@@ -68,6 +68,26 @@ void reposition_course(course *p_course_list, int course_count, int *p_course_in
 }
 
 /******************************************************************************/
+/*                   Ensure the courses are in proper order                   */
+/******************************************************************************/
+void sort_courses(course *p_course_list, int course_count)
+{
+   int current_course_index,  /* The index of the current course              */
+       adjusted_course_index; /* The course index of a course adjusted by     */
+                              /* course repositioning                         */
+   
+   for (current_course_index = 0; current_course_index < course_count;
+                                                         current_course_index++)
+   {
+      adjusted_course_index = current_course_index;
+      reposition_course(p_course_list, current_course_index + 1,
+                                                        &adjusted_course_index);
+      if (adjusted_course_index > current_course_index)
+         current_course_index = adjusted_course_index;
+   }
+}
+
+/******************************************************************************/
 /*                     Count the courses in a save file                       */
 /******************************************************************************/
 int count_courses()
@@ -106,13 +126,8 @@ course *get_courses()
 {
    FILE   *p_course_file; /* Points to the course save file                   */
    course *p_courses;     /* Points to the course list                        */
-   int    number_courses = count_courses(),
+   int    number_courses = count_courses();
                           /* Number of courses in the file                    */
-          current_course_index,
-                          /* A course index                                   */
-          adjusted_course_index;
-                          /* The course index of a course adjusted by course  */
-                          /* repositioning                                    */
 
    if (number_courses == 0)
    {
@@ -139,15 +154,9 @@ course *get_courses()
    fread (p_courses, sizeof(course), number_courses, p_course_file);
    fclose(p_course_file);
    
-   /* Ensure the courses are in proper order                                  */
-   for (current_course_index = 0; current_course_index < number_courses;
-                                                         current_course_index++)
-   {
-      adjusted_course_index = current_course_index;
-      reposition_course(p_courses, current_course_index + 1, &adjusted_course_index);
-      if (adjusted_course_index > current_course_index)
-         current_course_index = adjusted_course_index;
-   }
+   /* Ensure the courses are in proper order, in the event of an old file or  */
+   /* file modified by another program                                        */
+   sort_courses(p_courses, number_courses);
    
    return p_courses;
 }
