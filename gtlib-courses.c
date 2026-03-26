@@ -3,7 +3,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
-//#include <menu.h>
 #include <ncursesw/curses.h>
 #include "gtlib.h"
 
@@ -205,10 +204,10 @@ void display_courses(course *p_courses, int number_of_elements, int reassign_ids
          course_grade = calculate_current_grade(p_current_course->file_name, 0);
 
          /* Determine color of grade record                                   */
-         if (course_grade >= 90.0f) /* A */
+         if (course_grade >= 90.0f) /* A                                      */
             current_color = GREEN;
          else
-         if (course_grade >= 80.0f) /* B */
+         if (course_grade >= 80.0f) /* B                                      */
             current_color = BLUE;
          else
          if (course_grade >= 70.0f) /* C */

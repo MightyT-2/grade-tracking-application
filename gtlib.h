@@ -32,12 +32,12 @@
 /* A course                                                                   */
 typedef struct
 {
-   int  id;                /* Course's ID number                              */
-   char course_name[31],   /* Course's name                                   */
-        file_name[60],     /* Name of the course's save file                  */
-        instructor[21],    /* Name of the course's instructor                 */
-        course_number[11]; /* Course's course number                          */
-   float course_grade;  /* Course grade percentage                         */
+   int   id;                /* Course's ID number                             */
+   char  course_name[31],   /* Course's name                                  */
+         file_name[60],     /* Name of the course's save file                 */
+         instructor[21],    /* Name of the course's instructor                */
+         course_number[11]; /* Course's course number                         */
+   float course_grade;      /* Course grade percentage                        */
 }
 course;
 
@@ -231,61 +231,64 @@ void delete_course  (course *p_course_list, int *p_number_courses, int target_id
 
 int create_course_menu ();
 char **courses_to_strings(course *p_courses, int number_courses);
-// void free_strings(char **course_strings, int number_courses);
-// char **assignments_to_strings(assignment *p_assignments, int assignments_count, const char *p_filename);
+/* 
+void free_strings(char **course_strings, int number_courses);
+char **assignments_to_strings(assignment *p_assignments, int assignments_count, const char *p_filename);
+*/
 int create_assignment_menu (course *p_course);
-
+   /* Create an assignment menu                                               */
 void m_create_course();
+   /* Create a new course                                                     */
 void m_edit_course(int course_index);
+   /* Edit a course                                                           */
 
 void       quicksort (      assignment *p_low,         assignment *p_high,
                       compare_function *p_compars,            int cmplen);
-   /* Recursive quicksort algorithm function */
+   /* Recursive quicksort algorithm function                                  */
 assignment *partition(      assignment *p_low,         assignment *p_high,
                       compare_function *p_compars,            int cmplen);
-   /* Partition array for recursion */
+   /* Partition array for recursion                                           */
 void       swap      (      assignment *p_assignment1, assignment *p_assignment2);
-   /* Swap two assignments */
+   /* Swap two assignments                                                    */
 int        compare   (      assignment *p_assignment1, assignment *p_assignment2,
                       compare_function *p_compars,            int cmplen);
-   /* Compare two assignments */
+   /* Compare two assignments                                                 */
 
-/***************************************************************/
-/*                        TUI Functions                        */
-/***************************************************************/
-
+/******************************************************************************/
+/*                              TUI FUNCTIONS                                 */
+/******************************************************************************/
 date curses_get_date(WINDOW *wind, int ycord, int xcord, char *prompt);
-   /* Get a date from the user */
+   /* Get a date from the user                                                */
 void curses_edit_date(WINDOW *wind, int ycord, int xcord, char *prompt, date *edit_date);
-   /* Get a date from the user */
+   /* Get a date from the user                                                */
 char *curses_get_string(WINDOW *wind, int ycord, int xcord, const char *prompt, int string_len);
-   /* Get a string from the user */
+   /* Get a string from the user                                              */
 void curses_edit_string(WINDOW *wind, int ycord, int xcord, const char *prompt, int string_len, char *edit_string);
-   /* Allow the user to edit a string */
+   /* Allow the user to edit a string                                         */
 int curses_get_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int max_int, bool allow_zero);
-   /* Get an integer from the user */ //32,767
+   /* Get an integer from the user                                            */ //32,767
 void curses_edit_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int max_int, int *edit_int, bool allow_zero);
-   /* Get an integer from the user */ //32,767
+   /* Get an integer from the user                                            */ //32,767
 float curses_get_float(WINDOW *wind, int ycord, int xcord, const char *prompt, float max_float, int max_decimal);
-   /* Get a float from the user */
+   /* Get a float from the user                                               */
 void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, float max_float, int max_decimal, float *edit_float);
-   /* Get a float from the user */
+   /* Get a float from the user                                               */
 void curses_create_assignment(WINDOW *wind, char *file_name);
-   /* Gets the specifications for a new assignment from the user */
+   /* Gets the specifications for a new assignment from the user              */
 void curses_edit_assignment(WINDOW *wind, assignment edit_assignment, char *file_name);
-   /* Edits the specifications for an assignment from the user */
+   /* Edits the specifications for an assignment from the user                */
 course curses_create_course(WINDOW *wind);
-   /* Gets the specifications for a new course from the user */
+   /* Gets the specifications for a new course from the user                  */
 void curses_edit_course(WINDOW *wind, course *edit_course);
-   /* Edits the specifications for a course from the user*/
+   /* Edits the specifications for a course from the user                     */
 void curses_course_menu(WINDOW *wind);
-   /* Displays the course menu                           */
+   /* Displays the course menu                                                */
 void curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, int assignment_count);
-   /* Sorts an array of assignments based on criteria that the user chooses */
+   /* Sorts an array of assignments based on criteria that the user chooses   */
 void curses_assignment_menu(WINDOW *p_wind, course *p_course);
-   /* Create a menu for the user to manipulate assignments */
+   /* Create a menu for the user to manipulate assignments                    */
 void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int assignment_count);
-   /* calculates and displays points needed for a grade target */
+   /* calculates and displays points needed for a grade target                */
 void curses_set_target_grade(WINDOW *wind);
-   /* Sets target grade from the user     */
+   /* Sets target grade from the user                                         */
 #endif

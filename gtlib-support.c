@@ -3,7 +3,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
-//#include <menu.h>
 #include <ncursesw/curses.h>
 #include "gtlib.h"
 
@@ -72,7 +71,7 @@ void get_user_option(char *in)
 /**********************************************************************/
 int get_int(int *in)
 {
-   char buffer[20]; /* Input buffer */
+   char buffer[20]; /* Input buffer                                   */
 
    return sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", in);
 }
@@ -145,29 +144,29 @@ float get_target_grade()
    return target_grade;
 }
 
-/*********************************************************************************/
-/*       Calculate the number of points needed to achieve the target grade       */
-/*********************************************************************************/
+/******************************************************************************/
+/*      Calculate the number of points needed to achieve the target grade     */
+/******************************************************************************/
 void calculate_points_needed(const char *p_assignments_filename)
 {
-   int   input_valid;       /* User input validation flag                        */
-   char  menu_selection;    /* Any of the user's menu selections                 */       
-   int   asgmt_id;          /* ID of the assignment in question                  */
-   float asgmt_point_value; /* Number of points the assigment is worth           */
-   float points_remaining;  /* Number of points remaining in the course          */
-   float points_needed;     /* Number of points needed for the target grade      */
-   float current_total;     /* Number of points achieved in the course so far    */
-   float current_possible;  /* Number of possible points in the course so far    */
+   int   input_valid;       /* User input validation flag                     */
+   char  menu_selection;    /* Any of the user's menu selections              */       
+   int   asgmt_id;          /* ID of the assignment in question               */
+   float asgmt_point_value; /* Number of points the assigment is worth        */
+   float points_remaining;  /* Number of points remaining in the course       */
+   float points_needed;     /* Number of points needed for the target grade   */
+   float current_total;     /* Number of points achieved in the course so far */
+   float current_possible;  /* Number of possible points in the course so far */
 
    assignment target_assignment;
    assignment *p_assignments = get_file_assignments(p_assignments_filename); 
-                            /* Points to the list of assignments                 */
+                            /* Points to the list of assignments              */
    int        number_asgmts  = count_assignments(p_assignments_filename);
-                            /* Number of saved assignments                       */
+                            /* Number of saved assignments                    */
    float      target_grade   = get_target_grade() / 100.0f;
-                            /* Student's grade goal as a decimal                 */
+                            /* Student's grade goal as a decimal              */
 
-   /* Calculate the number of points possible and points achieved so far         */
+   /* Calculate the number of points possible and points achieved so far      */
    current_total    = get_all_points_received(p_assignments, number_asgmts);
    current_possible = get_all_points_possible(p_assignments, number_asgmts);
 
@@ -182,8 +181,8 @@ void calculate_points_needed(const char *p_assignments_filename)
       switch (menu_selection)
       {
       case 'A':
-         /* Calculate the points needed for one assignment;                      */
-         /*    Loop until the user gives a valid answer                          */
+         /* Calculate the points needed for one assignment;                    */
+         /*    Loop until the user gives a valid answer                        */
          do
          {
             printf("\nHave you already saved the assignment? (Y/N): ");
@@ -191,11 +190,11 @@ void calculate_points_needed(const char *p_assignments_filename)
             switch (menu_selection)
             {
             case 'Y':
-               /* Check that there are existing assignments                      */
+               /* Check that there are existing assignments                   */
                if (number_asgmts > 0)
                {
                   display_assignments(p_assignments, number_asgmts, true);
-                  /* Loop until the user gives a valid ID number                 */
+                  /* Loop until the user gives a valid ID number              */
                   do
                   {
                      printf("Enter the ID of the assignment you wish to use: ");
@@ -213,7 +212,7 @@ void calculate_points_needed(const char *p_assignments_filename)
                   }
                   while (!input_valid);
                }
-               /* If there are no existing assignments, say so                   */
+               /* If there are no existing assignments, say so                */
                else
                {
                   printf("There are no existing assignments.");
@@ -222,7 +221,7 @@ void calculate_points_needed(const char *p_assignments_filename)
                break;
             
             case 'N':
-               /* Use an unsaved assignment                                      */
+               /* Use an unsaved assignment                                   */
                do
                {
                   printf("Enter the number of points the assignment is worth: ");
@@ -243,8 +242,8 @@ void calculate_points_needed(const char *p_assignments_filename)
          }
          while (strchr("YN", menu_selection) == NULL);
    
-         /* Calculate and print the number of points needed for this             */
-         /*    assignment to achieve the target grade                            */
+         /* Calculate and print the number of points needed for this          */
+         /*    assignment to achieve the target grade                         */
          points_needed = (target_grade * (current_possible + asgmt_point_value))
                                                                   - current_total;
          printf("\nIn order to maintain your target grade of %.2f, you will need", 
@@ -254,7 +253,7 @@ void calculate_points_needed(const char *p_assignments_filename)
          break;
       
       case 'B':
-         /* Calculate the points needed for all remaining assignments            */
+         /* Calculate the points needed for all remaining assignments         */
          do
          {
             printf("\nHave you already entered all uncompleted assignments? (Y/N): ");
@@ -262,13 +261,13 @@ void calculate_points_needed(const char *p_assignments_filename)
             switch (menu_selection)
             {
             case 'Y':
-               /* Use all existing uncompleted assignments                       */
+               /* Use all existing uncompleted assignments                    */
                points_remaining = calculate_uncompleted_points(p_assignments, 
                                                                number_asgmts);
                break;
             
             case 'N':
-               /* Manually input the remaining point in the course               */
+               /* Manually input the remaining point in the course            */
                do
                {
                   printf("Enter the number of points remaining in the course: ");
@@ -289,8 +288,8 @@ void calculate_points_needed(const char *p_assignments_filename)
          }
          while (strchr("YN", menu_selection) == NULL);
    
-         /* Calculate and return the number of points needed for the rest of     */
-         /*    the semester to achieve the target grade                          */
+         /* Calculate and return the number of points needed for the rest of  */
+         /*    the semester to achieve the target grade                       */
          points_needed = (target_grade * (current_possible + points_remaining))
                                                                   - current_total;
          printf("\nIn order to maintain your target grade of %.2f, you will need", 
