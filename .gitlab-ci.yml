@@ -12,12 +12,17 @@ build-job:
     - echo "Compile complete."
   artifacts:
     paths:
-      - grade-tracker
+      - build/
 
-# test-job:
-#   stage: test
-#   script:
-#     - echo "Running program..."
-#     - gcc -Wall -Wextra grade-tracker.c gtlib.c -o grade-tracker.exe -lm
-#     - ./grade-tracker.exe
+test-job:
+  stage: test
+  script:
+    - echo "Compiling test executable..."
+    - gcc -Wall -Wextra unit-test-driver.c courseSortingTest.c gtlib-courses.c -o test.exe -lm
+    - echo "Running tests..."
+    - ./test.exe
+    - echo "Test completed successfully"
+  artifacts:
+    paths:
+      - test/
 
