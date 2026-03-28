@@ -3,15 +3,30 @@
 /******************************************************************************/
 /*                             Test Driver Main                               */
 /******************************************************************************/
-int test_driver()
+int main()
 {
-    /* Run each test sequentially (1-8)                                       */
-    /* if (call the test function here)
-       {
-          success_count++; 
-          print out test success message;
-       }
-       else
-          print out test failure message;
-    (lines 9 through 15 should be repeated for every test)                     */
+   int success_count = 0;
+   /* Run each test sequentially (1-8)                                       */
+   if (test_diff_num_list())
+   {
+      success_count++;
+      printf("Test diff letters list succeeded\n");
+   }
+   else
+   {
+      printf("Test diff letters list failed\n");
+   }
+
+
+   if (test_large_list())
+   {
+      success_count++;
+      printf("Test large list succeeded\n");
+   }
+   else
+   {
+      printf("Test large list failed\n");
+   }
+   
+   printf("Success rate: %d/%d\n", success_count, 2);
 }
