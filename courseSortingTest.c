@@ -61,13 +61,42 @@ int test_diff_letters_list()
 }
 
 /******************************************************************************/
-/*                Test sorting a course that's already in order               */
+/*             Test sorting a course list that's already in order             */
 /******************************************************************************/
 /* Ethan Black                                                                */
 int test_ordered_list()
 {
-    int result; /* Test result (zero = failure, nonzero = success)            */
-    return result;
+   course course_list[] = {
+      {
+         id:            0,
+         course_name:   "Course name 1",
+         file_name:     "",
+         instructor:    "Instructor",
+         course_number: "AA 000",
+         course_grade:  90.0f,
+      },
+      {
+         id:            1,
+         course_name:   "Course name 2",
+         file_name:     "",
+         instructor:    "Instructor",
+         course_number: "BB 000",
+         course_grade:  90.0f,
+      },
+      {
+         id:            2,
+         course_name:   "Course name 3",
+         file_name:     "",
+         instructor:    "Instructor",
+         course_number: "CC 000",
+         course_grade:  90.0f,
+      },
+   };
+   
+   sort_courses(course_list, sizeof(course_list) / sizeof(*course_list));
+   
+   return course_list[0].id == 0 && course_list[1].id == 1 &&
+                                                         course_list[2].id == 2;
 }
 
 /******************************************************************************/
