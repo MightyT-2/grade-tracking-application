@@ -20,7 +20,7 @@ test-job:
     - echo "Compiling test executable..."
     - ./test.sh
     - echo "Running tests..."
-    - ./test.exe
+    - ./test
     - echo "Test completed successfully"
   artifacts:
     paths:
