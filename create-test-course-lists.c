@@ -1,5 +1,6 @@
 #include "gtlib.h"
 #include <string.h>
+#include <stdlib.h>
 
 course *create_diff_num_list()
 {
