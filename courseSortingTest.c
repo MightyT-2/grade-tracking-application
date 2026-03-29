@@ -1,4 +1,5 @@
 #include "gtlib.h"
+#include "gtlib-tests.h"
 #include <stdlib.h>
 #include <string.h>
 

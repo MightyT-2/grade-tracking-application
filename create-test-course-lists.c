@@ -1,4 +1,5 @@
 #include "gtlib.h"
+#include "gtlib-tests.h"
 #include <string.h>
 #include <stdlib.h>
 
@@ -6,6 +7,7 @@ course *create_diff_num_list(int *p_course_count)
 {
     course *p_course_list;
     course *p_current_course;
+    
     *p_course_count = 10;
 
     if ((p_course_list = (course *)calloc(*p_course_count, sizeof(course))) == NULL)
@@ -115,6 +117,7 @@ course *create_large_course_list(int *p_course_count)
 {
     course *p_course_list;
     course *p_current_course;
+    
     *p_course_count = 100;
 
     if ((p_course_list = (course *)calloc(*p_course_count, sizeof(course))) == NULL)
