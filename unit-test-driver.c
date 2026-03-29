@@ -3,15 +3,18 @@
 /******************************************************************************/
 /*                             Test Driver Main                               */
 /******************************************************************************/
-int test_driver()
+int main()
 {
+   int final_result = 0,
+       success_count = 0;
     /* Run each test sequentially (1-8)                                       */
-    /* if (call the test function here)
+       if (test_empty_list())
        {
-          success_count++; 
-          print out test success message;
+          success_count++;
+          printf("\n1. test_empty_list: PASSED!");
        }
        else
-          print out test failure message;
-    (lines 9 through 15 should be repeated for every test)                     */
+          printf("\n1. test_empty_list: FAILED");
+    
+    return final_result;
 }
