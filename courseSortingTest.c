@@ -62,7 +62,7 @@ int test_reverse_list()
         testReverseList[counter].id = counter + 1;
         counter += 1;
     }
-    while (counter < 6);
+    while (counter < num_of_courses);
     
     /* Course 1 - Public Speaking                                             */
     strcpy(testReverseList[0].course_name,  "Public Speaking");
@@ -111,10 +111,10 @@ int test_reverse_list()
 
     /* Check if the courses are sorted correctly                              */
     counter = 0;
-    while(counter < 5)
+    while(counter < num_of_courses - 1)
     {
         if(strcmp(testReverseList[counter].course_number, testReverseList[counter+1].course_number) > 0)
-            printf("\nreturn 1");
+            result = 1;
         counter++;
     }
     
@@ -124,7 +124,7 @@ int test_reverse_list()
 /******************************************************************************/
 /*          Test sorting with similar numbers but different lettering         */
 /******************************************************************************/
-/* Hannah Eniola            c                                                 */
+/* Hannah Eniola                                                              */
 int test_diff_letters_list()
 {
     int result; /* Test result (zero = failure, nonzero = success)            */
