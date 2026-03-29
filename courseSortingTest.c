@@ -1,17 +1,11 @@
 #include "gtlib.h"
-<<<<<<< HEAD
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "gtlib-tests.h"
 
 #define PASSED TRUE
 #define FAILED FALSE
-=======
-#include "gtlib-tests.h"
-#include <stdlib.h>
-#include <string.h>
->>>>>>> Dev
-
 /******************************************************************************/
 /*                      Tests sorting with an empty list                      */
 /******************************************************************************/
@@ -160,11 +154,7 @@ int test_diff_letters_list()
 }
 
 /******************************************************************************/
-<<<<<<< HEAD
 /*                 Test sorting a list that's already in order                */
-=======
-/*            Tests sorting a course list that's already in order             */
->>>>>>> Dev
 /******************************************************************************/
 /* Ethan Black                                                                */
 int test_ordered_list()
