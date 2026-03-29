@@ -299,3 +299,6 @@ void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int ass
 void curses_set_target_grade(WINDOW *wind);
    /* Sets target grade from the user     */
 #endif
+
+int test_empty_list();
+int test_same_list();

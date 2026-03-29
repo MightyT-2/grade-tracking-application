@@ -1,6 +1,7 @@
 #include "gtlib.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define PASSED TRUE
 #define FAILED FALSE
@@ -11,15 +12,15 @@
 /* Joseph McCurdy                                                             */
 int test_empty_list()
 {
-    int number_courses = 1,
-        result; /* Test result */
-    course *p_course,
-           *p_course_list,
+    int number_courses = 1, /* Number of courses                              */
+        result;             /* Test result                                    */
+
+    course *p_course_list,  /* Points to the list of courses                  */
            **p_p_course_list = &p_course_list,
-           temp_course,
-           *test_pointer_1,
-           *test_pointer_2;
-    printf("\ntest");
+                            /* Points to the pointer to the list of courses   */
+           p_temp_course,     /* Temporary course for testing                   */
+           *test_pointer_1, /* First pointer for comparison                   */
+           *test_pointer_2; /* Second pointer for comparison                  */
 
     if ((p_course_list = (course *)malloc(number_courses * sizeof(course))) == NULL)
     {
@@ -29,17 +30,16 @@ int test_empty_list()
        exit  (EXIT_FAILURE);
     }
     
-    printf("\np_course_list: %d", p_course_list);
+    p_temp_course.id = 1;
     test_pointer_1 = p_course_list;
     
-    add_course(p_p_course_list, &number_courses, temp_course);
+    add_course(p_p_course_list, &number_courses, p_temp_course);
     *p_course_list = *(p_course_list + 1);
     sort_courses(p_course_list, number_courses);
 
-    printf("\np_course_list: %d", p_course_list);
     test_pointer_2 = p_course_list;
 
-    if (test_pointer_1 == test_pointer_2)
+    if (test_pointer_1->id == test_pointer_2->id)
        result = PASSED;
     else
        result = FAILED;
@@ -53,7 +53,37 @@ int test_empty_list()
 /* Joseph McCurdy                                                             */
 int test_same_list()
 {
-    int result; /* Test result (zero = failure, nonzero = success)            */
+    int number_courses = 0, /* Number of courses                              */
+        result = PASSED,    /* Test result                                    */
+        index = 1;          /* Course loop index                              */
+     
+    course *p_course_list,  /* Points to the list of courses                  */
+           *p_course,       /* Points to every course                         */
+           temp_course;     /* Temporary course for testing                   */
+    
+
+
+    p_course_list = (course *)calloc(1, sizeof(course));
+    strcpy(p_course_list->course_number, "CS 352");
+    p_course_list->id = number_courses + 1;
+    number_courses++;
+
+    for (p_course = p_course_list; number_courses <= 5; p_course++)
+    {
+        strcpy(temp_course.course_number, "CS 352");
+        temp_course.id = number_courses + 1;
+        add_course(&p_course_list, &number_courses, temp_course);
+    }
+
+    sort_courses(p_course_list, number_courses);
+
+    for (p_course = p_course_list; index < number_courses && result == PASSED; p_course++)
+    {
+        if (strcmp(p_course->course_number, "CS 352") != 0 || p_course->id != index)
+            result = FAILED;
+        index++;
+    }
+
     return result;
 }
 
@@ -90,7 +120,7 @@ int test_reverse_list()
 /******************************************************************************/
 /*          Test sorting with similar numbers but different lettering         */
 /******************************************************************************/
-/* Hannah Eniola            c                                                 */
+/* Hannah Eniola                                                              */
 int test_diff_letters_list()
 {
     int result; /* Test result (zero = failure, nonzero = success)            */
@@ -98,7 +128,7 @@ int test_diff_letters_list()
 }
 
 /******************************************************************************/
-/*                Test sorting a course that's already in order               */
+/*                 Test sorting a list that's already in order                */
 /******************************************************************************/
 /* Ethan Black                                                                */
 int test_ordered_list()
