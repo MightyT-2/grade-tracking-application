@@ -73,7 +73,7 @@ int test_diff_letters_list()
         test_diff_lettering[counter].id = counter + 1;
         counter += 1;
     }
-    while (counter < 6);
+    while (counter < num_of_courses);
     
     /* Course 1 - AR 303                                                      */
     strcpy(test_diff_lettering[0].course_name,  "Advanced Drawing");
@@ -122,7 +122,7 @@ int test_diff_letters_list()
 
     /* Check if the courses are sorted correctly                              */
     counter = 0;
-    while(counter < 5)
+    while(counter < num_of_courses - 1)
     {
         if(strcmp(test_diff_lettering[counter].course_number, test_diff_lettering[counter+1].course_number) > 0)
             result = 1;
