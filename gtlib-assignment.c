@@ -147,7 +147,8 @@ void display_assignments(assignment *p_assignments, int number_elements, int rea
          current_color = RED;
       
       /* Create date string                                                   */
-      snprintf(date_str, sizeof(date_str), "%02d/%02d", p_assignment->completion_date.month, p_assignment->completion_date.day);
+      snprintf(date_str, sizeof(date_str), "%02d/%02d", 
+         p_assignment->completion_date.month, p_assignment->completion_date.day);
 
       /* Avoid dividing by zero                                               */
       if (p_assignment->total_points <= 0.0f)
@@ -451,7 +452,8 @@ void edit_assignments(const char *p_assignments_filename)
                   printf("    Invalid number.\n");
             }
             while (!input_valid);
-            int max_day = new_completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", new_completion_date.month) != NULL ? 30 : 31;
+            int max_day = new_completion_date.month == 2 ? 29 : strchr("\x04\x06\x09\x0B", 
+               new_completion_date.month) != NULL ? 30 : 31;
             do
             {
                printf("    Enter the new day: ");
