@@ -1,10 +1,12 @@
 #include "gtlib.h"
+#include "gtlib-tests.h"
 
 /******************************************************************************/
 /*                             Test Driver Main                               */
 /******************************************************************************/
 int main()
 {
+<<<<<<< HEAD
    int final_result  = 0, /* Final result of all unit tests                   */
        success_count = 0; /* Count of successful unit tests                   */
 
@@ -31,10 +33,26 @@ int main()
    }
    else
       printf("\n3. test_diff_num_list    : FAILED");
+=======
+   int success_count = 0;
+   
+   /* Run each test sequentially (1-8)                                       */
+   if (test_diff_num_list())
+   {
+      success_count++;
+      printf("Test diff letters list succeeded\n");
+   }
+   else
+   {
+      printf("Test diff letters list failed\n");
+   }
+
+>>>>>>> Dev
 
    if (test_large_list())
    {
       success_count++;
+<<<<<<< HEAD
       printf("\n4. test_large_list       : PASSED!");
    }
    else
@@ -79,3 +97,16 @@ int main()
 
    return final_result;
 }
+=======
+      printf("Test large list succeeded\n");
+   }
+   else
+   {
+      printf("Test large list failed\n");
+   }
+   
+   printf("Success rate: %d/%d\n", success_count, 2);
+   
+   return !(success_count == 2);
+}
+>>>>>>> Dev
