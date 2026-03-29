@@ -64,7 +64,7 @@ int main()
    else
       printf("\n7. test_ordered_list     : FAILED");
    
-   if (test_twice_list())
+   if (test_repositioning_middle())
    {
       success_count++;
       printf("\n8. test_twice_list       : PASSED!");
