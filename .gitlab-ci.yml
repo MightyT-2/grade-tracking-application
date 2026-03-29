@@ -12,7 +12,7 @@ build-job:
     - echo "Compile complete."
   artifacts:
     paths:
-      - build/
+      - grade-tracker
 
 test-job:
   stage: test
@@ -21,8 +21,7 @@ test-job:
     - ./test.sh
     - echo "Running tests..."
     - ./test
-    - echo "Test completed successfully"
+    - echo "Tests completed successfully."
   artifacts:
     paths:
-      - test/
-
+      - test
