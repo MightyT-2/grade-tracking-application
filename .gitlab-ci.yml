@@ -18,7 +18,7 @@ test-job:
   stage: test
   script:
     - echo "Compiling test executable..."
-    - ./test.sh
+    - ./build-test.sh
     - echo "Running tests..."
     - ./test
     - echo "Tests completed successfully."
