@@ -129,7 +129,7 @@ int test_repositioning_middle()
       },
    };
    
-   /* Run the main part of the test: sort the list                            */
+   /* Run the main part of the test: reposition the course middle             */
    reposition_course(course_list, sizeof(course_list) / sizeof(*course_list),
                      &course_index);
    
