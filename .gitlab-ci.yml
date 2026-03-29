@@ -18,7 +18,7 @@ test-job:
   stage: test
   script:
     - echo "Compiling test executable..."
-    - gcc -Wall -Wextra unit-test-driver.c courseSortingTest.c gtlib-courses.c -o test.exe -lm
+    - ./test.sh
     - echo "Running tests..."
     - ./test.exe
     - echo "Test completed successfully"
