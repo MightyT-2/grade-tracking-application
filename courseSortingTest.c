@@ -4,7 +4,7 @@
 #include <string.h>
 
 /******************************************************************************/
-/*                      Test sorting with an empty list                       */
+/*                      Tests sorting with an empty list                      */
 /******************************************************************************/
 /* Joseph McCurdy                                                             */
 int test_empty_list()
@@ -14,7 +14,7 @@ int test_empty_list()
 }
 
 /******************************************************************************/
-/*         Test sorting with a list of exactly similar course numbers         */
+/*        Tests sorting with a list of exactly similar course numbers         */
 /******************************************************************************/
 /* Joseph McCurdy                                                             */
 int test_same_list()
@@ -24,7 +24,7 @@ int test_same_list()
 }
 
 /******************************************************************************/
-/*           Test sorting with similar letters but different numbers          */
+/*          Tests sorting with similar letters but different numbers          */
 /******************************************************************************/
 /* Timothy Powell                                                             */
 int test_diff_num_list()
@@ -47,7 +47,7 @@ int test_diff_num_list()
 }
 
 /******************************************************************************/
-/*                  Test sorting a large number of courses                    */
+/*                  Tests sorting a large number of courses                   */
 /******************************************************************************/
 /* Timothy Powell                                                             */
 int test_large_list()
@@ -70,7 +70,7 @@ int test_large_list()
 }
 
 /******************************************************************************/
-/*                Test sorting a list that is in reverse order                */
+/*               Tests sorting a list that is in reverse order                */
 /******************************************************************************/
 /* Hannah Eniola                                                              */
 int test_reverse_list()
@@ -80,7 +80,7 @@ int test_reverse_list()
 }
 
 /******************************************************************************/
-/*          Test sorting with similar numbers but different lettering         */
+/*         Tests sorting with similar numbers but different lettering         */
 /******************************************************************************/
 /* Hannah Eniola            c                                                 */
 int test_diff_letters_list()
@@ -90,7 +90,7 @@ int test_diff_letters_list()
 }
 
 /******************************************************************************/
-/*             Test sorting a course list that's already in order             */
+/*            Tests sorting a course list that's already in order             */
 /******************************************************************************/
 /* Ethan Black                                                                */
 int test_ordered_list()
@@ -130,7 +130,7 @@ int test_ordered_list()
 }
 
 /******************************************************************************/
-/*           Test repositioning a course in the middle of the list            */
+/*           Tests repositioning a course in the middle of the list           */
 /******************************************************************************/
 /* Ethan Black                                                                */
 int test_repositioning_middle()
