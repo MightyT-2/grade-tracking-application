@@ -25,48 +25,47 @@ int test_same_list()
 /******************************************************************************/
 /*           Test sorting with similar letters but different numbers          */
 /******************************************************************************/
+/* Timothy Powell                                                             */
 int test_diff_num_list()
 {
-    int result = 1;
-    int course_count = 10;
-    course *p_course_list = create_diff_num_list();
-    int course_iterator;
-
-    sort_courses(p_course_list, course_count);
-
-    for (course_iterator = 1; course_iterator < course_count; course_iterator++)
-    {
-        if (strcmp(p_course_list[course_iterator].course_number, p_course_list[course_iterator - 1].course_number) < 0)
-        {
-            result = 0;
-        }
-    }
-    
-    return result;
+   int    course_count,    /* The count of courses                            */
+          course_iterator, /* A course index                                  */
+          result         = TRUE;
+                           /* Test result (zero = failure, nonzero = success) */
+   course *p_course_list = create_diff_num_list(&course_count);
+                           /* A pointer to the list of courses                */
+   
+   sort_courses(p_course_list, course_count);
+   
+   for (course_iterator = 1; course_iterator < course_count; course_iterator++)
+      if (strcmp(p_course_list[course_iterator].course_number,
+                 p_course_list[course_iterator - 1].course_number) < 0)
+         result = 0;
+   
+   return result;
 }
 
 /******************************************************************************/
 /*                  Test sorting a large number of courses                    */
 /******************************************************************************/
+/* Timothy Powell                                                             */
 int test_large_list()
 {
-    int result = 1;
-    int course_count = 100;
-    course *p_course_list = create_large_course_list();
-    int course_iterator;
-
-    sort_courses(p_course_list, course_count);
-
-    for (course_iterator = 1; course_iterator < course_count; course_iterator++)
-    {
-        if (strcmp(p_course_list[course_iterator].course_number, p_course_list[course_iterator - 1].course_number) < 0)
-        {
-            printf("here\n");
-            result = 0;
-        }
-    }
-
-    return result;
+   int    course_count,    /* The count of courses                            */
+          course_iterator, /* A course index                                  */
+          result         = TRUE;
+                           /* Test result (zero = failure, nonzero = success) */
+   course *p_course_list = create_large_course_list(&course_count);
+                           /* A pointer to the list of courses                */
+   
+   sort_courses(p_course_list, course_count);
+   
+   for (course_iterator = 1; course_iterator < course_count; course_iterator++)
+      if (strcmp(p_course_list[course_iterator].course_number,
+                 p_course_list[course_iterator - 1].course_number) < 0)
+         result = 0;
+   
+   return result;
 }
 
 /******************************************************************************/
