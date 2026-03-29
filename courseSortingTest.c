@@ -66,45 +66,85 @@ int test_diff_letters_list()
 /* Ethan Black                                                                */
 int test_ordered_list()
 {
-   course course_list[] = {
+   int    current_course,   /* The index of a course                          */
+          result = TRUE;    /* Test result (zero = failure, nonzero           */
+                            /* = success)                                     */
+   course course_list[] = { /* A list of courses, for testing with            */
       {
          id:            0,
-         course_name:   "Course name 1",
-         file_name:     "",
-         instructor:    "Instructor",
          course_number: "AA 000",
-         course_grade:  90.0f,
       },
       {
          id:            1,
-         course_name:   "Course name 2",
-         file_name:     "",
-         instructor:    "Instructor",
          course_number: "BB 000",
-         course_grade:  90.0f,
       },
       {
          id:            2,
-         course_name:   "Course name 3",
-         file_name:     "",
-         instructor:    "Instructor",
          course_number: "CC 000",
-         course_grade:  90.0f,
       },
    };
    
+   /* Run the main part of the test: sort the list                            */
    sort_courses(course_list, sizeof(course_list) / sizeof(*course_list));
    
-   return course_list[0].id == 0 && course_list[1].id == 1 &&
-                                                         course_list[2].id == 2;
+   /* Test whether the list is in order                                       */
+   for (current_course = 0;
+        current_course < sizeof(course_list) / sizeof(*course_list);
+        current_course++)
+      if (course_list[current_course].id != current_course)
+      {
+         result = FALSE;
+         break;
+      }
+   
+   return result;
 }
 
 /******************************************************************************/
-/*                Test that sorting twice gives the same result               */
+/*           Test repositioning a course in the middle of the list            */
 /******************************************************************************/
 /* Ethan Black                                                                */
-int test_twice_list()
+int test_repositioning_middle()
 {
-    int result; /* Test result (zero = failure, nonzero = success)            */
-    return result;
+   int    course_index = 1, /* The index of the course to reposition          */
+          current_course,   /* The index of a course                          */
+          result = TRUE;    /* Test result (zero = failure, nonzero           */
+                            /* = success)                                     */
+   course course_list[] = { /* A list of courses, for testing with            */
+      {
+         id:            0,
+         course_number: "AA 000",
+      },
+      {
+         id:            3,
+         course_number: "DD 000",
+      },
+      {
+         id:            1,
+         course_number: "BB 000",
+      },
+      {
+         id:            2,
+         course_number: "CC 000",
+      },
+   };
+   
+   /* Run the main part of the test: sort the list                            */
+   reposition_course(course_list, sizeof(course_list) / sizeof(*course_list),
+                     &course_index);
+   
+   /* Test whether the list is in order                                       */
+   for (current_course = 0;
+        current_course < sizeof(course_list) / sizeof(*course_list);
+        current_course++)
+      if (course_list[current_course].id != current_course)
+      {
+         result = FALSE;
+         break;
+      }
+   
+   /* Test whether the course index moved according to the repositioning      */
+   result = result && course_index == 3;
+   
+   return result;
 }
