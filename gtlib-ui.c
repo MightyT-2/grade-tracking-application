@@ -177,10 +177,12 @@ date curses_get_date(WINDOW *wind, int ycord, int xcord, char *prompt)
 /******************************************************************************/
 void curses_edit_date(WINDOW *wind, int ycord, int xcord, char *prompt, date *edit_date)
 {
-    /* This will only take in valid dates according to the mm/dd format. As such */
-    /* the logic behind this is complicated. The main loop can be divided into two */
-    /* parts: input and display. The only 3 valid forms of input (besides the enter */
-    /* key at the end of input)*/
+    /* This will only take in valid dates according to the mm/dd format.      */
+    /* As such the logic behind this is complicated. The main loop can be     */
+    /* divided into two parts: input and display. The only 3 valid forms of   */
+    /* input (besides the enter key at the end of input)                      */
+    /* parts: input and display. The only 3 valid forms of input (besides the */
+    /* enter key at the end of input)                                         */
     char date_string[6] = "\0",         /* The date string                    */
          *cur_char = prompt;            /* Pointer to the current character   */
                                         /*    in the prompt                   */
@@ -386,7 +388,8 @@ void curses_edit_date(WINDOW *wind, int ycord, int xcord, char *prompt, date *ed
 /******************************************************************************/
 /*                         Get a string from the user                         */
 /******************************************************************************/
-char *curses_get_string(WINDOW *wind, int ycord, int xcord, const char *prompt, int string_len)
+char *curses_get_string(WINDOW *wind, int ycord, int xcord, const char *prompt, 
+                        int    string_len)
 {
     char *new_string,                /* Holds the string being received       */
          *cur_char = (char *)prompt; /* Points to the last character in the   */
@@ -444,7 +447,9 @@ char *curses_get_string(WINDOW *wind, int ycord, int xcord, const char *prompt, 
 /******************************************************************************/
 /*                      Allow the user to edit a string                       */
 /******************************************************************************/
-void curses_edit_string(WINDOW *wind, int ycord, int xcord, const char *prompt, int string_len, char *edit_string)
+void curses_edit_string(WINDOW *wind,      int        ycord, 
+                        int    xcord,      const char *prompt, 
+                        int    string_len, char       *edit_string)
 {
     char *cur_char = (char *)prompt; /* The current character in the prompt   */
     int  user_input = 0,             /* The user's last key press             */
@@ -488,7 +493,8 @@ void curses_edit_string(WINDOW *wind, int ycord, int xcord, const char *prompt, 
 /******************************************************************************/
 /*                        Get an integer from the user                        */
 /******************************************************************************/
-int curses_get_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int max_int, bool allow_zero)
+int curses_get_int(WINDOW     *wind,   int ycord,    int xcord, 
+                   const char *prompt, int max_int, bool allow_zero)
 {
     char *cur_char = (char *)prompt, /* Points to the last character in the   */
                                      /*    string being handled               */
@@ -552,7 +558,9 @@ int curses_get_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int m
 /******************************************************************************/
 /*                            Edit an integer value                           */
 /******************************************************************************/
-void curses_edit_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int max_int, int *edit_int, bool allow_zero)
+void curses_edit_int(WINDOW     *wind,   int ycord,   int xcord, 
+                     const char *prompt, int max_int, int *edit_int, 
+                     bool allow_zero)
 {
     char *cur_char = (char *)prompt, /* Points to the last character in the   */
                                      /*    string being handled               */
@@ -627,7 +635,8 @@ void curses_edit_int(WINDOW *wind, int ycord, int xcord, const char *prompt, int
 /******************************************************************************/
 /*                         Get a float from the user                          */
 /******************************************************************************/
-float curses_get_float(WINDOW *wind, int ycord, int xcord, const char *prompt, float max_float, int max_decimal)
+float curses_get_float(WINDOW     *wind,   int   ycord,     int xcord, 
+                       const char *prompt, float max_float, int max_decimal)
 {
     char  *cur_char = (char *)prompt, /* Points to the last character in the  */
                                       /*     string being handled             */
@@ -790,7 +799,9 @@ float curses_get_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
 /******************************************************************************/
 /*                             Edit a float value                             */
 /******************************************************************************/
-void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, float max_float, int max_decimal, float *edit_float)
+void curses_edit_float(WINDOW     *wind,     int ycord,     int xcord, 
+                       const char *prompt, float max_float, int max_decimal, 
+                       float *edit_float)
 {
     char  *cur_char = (char *)prompt, /* Points to the last character in      */
                                       /*    the string being handled          */
@@ -807,7 +818,8 @@ void curses_edit_float(WINDOW *wind, int ycord, int xcord, const char *prompt, f
     bool  has_decimal = FALSE;
     
     /* Prepare the output format string                                       */
-    sprintf(out_format, "%%%d.%df", (int) log10((double) max_float) + 1, max_decimal);
+    sprintf(out_format, "%%%d.%df", (int) log10((double) max_float) + 1, 
+        max_decimal);
     
     /* Print the prompt                                                       */
     while (*cur_char != '\0')
@@ -1010,7 +1022,8 @@ void curses_create_assignment(WINDOW *wind, char *file_name)
 /******************************************************************************/
 /*                        Edits an existing assignment                        */
 /******************************************************************************/
-void curses_edit_assignment(WINDOW *wind, assignment edit_assignment, char *file_name)
+void curses_edit_assignment(WINDOW *wind, assignment edit_assignment, 
+                            char   *file_name)
 {
     int        maxy = getmaxy(wind), /* Maximum window height                 */
                user_selection = 0,   /* User's current selection              */
@@ -1417,13 +1430,13 @@ void curses_course_menu(WINDOW *wind)
                                           /*    window                       */
           scroll_offset = 0;              /* Offset for scrolling through    */
                                           /*    courses                      */
-       /* assignment_count; // To be implemented in edit when the file name changes */
+       /* assignment_count;                                                  */
    char   course_line[100],
           original_name[60],
           course_file_name[100],
           course_grade[10];
-       /* original_name[60]; // To be implemented in edit when the file name changes */
-/* assignment *p_temp_assignment_list; // To be implemented in edit when the file name changes */
+       /* original_name[60];                                                  */
+       /* assignment *p_temp_assignment_list;                                 */
    
    start_color();                           /* Enable color if supported      */
    init_pair(1, COLOR_GREEN, COLOR_BLACK);  /* Defines the color green        */
@@ -1476,7 +1489,8 @@ void curses_course_menu(WINDOW *wind)
             break;
         /* Edit course                                                        */
          case 'e': 
-            sprintf(course_file_name, "save-files/%s-assignments.bin", p_current_course->course_name);
+            sprintf(course_file_name, "save-files/%s-assignments.bin", 
+                p_current_course->course_name);
             curses_edit_course(wind, p_current_course);
             if (strcmp(original_name, p_current_course->course_name) != 0)
                rename(course_file_name, p_current_course->file_name);
@@ -1535,7 +1549,9 @@ void curses_course_menu(WINDOW *wind)
                wattron(wind, COLOR_PAIR(8));
 
             current_color = get_color(p_course_tracer_1->course_grade);
-            sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
+            sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer_1->id, 
+                p_course_tracer_1->course_number, p_course_tracer_1->course_name, 
+                p_course_tracer_1->instructor);
             sprintf(course_grade, " %.2f", p_course_tracer_1->course_grade);
             mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list - scroll_offset, 2, course_line);
             wattron(wind, COLOR_PAIR(current_color));
@@ -1554,11 +1570,14 @@ void curses_course_menu(WINDOW *wind)
       /*
       p_course_tracer_1 = p_course_list + scroll_offset;
       if (p_course_list != NULL)
-         while (p_course_tracer_1 - p_course_list < maxy - 9 + scroll_offset && p_course_tracer_1 - p_course_list < course_count + scroll_offset)
+         while (p_course_tracer_1 - p_course_list < maxy - 9 + scroll_offset && 
+            p_course_tracer_1 - p_course_list < course_count + scroll_offset)
          {
             if (p_course_tracer_1 == p_current_course)
                wattron(wind, COLOR_PAIR(8));
-            sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", p_course_tracer_1->id, p_course_tracer_1->course_number, p_course_tracer_1->course_name, p_course_tracer_1->instructor);
+            sprintf(course_line, "%-4d   %-6s   %-30s   %-21s", 
+                p_course_tracer_1->id, p_course_tracer_1->course_number, 
+                p_course_tracer_1->course_name, p_course_tracer_1->instructor);
             mvwaddstr(wind, 5 + p_course_tracer_1 - p_course_list - scroll_offset, 2, course_line);
             if (p_course_tracer_1 == p_current_course)
                wattroff(wind, COLOR_PAIR(8));
@@ -1640,21 +1659,6 @@ void curses_get_course_grade(course *p_course_list)
         p_courses++;
        
     }
-
-    /* 
-    endwin();
-    printf("\n\nCP: %.2f", current_possible);
-    printf("\n\nCT: %.2f", current_total);
-    printf("\n\nPR: %.2f", points_remaining);
-    printf("\n\nTP: %.2f", total_points_possible);
-    printf("\n\nCurrent Grade: %.2f%%", current_grade_percentage);
-        
-    current_possible = get_all_points_possible     (p_assignment_list, assignment_count),
-    current_total    = get_all_points_received     (p_assignment_list, assignment_count),
-    points_remaining = calculate_uncompleted_points(p_assignment_list, assignment_count),
-    total_points_possible = current_possible + points_remaining,
-    current_grade_percentage = current_total / total_points_possible; [ Decimal form ]
-    */
 
     return;
 }
@@ -1922,7 +1926,8 @@ void curses_set_target_grade(WINDOW *wind)
 /******************************************************************************/
 /*         Sort an array of assignments based on user chosen criteria         */
 /******************************************************************************/
-void curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, int assignment_count)
+void curses_sort_assignments(WINDOW *wind, assignment *p_assignment_list, 
+                             int    assignment_count)
 {
     compare_function compars[2]; /* Array of compare functions                */
     int cmplen = 0,              /* Length of the comparison array            */
