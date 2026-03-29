@@ -14,10 +14,14 @@ build-job:
     paths:
       - grade-tracker
 
-# test-job:
-#   stage: test
-#   script:
-#     - echo "Running program..."
-#     - gcc -Wall -Wextra grade-tracker.c gtlib.c -o grade-tracker.exe -lm
-#     - ./grade-tracker.exe
-
+test-job:
+  stage: test
+  script:
+    - echo "Compiling test executable..."
+    - ./build-test.sh
+    - echo "Running tests..."
+    - ./test
+    - echo "Tests completed successfully."
+  artifacts:
+    paths:
+      - test

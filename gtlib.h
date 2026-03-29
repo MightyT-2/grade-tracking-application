@@ -32,12 +32,12 @@
 /* A course                                                                   */
 typedef struct
 {
-   int  id;                /* Course's ID number                              */
-   char course_name[31],   /* Course's name                                   */
-        file_name[60],     /* Name of the course's save file                  */
-        instructor[21],    /* Name of the course's instructor                 */
-        course_number[11]; /* Course's course number                          */
-   float course_grade;  /* Course grade percentage                         */
+   int   id;                /* Course's ID number                             */
+   char  course_name[31],   /* Course's name                                  */
+         file_name[60],     /* Name of the course's save file                 */
+         instructor[21],    /* Name of the course's instructor                */
+         course_number[11]; /* Course's course number                         */
+   float course_grade;      /* Course grade percentage                        */
 }
 course;
 
