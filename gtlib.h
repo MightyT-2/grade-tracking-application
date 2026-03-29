@@ -238,7 +238,6 @@ void reposition_course(course *p_course_list, int course_count,
 void sort_courses     (course *p_course_list, int course_count);
    /* Ensure the courses are in proper order                                  */
 
-
 int create_course_menu ();
 char **courses_to_strings(course *p_courses, int number_courses);
 // void free_strings(char **course_strings, int number_courses);
@@ -298,4 +297,11 @@ void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int ass
    /* calculates and displays points needed for a grade target */
 void curses_set_target_grade(WINDOW *wind);
    /* Sets target grade from the user     */
+
+
+/******************************************************************************/
+/*                                  Courses                                   */
+/******************************************************************************/
+int test_diff_letters_list();
+   /* Test that courses sort with similar numbers but different letters       */
 #endif
