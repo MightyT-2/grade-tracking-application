@@ -6,6 +6,7 @@
 int main()
 {
    int success_count = 0;
+   
    /* Run each test sequentially (1-8)                                       */
    if (test_diff_num_list())
    {
@@ -29,4 +30,6 @@ int main()
    }
    
    printf("Success rate: %d/%d\n", success_count, 2);
+   
+   return !(success_count == 2);
 }
