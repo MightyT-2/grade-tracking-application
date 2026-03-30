@@ -1,76 +1,50 @@
 #include "gtlib.h"
 #include "gtlib-tests.h"
 
+#define UNIT_TEST_COUNT (sizeof(unit_tests) / sizeof(*unit_tests))
+
+struct unit_test {
+   int        (*test_function)();
+   const char *p_name;
+};
+typedef struct unit_test UNIT_TEST;
+
+UNIT_TEST unit_tests[] = {
+   {test_empty_list,             "test_empty_list"},
+   {test_same_list,              "test_same_list"},
+   {test_diff_num_list,          "test_diff_num_list"},
+   {test_large_list,             "test_large_list"},
+   {test_reverse_list,           "test_reverse_list"},
+   {test_diff_letters_list,      "test_diff_letters_list"},
+   {test_ordered_list,           "test_ordered_list"},
+   {test_repositioning_middle,   "test_repositioning_middle"},
+};
+
 /******************************************************************************/
 /*                             Test Driver Main                               */
 /******************************************************************************/
 int main()
 {
-   int success_count = 0; /* Count of successful unit tests                   */
-
-   if (test_empty_list())
-   {
-      success_count++;
-      printf("\n1. test_empty_list          : PASSED!");
-   }
-   else
-      printf("\n1. test_empty_list          : FAILED");
+   int       success_count = 0;    /* Count of successful unit tests          */
+   int       succeeded;            /* Whether the current test passes         */
+   UNIT_TEST *p_current_unit_test; /* Pointer to the current unit test        */
    
-   if (test_same_list())
+   for (p_current_unit_test = unit_tests;
+        p_current_unit_test - unit_tests < UNIT_TEST_COUNT;
+        p_current_unit_test++)
    {
-      success_count++;
-      printf("\n2. test_same_list           : PASSED!");
+      succeeded = p_current_unit_test->test_function();
+      if (succeeded)
+         success_count++;
+      printf("\n%3d. [%s] %s", (int) (p_current_unit_test - unit_tests) + 1,
+             succeeded ? "PASS" : "\x1b[1;31mFAIL\x1b[0m",
+             p_current_unit_test->p_name);
    }
-   else
-      printf("\n2. test_same_list           : FAILED");
-
-   if (test_diff_num_list())
-   {
-      success_count++;
-      printf("\n3. test_diff_num_list       : PASSED!");
-   }
-   else
-      printf("\n3. test_diff_num_list       : FAILED");
-
-   if (test_large_list())
-   {
-      success_count++;
-      printf("\n4. test_large_list          : PASSED!");
-   }
-   else
-      printf("\n4. test_large_list          : FAILED");
    
-   if (test_reverse_list())
-   {
-      success_count++;
-      printf("\n5. test_reverse_list        : PASSED!");
-   }
-   else
-      printf("\n5. test_reverse_list        : FAILED");
-
-   if (test_diff_letters_list())
-   {
-      success_count++;
-      printf("\n6. test_diff_letters_list   : PASSED!");
-   }
-   else
-      printf("\n6. test_diff_letters_list   : FAILED");
+   if (success_count != UNIT_TEST_COUNT)
+      printf("\n\n\x1b[1;31m%d test(s) failed.\x1b[0m",
+             (int) UNIT_TEST_COUNT - success_count);
    
-   if (test_ordered_list())
-   {
-      success_count++;
-      printf("\n7. test_ordered_list        : PASSED!");
-   }
-   else
-      printf("\n7. test_ordered_list        : FAILED");
-   
-   if (test_repositioning_middle())
-   {
-      success_count++;
-      printf("\n8. test_repositioning_middle: PASSED!");
-   }
-   else
-      printf("\n8. test_repositioning_middle: FAILED");
-
-   return (!(success_count == 8));
+   printf("\n");
+   return !(success_count == UNIT_TEST_COUNT);
 }
