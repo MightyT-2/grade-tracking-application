@@ -27,8 +27,8 @@ int test_empty_list()
       exit  (EXIT_FAILURE);
    }
     
-   p_temp_course.id = 1;
-   p_test_pointer   = p_course_list;
+   temp_course.id = 1;
+   p_test_pointer = p_course_list;
     
    add_course(&p_course_list, &number_courses, temp_course);
    *p_course_list = *(p_course_list + 1);
