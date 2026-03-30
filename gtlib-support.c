@@ -3,50 +3,50 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
-//#include <menu.h>
 #include <ncursesw/curses.h>
 #include "gtlib.h"
 
-/**********************************************************************/
-/*          Remove leading and trailing spaces from a string.         */
-/**********************************************************************/
+/******************************************************************************/
+/*             Remove leading and trailing spaces from a string.              */
+/******************************************************************************/
+
 char *trim_spaces(char *p_name) {
    char *start = p_name;
    char *end;
 
-   /* Skip leading spaces                                             */
+   /* Skip leading spaces                                                     */
    while (isspace((unsigned char)*start))
    {
       start++;
    }
 
-   /* If all characters are spaces, make it an empty string           */
+   /* If all characters are spaces, make it an empty string                   */
    if (*start == '\0') 
    {
       *p_name = '\0';
    }
    else
    {
-      /* Find the end of the string                                   */
+      /* Find the end of the string                                           */
       end = start + strlen(start) - 1;
       while (end > start && isspace((unsigned char)*end))
       {
          end--;
       }
    
-      /* Create a new null terminator                                 */
+      /* Create a new null terminator                                         */
       *(end + 1) = '\0';
    
-      /* Move nonspaces to the beginning of the string                */
+      /* Move nonspaces to the beginning of the string                        */
       memmove(p_name, start, end - start + 2);
    }
 
    return p_name;
 }
 
-/**********************************************************************/
-/*              Replace spaces with a specified character             */
-/**********************************************************************/
+/******************************************************************************/
+/*                    Replace spaces with a specified character               */
+/******************************************************************************/
 char *replace_spaces(char *str, char sub)
 {
    char *c;
@@ -56,57 +56,58 @@ char *replace_spaces(char *str, char sub)
 
    return str;
 }
-/**********************************************************************/
-/*                      Get character user option                     */
-/**********************************************************************/
+
+/******************************************************************************/
+/*                          Get character user option                         */
+/******************************************************************************/
 void get_user_option(char *in)
 {
-   char buffer[10]; /* Input buffer                                   */
+   char buffer[10]; /* Input buffer                                           */
 
    sscanf(fgets(buffer, sizeof(buffer), stdin), " %c", in);
    *in = toupper(*in);
 }
 
-/**********************************************************************/
-/*  Get int from user. Returns whether an int was successfully read   */
-/**********************************************************************/
+/******************************************************************************/
+/*        Get int from user. Returns whether an int was successfully read     */
+/******************************************************************************/
 int get_int(int *in)
 {
-   char buffer[20]; /* Input buffer */
+   char buffer[20]; /* Input buffer                                           */
 
    return sscanf(fgets(buffer, sizeof(buffer), stdin), "%d", in);
 }
 
-/**********************************************************************/
-/* Get float from user. Returns whether a float was successfully read */
-/**********************************************************************/
+/******************************************************************************/
+/*      Get float from user. Returns whether a float was successfully read    */
+/******************************************************************************/
 int get_float(float *in)
 {
-   char buffer[20]; /* Input buffer                                   */
+   char buffer[20]; /* Input buffer                                           */
 
    return sscanf(fgets(buffer, sizeof(buffer), stdin), "%f", in);
 }
 
-/**********************************************************************/
-/*         Get string from user. Returns the passed in string         */
-/**********************************************************************/
+/******************************************************************************/
+/*               Get string from user. Returns the passed in string           */
+/******************************************************************************/
 char *get_string(char *in, int max_len)
 {
-   char buffer[200]; /* Input buffer                                  */
+   char buffer[200]; /* Input buffer                                          */
 
    trim_spaces(fgets(buffer, sizeof(buffer), stdin))[max_len - 1] = '\0';
    return strncpy(in, buffer, max_len - 1);
 }
 
-/**********************************************************************/
-/*        Get the user's target grade and save it into a file         */
-/**********************************************************************/
+/******************************************************************************/
+/*            Get the user's target grade and save it into a file             */
+/******************************************************************************/
 int set_target_grade()
 {
-   float target_grade;     /* The user's target grade                 */
-   FILE  *tgt_grade_file;  /* Points to target grade file             */
-   int   success_flag = 0; /* Tells if the grade was saved or not     */
-   int   input_valid;      /* Target grade input from the user        */
+   float target_grade;     /* The user's target grade                         */
+   FILE  *tgt_grade_file;  /* Points to target grade file                     */
+   int   success_flag = 0; /* Tells if the grade was saved or not             */
+   int   input_valid;      /* Target grade input from the user                */
 
    printf("\n\n");
    do
@@ -123,7 +124,8 @@ int set_target_grade()
    while (!input_valid);
    if ((tgt_grade_file = fopen(TGT_GRADE_FILE_NAME, "wb")) == NULL)
    {
-      printf("\n\nERROR: Error writing to %s. Program aborting.", TGT_GRADE_FILE_NAME);
+      printf("\n\nERROR: Error writing to %s. Program aborting.", 
+         TGT_GRADE_FILE_NAME);
       exit  (EXIT_FAILURE);
    }
    success_flag = fwrite(&target_grade, sizeof(float), 1, tgt_grade_file);
@@ -145,29 +147,29 @@ float get_target_grade()
    return target_grade;
 }
 
-/*********************************************************************************/
-/*       Calculate the number of points needed to achieve the target grade       */
-/*********************************************************************************/
+/******************************************************************************/
+/*      Calculate the number of points needed to achieve the target grade     */
+/******************************************************************************/
 void calculate_points_needed(const char *p_assignments_filename)
 {
-   int   input_valid;       /* User input validation flag                        */
-   char  menu_selection;    /* Any of the user's menu selections                 */       
-   int   asgmt_id;          /* ID of the assignment in question                  */
-   float asgmt_point_value; /* Number of points the assigment is worth           */
-   float points_remaining;  /* Number of points remaining in the course          */
-   float points_needed;     /* Number of points needed for the target grade      */
-   float current_total;     /* Number of points achieved in the course so far    */
-   float current_possible;  /* Number of possible points in the course so far    */
+   int   input_valid;       /* User input validation flag                     */
+   char  menu_selection;    /* Any of the user's menu selections              */       
+   int   asgmt_id;          /* ID of the assignment in question               */
+   float asgmt_point_value; /* Number of points the assigment is worth        */
+   float points_remaining;  /* Number of points remaining in the course       */
+   float points_needed;     /* Number of points needed for the target grade   */
+   float current_total;     /* Number of points achieved in the course so far */
+   float current_possible;  /* Number of possible points in the course so far */
 
    assignment target_assignment;
    assignment *p_assignments = get_file_assignments(p_assignments_filename); 
-                            /* Points to the list of assignments                 */
+                            /* Points to the list of assignments              */
    int        number_asgmts  = count_assignments(p_assignments_filename);
-                            /* Number of saved assignments                       */
+                            /* Number of saved assignments                    */
    float      target_grade   = get_target_grade() / 100.0f;
-                            /* Student's grade goal as a decimal                 */
+                            /* Student's grade goal as a decimal              */
 
-   /* Calculate the number of points possible and points achieved so far         */
+   /* Calculate the number of points possible and points achieved so far      */
    current_total    = get_all_points_received(p_assignments, number_asgmts);
    current_possible = get_all_points_possible(p_assignments, number_asgmts);
 
@@ -182,8 +184,8 @@ void calculate_points_needed(const char *p_assignments_filename)
       switch (menu_selection)
       {
       case 'A':
-         /* Calculate the points needed for one assignment;                      */
-         /*    Loop until the user gives a valid answer                          */
+         /* Calculate the points needed for one assignment;                    */
+         /*    Loop until the user gives a valid answer                        */
          do
          {
             printf("\nHave you already saved the assignment? (Y/N): ");
@@ -191,18 +193,18 @@ void calculate_points_needed(const char *p_assignments_filename)
             switch (menu_selection)
             {
             case 'Y':
-               /* Check that there are existing assignments                      */
+               /* Check that there are existing assignments                   */
                if (number_asgmts > 0)
                {
                   display_assignments(p_assignments, number_asgmts, true);
-                  /* Loop until the user gives a valid ID number                 */
+                  /* Loop until the user gives a valid ID number              */
                   do
                   {
                      printf("Enter the ID of the assignment you wish to use: ");
                      if ((input_valid = get_int(&asgmt_id)))
                      {
-                        target_assignment = get_assignment_by_id(asgmt_id, p_assignments, 
-                                                                     number_asgmts);
+                        target_assignment = get_assignment_by_id(asgmt_id, 
+                           p_assignments, number_asgmts);
                         if ((input_valid = target_assignment.id > 0))
                            asgmt_point_value = target_assignment.total_points;
                         else
@@ -213,7 +215,7 @@ void calculate_points_needed(const char *p_assignments_filename)
                   }
                   while (!input_valid);
                }
-               /* If there are no existing assignments, say so                   */
+               /* If there are no existing assignments, say so                */
                else
                {
                   printf("There are no existing assignments.");
@@ -222,7 +224,7 @@ void calculate_points_needed(const char *p_assignments_filename)
                break;
             
             case 'N':
-               /* Use an unsaved assignment                                      */
+               /* Use an unsaved assignment                                   */
                do
                {
                   printf("Enter the number of points the assignment is worth: ");
@@ -243,8 +245,8 @@ void calculate_points_needed(const char *p_assignments_filename)
          }
          while (strchr("YN", menu_selection) == NULL);
    
-         /* Calculate and print the number of points needed for this             */
-         /*    assignment to achieve the target grade                            */
+         /* Calculate and print the number of points needed for this          */
+         /*    assignment to achieve the target grade                         */
          points_needed = (target_grade * (current_possible + asgmt_point_value))
                                                                   - current_total;
          printf("\nIn order to maintain your target grade of %.2f, you will need", 
@@ -254,7 +256,7 @@ void calculate_points_needed(const char *p_assignments_filename)
          break;
       
       case 'B':
-         /* Calculate the points needed for all remaining assignments            */
+         /* Calculate the points needed for all remaining assignments         */
          do
          {
             printf("\nHave you already entered all uncompleted assignments? (Y/N): ");
@@ -262,13 +264,13 @@ void calculate_points_needed(const char *p_assignments_filename)
             switch (menu_selection)
             {
             case 'Y':
-               /* Use all existing uncompleted assignments                       */
+               /* Use all existing uncompleted assignments                    */
                points_remaining = calculate_uncompleted_points(p_assignments, 
                                                                number_asgmts);
                break;
             
             case 'N':
-               /* Manually input the remaining point in the course               */
+               /* Manually input the remaining point in the course            */
                do
                {
                   printf("Enter the number of points remaining in the course: ");
@@ -289,8 +291,8 @@ void calculate_points_needed(const char *p_assignments_filename)
          }
          while (strchr("YN", menu_selection) == NULL);
    
-         /* Calculate and return the number of points needed for the rest of     */
-         /*    the semester to achieve the target grade                          */
+         /* Calculate and return the number of points needed for the rest of  */
+         /*    the semester to achieve the target grade                       */
          points_needed = (target_grade * (current_possible + points_remaining))
                                                                   - current_total;
          printf("\nIn order to maintain your target grade of %.2f, you will need", 
@@ -375,7 +377,8 @@ int coursenamecmp(const void *course1, const void *course2)
 /******************************************************************************/
 /*                    Calculate current grade for a course                    */
 /******************************************************************************/
-float calculate_current_grade(const char *p_assignments_filename, int print_output)
+float calculate_current_grade(const char *p_assignments_filename, 
+                              int         print_output)
 {
    int        number_assignments;    /* Total assignments in a course         */
    assignment *assignment_array;     /* Points to an array of assignments     */
@@ -401,7 +404,7 @@ float calculate_current_grade(const char *p_assignments_filename, int print_outp
    {
       if (print_output)
       {
-         printf("\nAn Error has occured.\n");
+         printf("\nAn Error has occurred.\n");
       }
       return 0;
    }
@@ -440,17 +443,3 @@ float calculate_current_grade(const char *p_assignments_filename, int print_outp
 
    return percentage;
 }
-
-// /******************************************************************************/
-// /*                   Free the allocated memeory of a string                   */
-// /******************************************************************************/
-// void free_strings(char **strings, int number_strings)
-// {
-//    if (free_strings == NULL) return;
-    
-//    for (int i = 0; i < number_strings; i++) {
-//       free(strings[i]);
-//    }
-//    free(strings);
-//    return;
-// }

@@ -3,7 +3,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
-//#include <menu.h>
 #include <ncursesw/curses.h>
 #include "gtlib.h"
 
@@ -155,11 +154,6 @@ course *get_courses()
    }
    fread (p_courses, sizeof(course), number_courses, p_course_file);
    fclose(p_course_file);
-   
-   /* Ensure the courses are in proper order, in the event of an old file or  */
-   /* file modified by another program                                        */
-   sort_courses(p_courses, number_courses);
-   
    return p_courses;
 }
 
@@ -233,7 +227,8 @@ void create_course()
    get_string(new_course.course_number, sizeof(new_course.course_number));
 
    /* Assign file name                                                        */
-   sprintf(new_course.file_name, "save-files/%s-assignments.bin", new_course.course_name);
+   sprintf(new_course.file_name, "save-files/%s-assignments.bin", 
+      new_course.course_name);
    replace_spaces(new_course.file_name, '_');
 
    /* Get the user choice to save or discard the course                       */
@@ -292,10 +287,10 @@ void display_courses(course *p_courses, int number_of_elements, int reassign_ids
          course_grade = calculate_current_grade(p_current_course->file_name, 0);
 
          /* Determine color of grade record                                   */
-         if (course_grade >= 90.0f) /* A */
+         if (course_grade >= 90.0f) /* A                                      */
             current_color = GREEN;
          else
-         if (course_grade >= 80.0f) /* B */
+         if (course_grade >= 80.0f) /* B                                      */
             current_color = BLUE;
          else
          if (course_grade >= 70.0f) /* C */
@@ -349,20 +344,7 @@ void edit_courses(int id)
 
    display_courses(p_courses, number_courses, true);
    if (number_courses != 0)
-   {
-      /* do
-      {
-         printf("\nEnter the id of the course you want to edit (Enter 0 to cancel): ");
-         if ((input_valid = get_int(&id)))
-         {
-            if (!(input_valid = id >= 0 && id <= number_courses))
-               printf("Invalid id");
-         }
-         else
-            printf("Invalid number");
-      }
-      while (!input_valid); */
-      
+   {   
       if (id != 0)
       {
          p_editing_course = get_course_by_id(p_courses, number_courses, id);
@@ -480,9 +462,11 @@ void delete_course(course *p_course_list, int *p_number_courses, int target_id)
    course *p_course;        /* Points to every course in the list             */
    course *p_course_target; /* Points to the course to be deleted             */
 
-   p_course_target = get_course_by_id(p_course_list, *p_number_courses, target_id);
+   p_course_target = get_course_by_id(p_course_list, *p_number_courses, 
+                                                                   target_id);
 
-   for (p_course = p_course_target; (p_course - p_course_list) < *p_number_courses - 1; p_course++)
+   for (p_course = p_course_target; 
+       (p_course - p_course_list) < *p_number_courses - 1; p_course++)
    {
       *p_course = *(p_course + 1);
    }
@@ -490,72 +474,4 @@ void delete_course(course *p_course_list, int *p_number_courses, int target_id)
    (*p_number_courses)--;
 
    return;
-}
-
-// /* Get an array of output strings corresponding to a course list */
-// char **courses_to_strings(course *p_courses, int number_courses)
-// {
-//    int current_id = 0;
-
-//    // Allocate memory for array of string pointers
-//    char **course_strings = (char **)malloc(number_courses * sizeof(char *));
-//    if (course_strings == NULL) {
-//        return NULL;
-//    }
-    
-//    for (int i = 0; i < number_courses; i++)
-//    {
-//       // Allocate memory for the string
-//       course_strings[i] = (char *)malloc(71 * sizeof(char));
-//       if (course_strings[i] == NULL) {
-//          // Free previously allocated memory on failure
-//          for (int j = 0; j < i; j++) {
-//              free(course_strings[j]);
-//          }
-//          free(course_strings);
-//          return NULL;
-//       }
-        
-//       p_courses[i].id = current_id++;
-
-//       // Name: left-aligned in 30 characters
-//       char name_field[31];
-//       snprintf(name_field, sizeof(name_field), "%-30s", 
-//                                                       p_courses[i].course_name);
-        
-//       // Course number: left-aligned in 10 characters
-//       char number_field[11];
-//       snprintf(number_field, sizeof(number_field), "%-10s", 
-//                                                     p_courses[i].course_number);
-        
-//       // Instructor: left-aligned in 20 characters
-//       char instructor_field[21];
-//       snprintf(instructor_field, sizeof(instructor_field), "%-20s", 
-//                                                        p_courses[i].instructor);
-        
-//       // Calculate the course grade
-//       float grade = calculate_current_grade(p_courses[i].file_name, 0);
-        
-//       // Grade: format as " 99.00%"
-//       char grade_field[8];
-//       snprintf(grade_field, sizeof(grade_field), "  %5.2f%%", grade);
-        
-//       // Combine all fields
-//       snprintf(course_strings[i], 71, "%s %s %s %s", 
-//                name_field, number_field, instructor_field, grade_field);
-//    }
-    
-//    return course_strings;
-// }
-
-void m_edit_course(int course_index)
-{
-   abort(); // FIXME
-   return;
-}
-
-char *get_user_string(int string_length, int y_cord, int x_cord)
-{
-   abort(); // FIXME
-   return NULL;
 }
