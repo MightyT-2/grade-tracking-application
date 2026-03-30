@@ -297,11 +297,4 @@ void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int ass
    /* calculates and displays points needed for a grade target */
 void curses_set_target_grade(WINDOW *wind);
    /* Sets target grade from the user     */
-
-
-/******************************************************************************/
-/*                                  Courses                                   */
-/******************************************************************************/
-int test_diff_letters_list();
-   /* Test that courses sort with similar numbers but different letters       */
 #endif

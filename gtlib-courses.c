@@ -65,6 +65,7 @@ void reposition_course(course *p_course_list, int course_count, int *p_course_in
       p_course_list[*p_course_index    ] = temp_course;
       ++*p_course_index;
    }
+   return;
 }
 
 /******************************************************************************/
@@ -85,6 +86,7 @@ void sort_courses(course *p_course_list, int course_count)
       if (adjusted_course_index > current_course_index)
          current_course_index = adjusted_course_index;
    }
+   return;
 }
 
 /******************************************************************************/
