@@ -43,7 +43,7 @@ int main()
    
    if (success_count != UNIT_TEST_COUNT)
       printf("\n\n\x1b[1;31m%d test(s) failed.\x1b[0m",
-             UNIT_TEST_COUNT - success_count);
+             (int) UNIT_TEST_COUNT - success_count);
    
    printf("\n");
    return !(success_count == UNIT_TEST_COUNT);
