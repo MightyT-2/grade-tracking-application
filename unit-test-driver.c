@@ -11,18 +11,18 @@ int main()
    if (test_empty_list())
    {
       success_count++;
-      printf("\n1. test_empty_list       : PASSED!");
+      printf("\n1. test_empty_list          : PASSED!");
    }
    else
-      printf("\n1. test_empty_list       : FAILED");
+      printf("\n1. test_empty_list          : FAILED");
    
    if (test_same_list())
    {
       success_count++;
-      printf("\n2. test_same_list        : PASSED!");
+      printf("\n2. test_same_list           : PASSED!");
    }
    else
-      printf("\n2. test_same_list        : FAILED");
+      printf("\n2. test_same_list           : FAILED");
 
    if (test_diff_num_list())
    {
