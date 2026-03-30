@@ -298,24 +298,4 @@ void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int ass
    /* calculates and displays points needed for a grade target */
 void curses_set_target_grade(WINDOW *wind);
    /* Sets target grade from the user     */
-
-/***************************************************************/
-/*                  Course Sort Test Functions                 */
-/***************************************************************/
-int test_empty_list();
-   /* Test sorting with an empty list                          */
-int test_same_list();
-   /* Test sorting with a list of exactly same course numbers  */
-int test_diff_num_list();
-   /* Test sorting with similar letters but different numbers  */
-int test_large_list();
-   /* Test sorting a large number of courses                   */
-int test_reverse_list();
-   /* Test sorting a list that is in reverse order             */
-int test_diff_letters_list();
-   /* Test sorting with similar numbers but different letters  */
-int test_ordered_list();
-   /* Test sorting a list that's already in order              */
-int test_repositioning_middle();
-   /* Test repositioning a course in the middle of the list    */
 #endif
