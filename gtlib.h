@@ -238,7 +238,6 @@ void reposition_course(course *p_course_list, int course_count,
 void sort_courses     (course *p_course_list, int course_count);
    /* Ensure the courses are in proper order                                  */
 
-
 int create_course_menu ();
 char **courses_to_strings(course *p_courses, int number_courses);
 // void free_strings(char **course_strings, int number_courses);
