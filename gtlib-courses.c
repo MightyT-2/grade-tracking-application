@@ -7,6 +7,88 @@
 #include "gtlib.h"
 
 /******************************************************************************/
+/* Adds a course to a course list, keeping sorted order; returns the index of */
+/*                             of the new course                              */
+/******************************************************************************/
+int add_course(course **p_p_course_list, int *p_course_count, course new_course)
+{
+   int new_course_index;
+   
+   /* Reallocate memory for the list of courses                                 */
+   if ((*p_p_course_list = (course *)realloc(*p_p_course_list,
+                                             ++*p_course_count * sizeof(course))) == NULL)
+   {
+      endwin();
+      printf("\n\nERROR: An error occurred in add_course().");
+      printf(  "\n       Unable to reallocate the course list memory.");
+      printf(  "\n       Program is aborting.");
+      exit  (EXIT_FAILURE);
+   }
+   
+   /* Add the new course to the course list                                   */
+   new_course_index = *p_course_count - 1;
+   (*p_p_course_list)[new_course_index] = new_course;
+   
+   /* Reposition the added course                                             */
+   reposition_course(*p_p_course_list, *p_course_count, &new_course_index);
+   
+   return new_course_index;
+}
+
+/******************************************************************************/
+/*  Repositions the specified course, so that it is in order with the other   */
+/*                                  courses                                   */
+/******************************************************************************/
+void reposition_course(course *p_course_list, int course_count, int *p_course_index)
+{
+   course temp_course; /* Temporary course for data swapping                  */
+   
+   /* Perform insert sort on the course at the index                          */
+   while (*p_course_index >= 1 &&
+          strcmp(p_course_list[*p_course_index - 1].course_number,
+                 p_course_list[*p_course_index    ].course_number) > 0)
+   {
+      temp_course                        = p_course_list[*p_course_index - 1];
+      p_course_list[*p_course_index - 1] = p_course_list[*p_course_index    ];
+      p_course_list[*p_course_index    ] = temp_course;
+      --*p_course_index;
+   }
+   
+   /* Perform insert sort on the course at the index, the opposite direction  */
+   while (*p_course_index < course_count - 1 &&
+          strcmp(p_course_list[*p_course_index    ].course_number,
+                 p_course_list[*p_course_index + 1].course_number) > 0)
+   {
+      temp_course                        = p_course_list[*p_course_index + 1];
+      p_course_list[*p_course_index + 1] = p_course_list[*p_course_index    ];
+      p_course_list[*p_course_index    ] = temp_course;
+      ++*p_course_index;
+   }
+   return;
+}
+
+/******************************************************************************/
+/*                   Ensure the courses are in proper order                   */
+/******************************************************************************/
+void sort_courses(course *p_course_list, int course_count)
+{
+   int current_course_index,  /* The index of the current course              */
+       adjusted_course_index; /* The course index of a course adjusted by     */
+                              /* course repositioning                         */
+   
+   for (current_course_index = 0; current_course_index < course_count;
+                                                         current_course_index++)
+   {
+      adjusted_course_index = current_course_index;
+      reposition_course(p_course_list, current_course_index + 1,
+                                                        &adjusted_course_index);
+      if (adjusted_course_index > current_course_index)
+         current_course_index = adjusted_course_index;
+   }
+   return;
+}
+
+/******************************************************************************/
 /*                     Count the courses in a save file                       */
 /******************************************************************************/
 int count_courses()

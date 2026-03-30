@@ -295,5 +295,5 @@ void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list,
                             int assignment_count);
    /* calculates and displays points needed for a grade target                */
 void curses_set_target_grade(WINDOW *wind);
-   /* Sets target grade from the user                                         */
+   /* Sets target grade from the user     */
 #endif
