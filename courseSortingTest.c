@@ -17,7 +17,7 @@ int test_empty_list()
 
    course *p_course_list,  /* Points to the list of courses                   */
           temp_course,     /* Temporary course for testing                    */
-          *p_test_pointer, /* Pointer for comparison                          */
+          *p_test_pointer; /* Pointer for comparison                          */
 
    if ((p_course_list = (course *)malloc(number_courses * sizeof(course))) == NULL)
    {
@@ -30,7 +30,7 @@ int test_empty_list()
    p_temp_course.id = 1;
    p_test_pointer   = p_course_list;
     
-   add_course(p_p_course_list, &number_courses, p_temp_course);
+   add_course(&p_course_list, &number_courses, temp_course);
    *p_course_list = *(p_course_list + 1);
    sort_courses(p_course_list, number_courses);
 
