@@ -143,7 +143,7 @@ int test_reverse_list()
 {
        int counter            = 0, /* Counts the number of courses            */
            num_of_courses     = 6, /* The number of courses in the list       */
-           result             = 0; /* Test result (zero = failure,            */
+           result             = TRUE; /* Test result (zero = failure,            */
                                    /*    nonzero = success)                   */
     course testReverseList[6],     /* The list of courses                     */
            *p_testReverseList = testReverseList; 
@@ -206,7 +206,7 @@ int test_reverse_list()
     while(counter < num_of_courses - 1)
     {
         if(strcmp(testReverseList[counter].course_number, testReverseList[counter+1].course_number) > 0)
-            result = 1;
+            result = 0;
         counter++;
     }
     
