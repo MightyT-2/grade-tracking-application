@@ -298,7 +298,4 @@ void curses_calculate_grade(WINDOW *wind, assignment *p_assignment_list, int ass
    /* calculates and displays points needed for a grade target */
 void curses_set_target_grade(WINDOW *wind);
    /* Sets target grade from the user     */
-
-int test_reverse_list();
-   /* Test that courses in reverse order are sorted alphabetically            */
 #endif
