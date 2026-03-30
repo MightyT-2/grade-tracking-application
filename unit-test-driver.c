@@ -6,8 +6,7 @@
 /******************************************************************************/
 int main()
 {
-   int final_result  = 0, /* Final result of all unit tests                   */
-       success_count = 0; /* Count of successful unit tests                   */
+   int success_count = 0; /* Count of successful unit tests                   */
 
    if (test_empty_list())
    {
@@ -28,55 +27,50 @@ int main()
    if (test_diff_num_list())
    {
       success_count++;
-      printf("\n3. test_diff_num_list    : PASSED!");
+      printf("\n3. test_diff_num_list       : PASSED!");
    }
    else
-      printf("\n3. test_diff_num_list    : FAILED");
+      printf("\n3. test_diff_num_list       : FAILED");
 
    if (test_large_list())
    {
       success_count++;
-      printf("\n4. test_large_list       : PASSED!");
+      printf("\n4. test_large_list          : PASSED!");
    }
    else
-      printf("\n4. test_large_list       : FAILED");
+      printf("\n4. test_large_list          : FAILED");
    
    if (test_reverse_list())
    {
       success_count++;
-      printf("\n5. test_reverse_list     : PASSED!");
+      printf("\n5. test_reverse_list        : PASSED!");
    }
    else
-      printf("\n5. test_reverse_list     : FAILED");
+      printf("\n5. test_reverse_list        : FAILED");
 
    if (test_diff_letters_list())
    {
       success_count++;
-      printf("\n6. test_diff_letters_list: PASSED!");
+      printf("\n6. test_diff_letters_list   : PASSED!");
    }
    else
-      printf("\n6. test_diff_letters_list: FAILED");
+      printf("\n6. test_diff_letters_list   : FAILED");
    
    if (test_ordered_list())
    {
       success_count++;
-      printf("\n7. test_ordered_list     : PASSED!");
+      printf("\n7. test_ordered_list        : PASSED!");
    }
    else
-      printf("\n7. test_ordered_list     : FAILED");
+      printf("\n7. test_ordered_list        : FAILED");
    
    if (test_repositioning_middle())
    {
       success_count++;
-      printf("\n8. test_twice_list       : PASSED!");
+      printf("\n8. test_repositioning_middle: PASSED!");
    }
    else
-      printf("\n8. test_twice_list       : FAILED");
+      printf("\n8. test_repositioning_middle: FAILED");
 
-   if (success_count == 8)
-      final_result = 0;
-   else
-      final_result = 1;
-
-   return final_result;
+   return (!(success_count == 8));
 }
