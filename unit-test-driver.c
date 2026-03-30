@@ -10,7 +10,7 @@ struct unit_test {
 typedef struct unit_test UNIT_TEST;
 
 UNIT_TEST unit_tests[] = {
-   {test_empty_list,             "test_empty_list"},
+   {test_bad_course_count,       "test_bad_course_count"},
    {test_same_list,              "test_same_list"},
    {test_diff_num_list,          "test_diff_num_list"},
    {test_large_list,             "test_large_list"},

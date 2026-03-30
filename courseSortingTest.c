@@ -7,34 +7,20 @@
 #define PASSED TRUE
 #define FAILED FALSE
 /******************************************************************************/
-/*                      Tests sorting with an empty list                      */
+/*             Tests sorting with an erroneous number of courses              */
 /******************************************************************************/
 /* Joseph McCurdy                                                             */
-int test_empty_list()
+int test_bad_course_count()
 {
-   int number_courses = 1, /* Number of courses                               */
-       result;             /* Test result                                     */
+   int number_courses = 0,   /* Number of courses                             */
+       result              ; /* Test result                                   */
 
-   course *p_course_list,  /* Points to the list of courses                   */
-          temp_course,     /* Temporary course for testing                    */
-          *p_test_pointer; /* Pointer for comparison                          */
+   course course_list[] = {{id: 1, course_number: "CS 352"}};   
+                             /* Points to the list of courses                 */
 
-   if ((p_course_list = (course *)malloc(number_courses * sizeof(course))) == NULL)
-   {
-      printf("\n\nERROR: An error occurred in test_empty_list().");
-      printf(  "\n       Unable to allocate memory for the course list.");
-      printf(  "         Program is aborting.");
-      exit  (EXIT_FAILURE);
-   }
-    
-   temp_course.id = 1;
-   p_test_pointer = p_course_list;
-    
-   add_course(&p_course_list, &number_courses, temp_course);
-   *p_course_list = *(p_course_list + 1);
-   sort_courses(p_course_list, number_courses);
+   sort_courses(course_list, number_courses);
 
-   if (p_test_pointer->id == p_course_list->id)
+   if (course_list[0].id == 1 && strcmp(course_list[0].course_number, "CS 352") == 0)
       result = PASSED;
    else
       result = FAILED;
