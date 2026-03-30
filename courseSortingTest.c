@@ -12,39 +12,34 @@
 /* Joseph McCurdy                                                             */
 int test_empty_list()
 {
-    int number_courses = 1, /* Number of courses                              */
-        result;             /* Test result                                    */
+   int number_courses = 1, /* Number of courses                               */
+       result;             /* Test result                                     */
 
-    course *p_course_list,  /* Points to the list of courses                  */
-           **p_p_course_list = &p_course_list,
-                            /* Points to the pointer to the list of courses   */
-           p_temp_course,     /* Temporary course for testing                   */
-           *test_pointer_1, /* First pointer for comparison                   */
-           *test_pointer_2; /* Second pointer for comparison                  */
+   course *p_course_list,  /* Points to the list of courses                   */
+          temp_course,     /* Temporary course for testing                    */
+          *p_test_pointer, /* Pointer for comparison                          */
 
-    if ((p_course_list = (course *)malloc(number_courses * sizeof(course))) == NULL)
-    {
-       printf("\n\nERROR: An error occurred in get_courses().");
-       printf(  "\n       Unable to allocate memory for the course list.");
-       printf(  "         Program is aborting.");
-       exit  (EXIT_FAILURE);
-    }
+   if ((p_course_list = (course *)malloc(number_courses * sizeof(course))) == NULL)
+   {
+      printf("\n\nERROR: An error occurred in test_empty_list().");
+      printf(  "\n       Unable to allocate memory for the course list.");
+      printf(  "         Program is aborting.");
+      exit  (EXIT_FAILURE);
+   }
     
-    p_temp_course.id = 1;
-    test_pointer_1 = p_course_list;
+   p_temp_course.id = 1;
+   p_test_pointer   = p_course_list;
     
-    add_course(p_p_course_list, &number_courses, p_temp_course);
-    *p_course_list = *(p_course_list + 1);
-    sort_courses(p_course_list, number_courses);
+   add_course(p_p_course_list, &number_courses, p_temp_course);
+   *p_course_list = *(p_course_list + 1);
+   sort_courses(p_course_list, number_courses);
 
-    test_pointer_2 = p_course_list;
-
-    if (test_pointer_1->id == test_pointer_2->id)
-       result = PASSED;
-    else
-       result = FAILED;
+   if (p_test_pointer->id == p_course_list->id)
+      result = PASSED;
+   else
+      result = FAILED;
     
-    return result;
+   return result;
 }
 
 /******************************************************************************/
@@ -53,36 +48,43 @@ int test_empty_list()
 /* Joseph McCurdy                                                             */
 int test_same_list()
 {
-    int number_courses = 0, /* Number of courses                              */
-        result = PASSED,    /* Test result                                    */
-        index = 1;          /* Course loop index                              */
+   int number_courses = 0,      /* Number of courses                          */
+       result         = PASSED, /* Test result                                */
+       index          = 1;      /* Course loop index                          */
      
-    course *p_course_list,  /* Points to the list of courses                  */
-           *p_course,       /* Points to every course                         */
-           temp_course;     /* Temporary course for testing                   */
+   course *p_course_list,       /* Points to the list of courses              */
+          *p_course,            /* Points to every course                     */
+          temp_course;          /* Temporary course for testing               */
     
 
 
-    p_course_list = (course *)calloc(1, sizeof(course));
-    strcpy(p_course_list->course_number, "CS 352");
-    p_course_list->id = number_courses + 1;
-    number_courses++;
+   if ((p_course_list = (course *)calloc(1, sizeof(course))) == NULL)
+   {
+      printf("\n\nERROR: An error occurred in test_same_list().");
+      printf(  "\n       Unable to allocate memory for the course list.");
+      printf(  "         Program is aborting.");
+      exit  (EXIT_FAILURE);
+   }
 
-    for (p_course = p_course_list; number_courses <= 5; p_course++)
-    {
-        strcpy(temp_course.course_number, "CS 352");
-        temp_course.id = number_courses + 1;
-        add_course(&p_course_list, &number_courses, temp_course);
-    }
+   strcpy(p_course_list->course_number, "CS 352");
+   p_course_list->id = number_courses + 1;
+   number_courses++;
 
-    sort_courses(p_course_list, number_courses);
+   while (number_courses <= 5)
+   {
+      strcpy(temp_course.course_number, "CS 352");
+      temp_course.id = number_courses + 1;
+      add_course(&p_course_list, &number_courses, temp_course);
+   }
 
-    for (p_course = p_course_list; index < number_courses && result == PASSED; p_course++)
-    {
-        if (strcmp(p_course->course_number, "CS 352") != 0 || p_course->id != index)
-            result = FAILED;
-        index++;
-    }
+   sort_courses(p_course_list, number_courses);
+
+   for (p_course = p_course_list; index < number_courses && result == PASSED; p_course++)
+   {
+      if (strcmp(p_course->course_number, "CS 352") != 0 || p_course->id != index)
+         result = FAILED;
+      index++;
+   }
 
     return result;
 }
