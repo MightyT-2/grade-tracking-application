@@ -153,7 +153,7 @@ int test_diff_letters_list()
 {
            int counter            = 0, /* Counts the number of courses        */
            num_of_courses         = 6, /* The number of courses in the list   */
-           result                 = 0; /* Test result (zero = failure,        */
+           result                 = TRUE; /* Test result (zero = failure,        */
                                        /*    nonzero = success)               */
     course test_diff_lettering[6],     /* The list of courses                 */
            *p_test_diff_lettering = test_diff_lettering; 
@@ -217,7 +217,7 @@ int test_diff_letters_list()
     while(counter < num_of_courses - 1)
     {
         if(strcmp(test_diff_lettering[counter].course_number, test_diff_lettering[counter+1].course_number) > 0)
-            result = 1;
+            result = 0;
         counter++;
     }
     
